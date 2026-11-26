@@ -1,5 +1,4 @@
-<script lang="ts">
-import { useRouter } from 'vue-router';
+<script>
 import { EquipmentService } from '../../equipment/services/equipment.service';
 import { ServiceRequestService } from '../services/service-request.service';
 
@@ -8,7 +7,6 @@ export default {
   data() {
     return {
       currentStep: 1,
-      router: useRouter(),
       formData: {
         equipmentId: '',
         serviceType: '',
@@ -21,11 +19,17 @@ export default {
         serviceAddress: ''
       },
       equipments: [],
+      errors: {},
+      prefilled: false,
+      done: false,
       equipmentService: new EquipmentService(),
       serviceRequestService: new ServiceRequestService()
     };
   },
   computed: {
+    serviceTypeLabel() {
+      return this.$t(`badge.serviceType.${{ preventive: 'preventive_maintenance', corrective: 'corrective_maintenance' }[this.formData.serviceType] || this.formData.serviceType}`);
+    },
     timeSlots() {
       return [
         { id: 1, time: '08:00 - 10:00', available: true },
@@ -37,6 +41,10 @@ export default {
     }
   },
   methods: {
+    typeLabel(type) {
+      const key = `equipment.types.${String(type || '').replace(/([a-z])([A-Z])/g, '$1_$2').toLowerCase()}`;
+      return this.$te(key) ? this.$t(key) : (type || '-');
+    },
     // Convert frontend values to C# enum string names
     getServiceTypeString(serviceType) {
       const mapping = {
@@ -64,7 +72,29 @@ export default {
       };
       return mapping[priority] || 'Medium';
     },
+    // inline validation: sets errors for the current step, returns true when clean
+    validateStep() {
+      const f = this.formData, t = (k) => this.$t(`service.form.${k}`);
+      const e = {};
+      if (this.currentStep === 1) {
+        if (!f.equipmentId) e.equipmentId = t('equipmentRequired');
+        if (!f.serviceType) e.serviceType = t('typeRequired');
+        if (!f.description.trim()) e.description = t('descriptionRequired');
+      } else if (this.currentStep === 2 && !f.asap) {
+        if (!f.date) e.date = t('dateRequired');
+        if (!f.timeSlot) e.timeSlot = t('slotRequired');
+      }
+      this.errors = e;
+      if (Object.keys(e).length) {
+        this.$nextTick(() => document.querySelector('.op-wizard [aria-invalid="true"]')?.focus());
+      }
+      return !Object.keys(e).length;
+    },
+    clearError(key) {
+      if (this.errors[key]) { const { [key]: _x, ...rest } = this.errors; this.errors = rest; }
+    },
     handleNext() {
+      if (!this.validateStep()) return;
       if (this.currentStep < 3) {
         this.currentStep++;
         window.scrollTo(0, 0);
@@ -81,13 +111,13 @@ export default {
         message: this.$t('service.form.confirmMessage'),
         header: this.$t('service.form.confirmSubmission'),
         icon: 'pi pi-exclamation-triangle',
-        acceptLabel: this.$t('service.yes'),
-        rejectLabel: this.$t('service.no'),
+        acceptLabel: this.$t('service.form.confirmSend'),
+        rejectLabel: this.$t('service.form.keepEditing'),
         accept: async () => {
           try {
 
             const payload = {
-              title: `${this.formData.serviceType} - ${this.formData.description.substring(0, 40)}`,
+              title: `${this.serviceTypeLabel} - ${this.formData.description.substring(0, 40)}`,
               description: this.formData.description,
               issueDetails: this.formData.description,
               clientId: 1,
@@ -108,24 +138,21 @@ export default {
             this.$toast.add({
               severity: 'success',
               summary: this.$t('service.form.success'),
-              detail: this.$t('service.form.successMessage'),
-              life: 3000
+              life: 4000
             });
-
-            this.router.push('/service-requests');
+            this.done = true;
+            window.scrollTo(0, 0);
           } catch (error) {
-            console.error('❌ Error submitting:', error);
+            console.error('Error submitting:', error);
 
             if (error.response) {
-              console.error('📋 Error Response Status:', error.response.status);
-              console.error('📋 Error Response Data:', error.response.data);
-
+                            
               if (error.response.data.errors) {
                 console.error('🔍 Validation Errors:', JSON.stringify(error.response.data.errors, null, 2));
 
                 // Display specific validation errors to user
                 const errors = error.response.data.errors;
-                let errorMessage = 'Validation errors occurred:';
+                let errorMessage = this.$t('service.form.validationErrors');
 
                 Object.keys(errors).forEach(field => {
                   errors[field].forEach(message => {
@@ -135,26 +162,25 @@ export default {
 
                 this.$toast.add({
                   severity: 'error',
-                  summary: 'Validation Error',
+                  summary: this.$t('service.form.validationTitle'),
                   detail: errorMessage,
                   life: 5000
                 });
               } else {
                 this.$toast.add({
                   severity: 'error',
-                  summary: 'Submission failed',
-                  detail: error.response.data.detail || 'An error occurred while sending the request.',
+                  summary: this.$t('common.submissionFailed'),
+                  detail: error.response.data.message || error.response.data.detail || this.$t('service.form.errorMessage'),
                   life: 3000
                 });
               }
 
-              console.error('📋 Error Response Headers:', error.response.headers);
-            } else {
+                          } else {
               // Network or other error
               this.$toast.add({
                 severity: 'error',
-                summary: 'Network Error',
-                detail: 'Could not connect to the server. Please check your connection.',
+                summary: this.$t('common.networkError'),
+                detail: this.$t('common.networkErrorDetail'),
                 life: 3000
               });
             }
@@ -175,9 +201,15 @@ export default {
     this.equipmentService.getAllEquipments()
         .then(equipments => {
           this.equipments = equipments;
+          // alerts link here with ?equipmentId=; only accept ids we actually own
+          const wanted = String(this.$route?.query?.equipmentId ?? '');
+          if (wanted && equipments.some(e => String(e.id) === wanted)) {
+            this.formData.equipmentId = wanted;
+            this.prefilled = true;
+          }
         })
         .catch(error => {
-          console.error('❌ Error loading equipment:', error);
+          console.error('Error loading equipment:', error);
           this.$toast.add({
             severity: 'error',
             summary: this.$t('service.error'),
@@ -192,13 +224,22 @@ export default {
 
 
 <template>
-  <div class="container">
-    <RouterLink to="/service-requests" class="link-back">
-      {{ $t('service.backToRequests') }}
-    </RouterLink>
-
-    <h1 class="title">{{ $t('service.newServiceRequest') }}</h1>
-    <div class="step-indicator mb-8">
+  <div class="op-wizard">
+    <op-page-header
+        :title="$t('service.newServiceRequest')"
+        :subtitle="$t('service.form.subtitle')"
+        back-to="/service-requests"
+        :back-label="$t('service.backToRequests')" />
+    <div v-if="done" class="card done-card" role="status">
+      <op-osito-mascot state="celebrate" :size="140" />
+      <h2>{{ $t('service.form.doneTitle') }}</h2>
+      <p>{{ $t('service.form.doneText') }}</p>
+      <div class="actions done-actions">
+        <button class="btn-outline" @click="$router.go(0)">{{ $t('service.form.another') }}</button>
+        <button class="btn" @click="$router.push('/service-requests')">{{ $t('service.form.viewRequests') }}</button>
+      </div>
+    </div>
+    <div v-if="!done" class="step-indicator mb-8">
       <div
           v-for="(step, index) in [$t('service.steps.equipment'), $t('service.steps.scheduling'), $t('service.steps.confirmation')]"
           :key="index"
@@ -213,80 +254,88 @@ export default {
       </div>
     </div>
 
-    <!-- ✅ STEP 1: Equipment and Service Details -->
-    <div v-if="currentStep === 1" class="card">
-      <!-- ✅ AGREGAR: Equipment Selection (FALTABA) -->
-      <div>
-        <label>{{ $t('service.form.selectEquipment') }}</label>
-        <select v-model="formData.equipmentId" class="input">
+    <!-- STEP 1: equipment and service details -->
+    <div v-if="!done && currentStep === 1" class="card" novalidate>
+      <div v-if="Object.keys(errors).length" class="op-field__error" role="alert">
+        <i class="pi pi-exclamation-circle" aria-hidden="true"></i> {{ $t('service.form.errorSummary') }}
+      </div>
+      <div class="op-field">
+        <label for="sr-equipment">{{ $t('service.form.selectEquipment') }}</label>
+        <select id="sr-equipment" v-model="formData.equipmentId" class="input" :class="{ 'is-invalid': errors.equipmentId }"
+            :aria-invalid="!!errors.equipmentId" aria-describedby="sr-equipment-err" @change="clearError('equipmentId'); prefilled = false">
           <option disabled value="">{{ $t('service.form.selectEquipmentPlaceholder') }}</option>
-          <option v-for="e in equipments" :key="e.id" :value="e.id.toString()">
+          <option v-for="e in equipments" :key="e.id" :value="String(e.id)">
             {{ e.name }} - {{ e.location?.name || $t('service.notSpecified') }}
           </option>
         </select>
+        <small v-if="prefilled" class="sr-hint"><i class="pi pi-info-circle" aria-hidden="true"></i> {{ $t('service.prefillNotice') }}</small>
+        <small v-if="errors.equipmentId" id="sr-equipment-err" class="op-field__error"><i class="pi pi-exclamation-circle" aria-hidden="true"></i> {{ errors.equipmentId }}</small>
       </div>
 
       <!-- Equipment Info Box (solo si hay equipo seleccionado) -->
       <div v-if="formData.equipmentId" class="info-box">
         <div
-            v-for="e in equipments.filter(e => e.id.toString() === formData.equipmentId)"
+            v-for="e in equipments.filter(e => String(e.id) === String(formData.equipmentId))"
             :key="e.id"
-            class="grid grid-cols-2 gap-2"
+            class="info-grid"
         >
           <div><strong>{{ $t('equipment.name') }}:</strong> {{ e.name }}</div>
           <div><strong>{{ $t('service.location') }}:</strong> {{ e.location?.name || $t('service.notSpecified') }}</div>
-          <div><strong>{{ $t('equipment.type') }}:</strong> {{ $t(`equipment.types.${e.type}`) }}</div>
-          <div><strong>{{ $t('equipment.status') }}:</strong> {{ $t(`equipment.status.${e.getTemperatureStatus()}`) }}</div>
+          <div><strong>{{ $t('equipment.type') }}:</strong> {{ typeLabel(e.type) }}</div>
+          <div><strong>{{ $t('equipment.statusLabel') }}:</strong> <op-status-badge kind="temperature" :value="e.getTemperatureStatus()" /></div>
         </div>
       </div>
 
-      <!-- ✅ CORREGIR: Solo UN select de Service Type -->
-      <div>
-        <label>{{ $t('service.form.serviceType') }}</label>
-        <select v-model="formData.serviceType" class="input">
+      <div class="op-field">
+        <label for="sr-type">{{ $t('service.form.serviceType') }}</label>
+        <select id="sr-type" v-model="formData.serviceType" class="input" :class="{ 'is-invalid': errors.serviceType }"
+            :aria-invalid="!!errors.serviceType" aria-describedby="sr-type-err" @change="clearError('serviceType')">
           <option disabled value="">{{ $t('service.form.selectServiceType') }}</option>
           <option value="preventive">{{ $t('service.form.preventive') }}</option>
           <option value="corrective">{{ $t('service.form.corrective') }}</option>
           <option value="installation">{{ $t('service.form.installation') }}</option>
           <option value="diagnostic">{{ $t('service.form.diagnostic') }}</option>
         </select>
+        <small v-if="errors.serviceType" id="sr-type-err" class="op-field__error"><i class="pi pi-exclamation-circle" aria-hidden="true"></i> {{ errors.serviceType }}</small>
       </div>
 
       <!-- Description -->
-      <div>
-        <label>{{ $t('service.form.description') }}</label>
-        <textarea v-model="formData.description" class="input" rows="3"></textarea>
+      <div class="op-field">
+        <label for="sr-desc">{{ $t('service.form.description') }}</label>
+        <textarea id="sr-desc" v-model="formData.description" class="input" rows="3" :class="{ 'is-invalid': errors.description }"
+            :aria-invalid="!!errors.description" aria-describedby="sr-desc-err" @input="clearError('description')"></textarea>
+        <small v-if="errors.description" id="sr-desc-err" class="op-field__error"><i class="pi pi-exclamation-circle" aria-hidden="true"></i> {{ errors.description }}</small>
       </div>
 
       <!-- Priority (EPriority) -->
-      <div>
-        <label>{{ $t('service.form.priority') }}</label>
+      <fieldset class="op-field">
+        <legend>{{ $t('service.form.priority') }}</legend>
         <div class="radio-group">
           <label><input type="radio" value="low" v-model="formData.priority" /> {{ $t('service.form.low') }}</label>
           <label><input type="radio" value="medium" v-model="formData.priority" /> {{ $t('service.form.medium') }}</label>
           <label><input type="radio" value="high" v-model="formData.priority" /> {{ $t('service.form.high') }}</label>
           <label><input type="radio" value="critical" v-model="formData.priority" /> {{ $t('service.form.critical') }}</label>
         </div>
-      </div>
+      </fieldset>
 
       <!-- Urgency (EUrgency) -->
-      <div>
-        <label>{{ $t('service.form.urgency') }}</label>
+      <fieldset class="op-field">
+        <legend>{{ $t('service.form.urgency') }}</legend>
         <div class="radio-group">
           <label><input type="radio" value="normal" v-model="formData.urgency" /> {{ $t('service.form.normal') }}</label>
           <label><input type="radio" value="urgent" v-model="formData.urgency" /> {{ $t('service.form.urgent') }}</label>
           <label><input type="radio" value="emergency" v-model="formData.urgency" /> {{ $t('service.form.emergency') }}</label>
         </div>
-      </div>
+      </fieldset>
 
       <div class="flex justify-end">
-        <button class="btn" @click="handleNext" :disabled="!formData.equipmentId || !formData.serviceType || !formData.description">
+        <button class="btn" @click="handleNext">
           {{ $t('service.form.continue') }}
         </button>
       </div>
     </div>
 
-    <div v-if="currentStep === 2" class="card">
+    <div v-if="!done && currentStep === 2" class="card">
       <div>
         <label>{{ $t('service.form.asapQuestion') }}</label>
         <label class="checkbox">
@@ -296,16 +345,24 @@ export default {
       </div>
 
       <div v-if="!formData.asap">
-        <label>{{ $t('service.form.desiredDate') }}</label>
-        <input type="date" v-model="formData.date" class="input" />
+        <div class="op-field">
+        <label for="sr-date">{{ $t('service.form.desiredDate') }}</label>
+        <input id="sr-date" type="date" v-model="formData.date" class="input" :class="{ 'is-invalid': errors.date }"
+            :aria-invalid="!!errors.date" aria-describedby="sr-date-err" @change="clearError('date')" />
+        <small v-if="errors.date" id="sr-date-err" class="op-field__error"><i class="pi pi-exclamation-circle" aria-hidden="true"></i> {{ errors.date }}</small>
+        </div>
 
-        <label>{{ $t('service.form.availableTimeSlot') }}</label>
-        <select v-model="formData.timeSlot" class="input">
+        <div class="op-field">
+        <label for="sr-slot">{{ $t('service.form.availableTimeSlot') }}</label>
+        <select id="sr-slot" v-model="formData.timeSlot" class="input" :class="{ 'is-invalid': errors.timeSlot }"
+            :aria-invalid="!!errors.timeSlot" aria-describedby="sr-slot-err" @change="clearError('timeSlot')">
           <option disabled value="">{{ $t('service.form.selectTimeSlot') }}</option>
           <option v-for="slot in timeSlots.filter(s => s.available)" :key="slot.id" :value="slot.time">
             {{ slot.time }}
           </option>
         </select>
+        <small v-if="errors.timeSlot" id="sr-slot-err" class="op-field__error"><i class="pi pi-exclamation-circle" aria-hidden="true"></i> {{ errors.timeSlot }}</small>
+        </div>
       </div>
 
       <div class="actions">
@@ -313,17 +370,17 @@ export default {
         <button
             class="btn"
             @click="handleNext"
-            :disabled="!formData.asap && (!formData.date || !formData.timeSlot)"
         >
           {{ $t('service.form.continue') }}
         </button>
       </div>
     </div>
 
-    <!-- ✅ STEP 3: Confirmation -->
-    <div v-if="currentStep === 3" class="card">
-      <label>{{ $t('service.form.serviceAddress') }}</label>
+    <!-- STEP 3: confirmation -->
+    <div v-if="!done && currentStep === 3" class="card">
+      <label for="sr-address">{{ $t('service.form.serviceAddress') }}</label>
       <textarea
+          id="sr-address"
           v-model="formData.serviceAddress"
           class="input"
           rows="3"
@@ -333,9 +390,9 @@ export default {
       <div class="info-box">
         <h2 class="text-primary font-semibold mb-2">{{ $t('service.form.requestSummary') }}</h2>
         <ul class="space-y-1 text-gray-700 text-sm">
-          <li><strong>{{ $t('service.equipment') }}:</strong> {{ equipments.find(e => e.id.toString() === formData.equipmentId)?.name || '-' }}</li>
-          <li><strong>{{ $t('service.serviceType') }}:</strong> {{ $t(`service.form.${formData.serviceType}`) }}</li>
-          <li><strong>{{ $t('service.urgency') }}:</strong> {{ $t(`service.form.${formData.urgency}`) }}</li>
+          <li><strong>{{ $t('service.equipment') }}:</strong> {{ equipments.find(e => String(e.id) === String(formData.equipmentId))?.name || '-' }}</li>
+          <li><strong>{{ $t('service.serviceType') }}:</strong> {{ serviceTypeLabel }}</li>
+          <li><strong>{{ $t('service.urgency') }}:</strong> {{ $t(`badge.urgency.${formData.urgency}`) }}</li>
           <li><strong>{{ $t('service.description') }}:</strong> {{ formData.description }}</li>
           <li><strong>{{ $t('service.form.immediateAttention') }}</strong> {{ formData.asap ? $t('service.yes') : $t('service.no') }}</li>
           <li v-if="!formData.asap"><strong>{{ $t('service.form.scheduledFor') }}</strong> {{ formData.date }}<br /><strong>{{ $t('service.timeSlot') }}:</strong> {{ formData.timeSlot }}</li>
@@ -349,188 +406,15 @@ export default {
       </div>
     </div>
   </div>
-  <pv-confirm-dialog
-      :pt="{
-     root: { class: 'custom-confirm-dialog' },
-     header: { class: 'custom-confirm-header' },
-    message: { class: 'custom-confirm-message' },
-    icon: { class: 'custom-confirm-icon' },
-    footer: { class: 'custom-confirm-footer' }
-  }"
-  />
-  <pv-toast />
 </template>
 
 <style scoped>
-.container {
-  max-width: 768px;
-  margin: 0 auto;
-  padding: 2rem 1rem;
-  background-color: #f0f9ff;
-  min-height: 100vh;
-}
-
-.title {
-  font-size: 2rem;
-  font-weight: 700;
-  color: #055f84;
-  margin-bottom: 1.5rem;
-}
-
-.link-back {
-  display: inline-block;
-  color: #0884c4;
-  margin-bottom: 1rem;
-  font-weight: 500;
-}
-
-.card {
-  background: #ffffff;
-  padding: 1.5rem;
-  border-radius: 1rem;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-}
-
-.input {
-  width: 100%;
-  padding: 0.5rem;
-  border: 1px solid #cbd5e1;
-  border-radius: 0.5rem;
-  font-size: 1rem;
-  transition: box-shadow 0.3s, border-color 0.3s;
-}
-
-.input:focus {
-  border-color: #0884c4;
-  box-shadow: 0 0 0 3px rgba(8, 132, 196, 0.25);
-  outline: none;
-}
-
-.radio-group {
-  display: flex;
-  gap: 1rem;
-  margin-top: 0.5rem;
-  color: #374151;
-}
-
-.checkbox {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
-  color: #374151;
-}
-
-.actions {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 1rem;
-}
-
-.btn {
-  background-color: #0884c4;
-  color: white;
-  padding: 0.5rem 1.25rem;
-  border: none;
-  border-radius: 0.75rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.3s;
-}
-
-.btn:hover:not(:disabled) {
-  background-color: #056a9d;
-}
-
-.btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.btn-outline {
-  background-color: transparent;
-  border: 1px solid #0884c4;
-  color: #0884c4;
-  padding: 0.5rem 1.25rem;
-  border-radius: 0.75rem;
-  font-weight: 600;
-  transition: all 0.3s;
-}
-
-.btn-outline:hover {
-  background-color: #e0f3fb;
-}
-
-.info-box {
-  background-color: #e6f6fd;
-  padding: 1rem;
-  border-radius: 0.75rem;
-}
-
-.step-indicator {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 1rem;
-  margin-bottom: 2rem;
-  position: relative;
-}
-
-.step {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  position: relative;
-  flex: 1;
-  text-align: center;
-  z-index: 1;
-}
-
-.step:not(:last-child)::after {
-  content: '';
-  position: absolute;
-  top: 35px;
-  right: -50%;
-  width: 100%;
-  height: 2px;
-  background-color: #d1d5db;
-  z-index: 0;
-}
-
-.step.completed:not(:last-child)::after {
-  background-color: #0884c4;
-}
-
-.circle {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background-color: #d1d5db;
-  color: white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 600;
-  margin-bottom: 0.25rem;
-  transition: background-color 0.3s;
-}
-
-.step.active .circle {
-  background-color: #0884c4;
-}
-
-.step.completed .circle {
-  background-color: #0884c4;
-}
-
-.label {
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: #4b5563;
-}
-
-
+.op-wizard fieldset { border: 0; padding: 0; min-width: 0; }
+.op-wizard legend { padding: 0; }
+.sr-hint { color: var(--op-text-muted); font-size: var(--op-text-sm); display: flex; gap: var(--op-space-1); align-items: center; }
+.done-card { align-items: center; text-align: center; animation: done-in var(--op-dur-slow) var(--op-ease-out); }
+.done-card p { color: var(--op-text-muted); max-width: 44ch; }
+.done-actions { justify-content: center; flex-wrap: wrap; }
+@keyframes done-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .done-card { animation: none; } }
 </style>

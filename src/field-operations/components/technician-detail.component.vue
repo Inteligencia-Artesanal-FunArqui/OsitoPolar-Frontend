@@ -33,16 +33,14 @@ export default {
       @update:visible="$emit('update:visible', $event)"
   >
     <div v-if="technician" class="dialog-content">
-      <div class="field"><i class="pi pi-user field-icon"></i><strong>{{ $t('technicians.name') }}:</strong> <span class="field-value">{{ technician.name }}</span></div>
-      <div class="field"><i class="pi pi-tag field-icon"></i><strong>{{ $t('technicians.specialization') }}:</strong> <span class="field-value">{{ technician.specialization }}</span></div>
-      <div class="field"><i class="pi pi-phone field-icon"></i><strong>{{ $t('technicians.phone') }}:</strong> <span class="field-value">{{ technician.phone }}</span></div>
-      <div class="field"><i class="pi pi-at field-icon"></i><strong>{{ $t('technicians.email') }}:</strong> <span class="field-value">{{ technician.email }}</span></div>
-      <div class="field"><i class="pi pi-star field-icon"></i><strong>{{ $t('technicians.averageRating') }}:</strong> <span class="field-value">{{ technician.getAverageRating() }}</span></div>
-      <div class="field"><i class="pi pi-building field-icon"></i><strong>{{ $t('technicians.company') }}:</strong> <span class="field-value">{{ technician.companyId }}</span></div>
-      <div class="field"><i class="pi pi-globe field-icon"></i><strong>{{ $t('technicians.availability') }}:</strong>
-        <span :class="technician.getAvailabilityClass()">
-          {{ technician.getAvailabilityStatus() }}
-        </span>
+      <div class="field"><i class="pi pi-user field-icon" aria-hidden="true"></i><strong>{{ $t('technicians.name') }}:</strong> <span class="field-value">{{ technician.name }}</span></div>
+      <div class="field"><i class="pi pi-tag field-icon" aria-hidden="true"></i><strong>{{ $t('technicians.specialization') }}:</strong> <span class="field-value">{{ technician.specialization }}</span></div>
+      <div class="field"><i class="pi pi-phone field-icon" aria-hidden="true"></i><strong>{{ $t('technicians.phone') }}:</strong> <span class="field-value">{{ technician.phone }}</span></div>
+      <div class="field"><i class="pi pi-at field-icon" aria-hidden="true"></i><strong>{{ $t('technicians.email') }}:</strong> <span class="field-value">{{ technician.email }}</span></div>
+      <div class="field"><i class="pi pi-star field-icon" aria-hidden="true"></i><strong>{{ $t('technicians.averageRating') }}:</strong> <span class="field-value">{{ technician.getAverageRating() }}</span></div>
+      <div class="field"><i class="pi pi-building field-icon" aria-hidden="true"></i><strong>{{ $t('technicians.company') }}:</strong> <span class="field-value">{{ technician.companyId }}</span></div>
+      <div class="field"><i class="pi pi-globe field-icon" aria-hidden="true"></i><strong>{{ $t('technicians.availability') }}:</strong>
+        <op-status-badge kind="availability" :value="technician.availability" />
       </div>
     </div>
   </pv-dialog>
@@ -57,26 +55,26 @@ export default {
 }
 
 .field {
-  background: #f0f4f7;
+  background: var(--op-surface-muted);
   padding: 0.9rem 1.2rem;
   border-radius: 10px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--op-clay-1);
   display: flex;
   align-items: center;
   gap: 0.8rem;
   font-size: 1.05rem;
-  color: #343a40;
+  color: var(--op-text);
 }
 
 .field strong {
-  color: #0056b3;
+  color: var(--op-brand-strong);
   font-weight: 600;
   flex-shrink: 0;
 }
 
 .field-icon {
   font-size: 1.25rem;
-  color: #007bff;
+  color: var(--op-brand);
   margin-right: 0.2rem;
 }
 
@@ -84,35 +82,7 @@ export default {
   flex-grow: 1;
 }
 
-.status-available {
-  color: #28a745;
-  font-weight: 600;
-  background-color: #e6ffe6;
-  padding: 0.2em 0.6em;
-  border-radius: 4px;
-}
 
-.status-occupied {
-  color: #ffc107;
-  font-weight: 600;
-  background-color: #fff9e6;
-  padding: 0.2em 0.6em;
-  border-radius: 4px;
-}
 
-.status-on-leave {
-  color: #dc3545;
-  font-weight: 600;
-  background-color: #ffe6e6;
-  padding: 0.2em 0.6em;
-  border-radius: 4px;
-}
 
-.status-unknown {
-  color: #6c757d;
-  font-weight: 600;
-  background-color: #f2f2f2;
-  padding: 0.2em 0.6em;
-  border-radius: 4px;
-}
 </style>

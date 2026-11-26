@@ -5,6 +5,14 @@ import { TechnicianService } from '../../field-operations/services/technician.se
 import CompanyServiceRequestCardComponent from '../components/service-request/company-service-request-card.component.vue';
 import ServiceRequestDetailModal from '../../service/components/service-request/service-request-detail.component.vue';
 
+const GROUPS = {
+  all: null,
+  pending: ['pending'],
+  active: ['accepted', 'in_progress'],
+  done: ['resolved', 'completed'],
+  closed: ['rejected', 'cancelled']
+};
+
 export default {
   name: 'CompanyServiceRequestsList',
   components: {
@@ -25,8 +33,21 @@ export default {
       showDetailModal: false,
       selectedEquipmentDisplay: '',
       selectedLocationDisplay: '',
-      selectedRequest: null
+      selectedRequest: null,
+      filter: 'all'
     };
+  },
+  computed: {
+    groupKeys() { return Object.keys(GROUPS); },
+    counts() {
+      const c = {};
+      for (const k of this.groupKeys) c[k] = GROUPS[k] ? this.serviceRequests.filter(r => GROUPS[k].includes(r.status)).length : this.serviceRequests.length;
+      return c;
+    },
+    visible() {
+      const g = GROUPS[this.filter];
+      return g ? this.serviceRequests.filter(r => g.includes(r.status)) : this.serviceRequests;
+    }
   },
   methods: {
     async loadRequestsAndTechnicians() {
@@ -39,8 +60,9 @@ export default {
           this.technicianService.getAll()
         ]);
 
-        this.serviceRequests = this.serviceRequestService.mapServiceRequests(requestsResponse.data);
-        this.equipmentList = equipmentResponse.data;
+        this.serviceRequests = this.serviceRequestService.mapServiceRequests(requestsResponse.data)
+            .sort((a, b) => String(b.requestTime).localeCompare(String(a.requestTime))); // newest first
+        this.equipmentList = equipmentResponse; // already Equipment[] (no axios wrapper)
         this.technicians = this.technicianService.mapTechnicians(techniciansResponse.data);
 
         this.loading = false;
@@ -53,13 +75,13 @@ export default {
     },
     getEquipmentDisplay(equipmentId) {
       const match = this.equipmentList.find(eq => String(eq.id) === String(equipmentId));
-      return match ? `${match.name} (${match.code || 'No code'})` : `Equipment ID: ${equipmentId}`;
+      return match ? `${match.name} (${match.code || this.$t('common.noCode')})` : `${this.$t('equipment.equipmentId')}: ${equipmentId}`;
     },
     viewRequestDetail(request) {
       this.selectedRequest = request;
       const equipment = this.equipmentList.find(e => String(e.id) === String(request.equipmentId));
-      this.selectedEquipmentDisplay = equipment ? `${equipment.name} (${equipment.code || 'No code'})` : `Equipment ID: ${request.equipmentId}`;
-      this.selectedLocationDisplay = equipment?.location?.name || "Not specified";
+      this.selectedEquipmentDisplay = this.getEquipmentDisplay(request.equipmentId);
+      this.selectedLocationDisplay = equipment?.location?.name || this.$t('common.notSpecified');
       this.showDetailModal = true;
     }
   },
@@ -74,33 +96,44 @@ export default {
 
 <template>
   <div class="company-service-request-list">
-    <div class="page-header">
-      <h1>{{ $t('service.title') }}</h1>
-    </div>
+    <op-page-header :title="$t('service.title')" :subtitle="$t('company.serviceRequests.subtitle')" />
 
-    <div class="loading" v-if="loading">
-      <pv-progress-spinner />
-      <p>{{ $t('service.loading') }}</p>
-    </div>
+    <op-loading-state v-if="loading" :label="$t('service.loading')" />
+    <op-error-state v-else-if="hasError" :message="errorMessage" @retry="loadRequestsAndTechnicians" />
+    <op-empty-state
+        v-else-if="serviceRequests.length === 0"
+        mascot="sleep"
+        icon="pi pi-inbox"
+        :title="$t('serviceRequests.noRequests')"
+        :message="$t('company.serviceRequests.emptyMessage')" />
 
-    <div class="error" v-else-if="hasError">
-      <p>{{ errorMessage }}</p>
-      <pv-button :label="$t('common.retry')" @click="loadRequestsAndTechnicians" />
-    </div>
-
-    <div class="request-grid" v-else>
-      <CompanyServiceRequestCard
-          v-for="req in serviceRequests"
-          :key="req.id"
-          :request="req"
-          :equipmentDisplay="getEquipmentDisplay(req.equipmentId)"
-          :locationDisplay="equipmentList.find(e => e.id === req.equipmentId)?.location?.name || $t('common.notSpecified')"
-          :allTechnicians="technicians"
-          @request-updated="loadRequestsAndTechnicians"
-          @view-detail="viewRequestDetail"
-      />
-      <p v-if="serviceRequests.length === 0">{{ $t('serviceRequests.noRequests') }}</p>
-    </div>
+    <template v-else>
+      <div class="op-seg" role="group" :aria-label="$t('service.filters.label')">
+        <button v-for="k in groupKeys" :key="k" type="button" :aria-pressed="filter === k" @click="filter = k">
+          {{ $t(`service.filters.${k}`) }} <span class="op-seg__n">{{ counts[k] }}</span>
+        </button>
+      </div>
+      <op-empty-state
+          v-if="visible.length === 0"
+          mascot="search"
+          icon="pi pi-search"
+          :title="$t('service.filters.noneTitle')"
+          :message="$t('service.filters.noneText')">
+        <pv-button :label="$t('service.filters.showAll')" icon="pi pi-filter-slash" severity="secondary" outlined @click="filter = 'all'" />
+      </op-empty-state>
+      <ul v-else class="op-rows">
+        <CompanyServiceRequestCard
+            v-for="req in visible"
+            :key="req.id"
+            :request="req"
+            :equipmentDisplay="getEquipmentDisplay(req.equipmentId)"
+            :locationDisplay="equipmentList.find(e => String(e.id) === String(req.equipmentId))?.location?.name || $t('common.notSpecified')"
+            :allTechnicians="technicians"
+            @request-updated="loadRequestsAndTechnicians"
+            @view-detail="viewRequestDetail"
+        />
+      </ul>
+    </template>
 
     <ServiceRequestDetailModal
         :visible="showDetailModal"
@@ -111,31 +144,3 @@ export default {
     />
   </div>
 </template>
-
-<style scoped>
-.company-service-request-list {
-  padding: 1rem;
-}
-
-.page-header {
-  margin-bottom: 1rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.loading,
-.error {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 2rem;
-}
-
-.request-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 1.5rem;
-}
-</style>

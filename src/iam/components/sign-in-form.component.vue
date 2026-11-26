@@ -10,11 +10,18 @@ export default {
     loading: {
       type: Boolean,
       default: false
+    },
+    // inline login failure message (empty = none)
+    error: {
+      type: String,
+      default: ''
     }
   },
+  emits: ['submit', 'admin-mode', 'password-focus'],
 
   data() {
     return {
+      isDemo: import.meta.env.VITE_DEMO_MODE === 'true',
       credentials: {
         username: '',
         password: ''
@@ -42,15 +49,16 @@ export default {
       }
       
       this.submitted = true;
-      console.log('[SignInForm] Submitting:', { 
-        username: this.credentials.username.trim(), 
-        passwordLength: this.credentials.password.length 
-      });
-      
       this.$emit('submit', { 
         username: this.credentials.username.trim(), 
         password: this.credentials.password 
       });
+    },
+
+    // demo mode only: one click fills the only account the mock accepts
+    fillDemoCredentials() {
+      this.credentials.username = 'pedro@demo.local';
+      this.credentials.password = 'Demo123!';
     },
 
     handleAdminMode() {
@@ -64,49 +72,61 @@ export default {
 <template>
   <form @submit.prevent="handleSubmit" class="sign-in-form">
     <div class="form-header">
-      <div class="logo-container">
-        <i class="pi pi-user-circle" style="font-size: 4rem; color: #0079c2;"></i>
-      </div>
-      <h2>Sign In</h2>
+      <h1>{{ $t('auth.signInTitle') }}</h1>
+      <p class="form-subtitle">{{ $t('auth.signInSubtitle') }}</p>
     </div>
 
+    <op-inline-alert v-if="isDemo" class="demo-hint" severity="info" :message="$t('auth.demoHint')">
+      <template #action>
+        <pv-button type="button" :label="$t('auth.useDemo')" size="small" severity="secondary" @click="fillDemoCredentials" />
+      </template>
+    </op-inline-alert>
+
+    <op-inline-alert v-if="error" class="login-error" severity="danger" :title="$t('auth.loginFailed')" :message="error" />
+
     <div class="field">
-      <label for="username" class="field-label">Username</label>
+      <label for="username" class="field-label">{{ $t('auth.username') }}</label>
       <pv-input-text
           id="username"
           v-model="credentials.username"
-          placeholder="Enter your username"
+          :placeholder="$t('auth.usernamePlaceholder')"
+          autocomplete="username"
+          :invalid="!!error"
           class="w-full input-field" />
     </div>
 
-    <div class="field">
-      <label for="password" class="field-label">Password</label>
+    <div class="field" @focusin="$emit('password-focus', true)" @focusout="$emit('password-focus', false)">
+      <label for="password" class="field-label">{{ $t('auth.password') }}</label>
       <pv-password
           id="password"
           v-model="credentials.password"
-          placeholder="Enter your password"
+          :placeholder="$t('auth.passwordPlaceholder')"
           class="w-full input-field"
+          input-class="w-full"
+          autocomplete="current-password"
+          fluid
           :feedback="false"
+          :invalid="!!error"
           toggleMask />
     </div>
 
     <pv-button
         type="submit"
-        label="Sign In"
+        :label="$t('auth.signInButton')"
         icon="pi pi-sign-in"
         :loading="loading"
         :disabled="loading || submitted"
         class="w-full sign-in-button" />
 
     <div class="divider">
-      <span>OR</span>
+      <span>{{ $t('auth.or') }}</span>
     </div>
 
     <pv-button
         type="button"
-        label="I'm an Administrator"
+        :label="$t('auth.adminButton')"
         icon="pi pi-shield"
-        class="w-full admin-button"
+        severity="secondary" class="w-full admin-button"
         @click="handleAdminMode" />
   </form>
 </template>
@@ -126,9 +146,8 @@ export default {
 }
 
 .form-header h2 {
-  color: #0079c2;
+  color: var(--op-brand-strong);
   font-size: 1.75rem;
-  font-weight: 600;
   margin: 0;
 }
 
@@ -139,7 +158,7 @@ export default {
 .field-label {
   display: block;
   margin-bottom: 0.5rem;
-  color: #374151;
+  color: var(--op-text);
   font-weight: 500;
   font-size: 0.875rem;
 }
@@ -152,56 +171,29 @@ export default {
 :deep(.p-password-input) {
   padding: 0.75rem 1rem;
   font-size: 1rem;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
-  transition: all 0.2s;
+  border: 1px solid var(--op-border-strong);
+  border-radius: var(--op-radius-md);
+  transition: border-color var(--op-dur-fast) var(--op-ease-out), box-shadow var(--op-dur-fast) var(--op-ease-out);
 }
 
 :deep(.p-inputtext:hover),
 :deep(.p-password-input:hover) {
-  border-color: #9ca3af;
+  border-color: var(--op-border-strong);
 }
 
 :deep(.p-inputtext:focus),
 :deep(.p-password-input:focus) {
-  border-color: #0079c2;
-  box-shadow: 0 0 0 2px rgba(0, 121, 194, 0.1);
-  outline: none;
+  border-color: var(--op-brand);
+  box-shadow: var(--op-focus-halo);
 }
 
 .sign-in-button {
-  padding: 0.75rem 1rem;
+  min-height: 48px;
   font-size: 1rem;
-  font-weight: 600;
-  background-color: #0079c2;
-  border: none;
-  color: white;
-  border-radius: 6px;
-  transition: all 0.2s;
   margin-bottom: 1rem;
 }
 
-:deep(.sign-in-button:hover) {
-  background-color: #005a8f;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0, 121, 194, 0.3);
-}
-
-.admin-button {
-  padding: 0.75rem 1rem;
-  font-size: 1rem;
-  font-weight: 500;
-  background-color: transparent;
-  border: 1px solid #d1d5db;
-  color: #374151;
-  border-radius: 6px;
-  transition: all 0.2s;
-}
-
-:deep(.admin-button:hover) {
-  background-color: #f9fafb;
-  border-color: #9ca3af;
-}
+.admin-button { min-height: 48px; }
 
 /* Divider */
 .divider {
@@ -211,9 +203,9 @@ export default {
 }
 
 .divider span {
-  background: white;
+  background: var(--op-surface);
   padding: 0 1rem;
-  color: #9ca3af;
+  color: var(--op-text-muted);
   font-size: 0.875rem;
   position: relative;
   z-index: 1;
@@ -226,7 +218,7 @@ export default {
   left: 0;
   right: 0;
   height: 1px;
-  background-color: #e5e7eb;
+  background-color: var(--op-border);
 }
 
 :deep(.p-password) {
@@ -234,6 +226,10 @@ export default {
 }
 
 :deep(.p-password-toggle-icon) {
-  color: #6b7280;
+  color: var(--op-text-muted);
 }
+
+.form-subtitle { margin-top: var(--op-space-1); color: var(--op-text-muted); }
+.demo-hint, .login-error { margin-bottom: var(--op-space-4); }
+.demo-hint__body { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--op-space-3); }
 </style>

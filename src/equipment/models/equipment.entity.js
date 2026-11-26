@@ -1,4 +1,7 @@
-﻿/**
+﻿import { statusColor } from "../../shared/theme/palette.js";
+import { temperatureLevel } from "../fleet-status.js";
+
+/**
  * @class Equipment
  * @description Equipment entity matching C# API response format
  * Represents refrigeration equipment with direct API compatibility
@@ -111,19 +114,7 @@ export class Equipment {
      * @returns {string} Status: 'normal', 'warning', or 'critical'
      */
     getTemperatureStatus() {
-        if (this.currentTemperature < this.optimalTemperatureMin ||
-            this.currentTemperature > this.optimalTemperatureMax) {
-
-            const minDiff = Math.abs(this.currentTemperature - this.optimalTemperatureMin);
-            const maxDiff = Math.abs(this.currentTemperature - this.optimalTemperatureMax);
-            const threshold = Math.abs(this.optimalTemperatureMax - this.optimalTemperatureMin) * 0.2;
-
-            if (minDiff > threshold || maxDiff > threshold) {
-                return 'critical';
-            }
-            return 'warning';
-        }
-        return 'normal';
+        return temperatureLevel(this.currentTemperature, this.optimalTemperatureMin, this.optimalTemperatureMax);
     }
 
     /**
@@ -131,12 +122,7 @@ export class Equipment {
      * @returns {string} CSS color value
      */
     getStatusColor() {
-        const tempStatus = this.getTemperatureStatus();
-        switch(tempStatus) {
-            case 'critical': return '#FF5252';
-            case 'warning': return '#FFC107';
-            default: return '#4CAF50';
-        }
+        return statusColor(this.getTemperatureStatus());
     }
 
     /**
@@ -180,6 +166,12 @@ export class Equipment {
      * Gets equipment status display text
      * @returns {string} Formatted status
      */
+    // backend sends Active|Inactive|Maintenance|OutOfService; older data used active|inactive|maintenance|error
+    get statusToken() {
+        const token = String(this.status ?? '').replace(/([a-z])([A-Z])/g, '$1_$2').toLowerCase();
+        return token === 'out_of_service' ? 'error' : token;
+    }
+
     getStatusDisplay() {
         const statusMap = {
             'active': 'Active',
@@ -187,7 +179,7 @@ export class Equipment {
             'maintenance': 'Under Maintenance',
             'error': 'Error'
         };
-        return statusMap[this.status] || this.status;
+        return statusMap[this.statusToken] || this.status;
     }
 
     /**
@@ -201,7 +193,7 @@ export class Equipment {
             'maintenance': 'status-maintenance',
             'error': 'status-error'
         };
-        return classMap[this.status] || 'status-unknown';
+        return classMap[this.statusToken] || 'status-unknown';
     }
 
     /**
@@ -209,7 +201,7 @@ export class Equipment {
      * @returns {boolean} Whether equipment is working
      */
     isOperational() {
-        return this.status === 'active' && this.isPoweredOn;
+        return this.statusToken === 'active' && this.isPoweredOn;
     }
 
     /**
@@ -218,8 +210,8 @@ export class Equipment {
      */
     needsAttention() {
         return this.getTemperatureStatus() !== 'normal' ||
-            this.status === 'error' ||
-            this.status === 'maintenance';
+            this.statusToken === 'error' ||
+            this.statusToken === 'maintenance';
     }
 
     /**

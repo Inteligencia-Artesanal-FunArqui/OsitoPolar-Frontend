@@ -1,4 +1,5 @@
 import httpInstance from "../../shared/http.instance.js";
+import { statusColor } from "../../shared/theme/palette.js";
 
 /**
  * @class AnalyticsService
@@ -239,11 +240,6 @@ export class AnalyticsService {
      * @returns {string} CSS color
      */
     getStatusColor(status) {
-        const colors = {
-            'normal': '#28a745',
-            'warning': '#ffc107',
-            'critical': '#dc3545'
-        };
-        return colors[status] || colors.normal;
+        return statusColor(status);
     }
 }

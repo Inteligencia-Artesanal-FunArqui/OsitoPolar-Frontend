@@ -1,7 +1,6 @@
 <script>
 import { ServiceRequestService } from '../../services/service-request.service';
-import { TechnicianService } from "../../../field-operations/services/technician.service.js";
-import { Technician } from "../../../field-operations/models/technician.entity.js";
+import { formatDateTime, formatWhen } from "../../../shared/format.js";
 
 export default {
   name: 'CompanyServiceRequestCard',
@@ -21,21 +20,19 @@ export default {
   data() {
     return {
       serviceRequestService: new ServiceRequestService(),
-      technicianService: new TechnicianService(),
-      selectedTechnicianId: null,
+            selectedTechnicianId: null,
       showAssignDialog: false
     };
   },
+  computed: {
+    availableTechnicians() {
+      return this.allTechnicians.filter(t => String(t.availability || '').toLowerCase() !== 'on leave');
+    }
+  },
   methods: {
+    when(date) { return formatWhen(date, this.$i18n.locale); },
     formatDate(date) {
-      if (!date) return this.$t('service.notScheduled');
-      return new Date(date).toLocaleString('es-PE', {
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit'
-      });
+      return formatDateTime(date, this.$i18n.locale) || this.$t('service.notScheduled');
     },
     async acceptRequest() {
       this.showAssignDialog = true;
@@ -45,8 +42,9 @@ export default {
         message: this.$t('company.serviceRequests.confirmReject'),
         header: this.$t('company.serviceRequests.rejectRequest'),
         icon: 'pi pi-times-circle',
-        acceptLabel: this.$t('common.yes'),
-        rejectLabel: this.$t('common.no'),
+        acceptLabel: this.$t('company.serviceRequests.rejectAction'),
+        rejectLabel: this.$t('company.serviceRequests.keepRequest'),
+        acceptProps: { severity: 'danger' },
         accept: async () => {
           try {
             await this.serviceRequestService.rejectRequest(this.request.id);
@@ -110,11 +108,11 @@ export default {
         message: this.$t('company.serviceRequests.confirmResolve'),
         header: this.$t('company.serviceRequests.resolveRequest'),
         icon: 'pi pi-check-circle',
-        acceptLabel: this.$t('common.yes'),
-        rejectLabel: this.$t('common.no'),
+        acceptLabel: this.$t('company.serviceRequests.resolveAction'),
+        rejectLabel: this.$t('company.serviceRequests.keepRequest'),
         accept: async () => {
           try {
-            await this.serviceRequestService.updateStatus(this.request.id, 4); // 4 = Resolved
+            await this.serviceRequestService.updateStatus(this.request.id, 'resolved');
             this.$toast.add({
               severity: 'success',
               summary: this.$t('common.success'),
@@ -142,126 +140,38 @@ export default {
       return technician ? technician.name : this.$t('service.notAssigned');
     }
   },
-  async created() {
-    if (this.allTechnicians.length === 0) {
-      try {
-        const response = await this.technicianService.getAll();
-      } catch (error) {
-        console.error('Error loading technicians:', error);
-      }
-    }
-  }
 };
 </script>
 
 <template>
-  <pv-card class="request-card company-card">
-    <template #header>
-      <div class="card-header-content">
-        <div class="request-id">#{{ request.orderNumber || request.id.substring(0, 8) }}</div>
-        <div :class="['status-badge', request.getStatusBadgeClass()]">
-          {{ $t(`service.status.${request.status}`) }}
-        </div>
+  <li class="op-row">
+    <div class="op-row__main">
+      <span class="op-row__title">{{ request.title || equipmentDisplay }}</span>
+      <span class="op-row__sub">
+        <i class="pi pi-box" aria-hidden="true"></i> {{ equipmentDisplay }} · {{ locationDisplay || $t('service.notSpecified') }}
+      </span>
+      <span v-if="request.assignedTechnicianId" class="op-row__sub">
+        <i class="pi pi-user" aria-hidden="true"></i> {{ getTechnicianName(request.assignedTechnicianId) }}
+      </span>
+      <div class="op-row__chips">
+        <op-status-badge kind="requestStatus" :value="request.status" />
+        <op-status-badge kind="priority" :value="request.priority" />
+        <op-status-badge v-if="request.urgency && request.urgency !== 'normal'" kind="urgency" :value="request.urgency" />
       </div>
-    </template>
-
-    <template #title>
-      <div class="equipment-info">
-        <i class="pi pi-wrench"></i>
-        <span>{{ equipmentDisplay }}</span>
-      </div>
-    </template>
-
-    <template #subtitle>
-      <div class="location-info">
-        <i class="pi pi-map-marker"></i>
-        <span>{{ locationDisplay || $t('service.notSpecified') }}</span>
-      </div>
-    </template>
-
-    <template #content>
-      <div class="details-grid">
-        <div class="detail-item">
-          <i class="pi pi-calendar"></i>
-          <strong>{{ $t('service.requestedOn') }}:</strong>
-          <span>{{ formatDate(request.requestTime) }}</span>
-        </div>
-        <div class="detail-item">
-          <i class="pi pi-list"></i>
-          <strong>{{ $t('service.serviceType') }}:</strong>
-          <span>{{ request.serviceType }}</span>
-        </div>
-        <div class="detail-item">
-          <i class="pi pi-tag"></i>
-          <strong>{{ $t('service.priority') }}:</strong>
-          <span>{{ request.priority }}</span>
-        </div>
-        <div class="detail-item">
-          <i class="pi pi-exclamation-circle"></i>
-          <strong>{{ $t('service.urgency') }}:</strong>
-          <span>{{ request.urgency }}</span>
-        </div>
-        <div class="detail-item full-width">
-          <i class="pi pi-comment"></i>
-          <strong>{{ $t('service.description') }}:</strong>
-          <span>{{ request.description }}</span>
-        </div>
-        <div class="detail-item full-width" v-if="request.scheduledDate && !request.asap">
-          <i class="pi pi-hourglass"></i>
-          <strong>{{ $t('service.scheduledFor') }}:</strong>
-          <span>{{ formatDate(request.scheduledDate) }} ({{ request.timeSlot || '-' }})</span>
-        </div>
-        <div class="detail-item full-width" v-if="request.technicianId">
-          <i class="pi pi-user"></i>
-          <strong>{{ $t('service.technician') }}:</strong>
-          <span>{{ getTechnicianName(request.technicianId) }}</span>
-        </div>
-        <div class="detail-item full-width" v-if="request.status === 'completed' && request.rating">
-          <i class="pi pi-star-fill" style="color: gold;"></i>
-          <strong>{{ $t('client.rating.yourRating') }}:</strong>
-          <span>{{ request.rating }} / 5</span>
-        </div>
-      </div>
-    </template>
-
-    <template #footer>
-      <div class="card-actions">
-        <pv-button :label="$t('common.viewDetails')" icon="pi pi-eye" class="p-button-text p-button-sm" @click="viewDetail" />
-
-        <template v-if="request.status === 'pending'">
-          <pv-button
-              :label="$t('company.serviceRequests.accept')"
-              icon="pi pi-check"
-              class="p-button-success p-button-sm"
-              @click="acceptRequest"
-          />
-          <pv-button
-              :label="$t('company.serviceRequests.reject')"
-              icon="pi pi-times"
-              class="p-button-danger p-button-sm"
-              @click="rejectRequest"
-          />
-        </template>
-
-        <template v-else-if="request.status === 'accepted' || request.status === 'in_progress'">
-          <pv-button
-              :label="$t('company.serviceRequests.markResolved')"
-              icon="pi pi-check-double"
-              class="p-button-info p-button-sm"
-              @click="markAsResolved"
-          />
-        </template>
-
-        <template v-else-if="request.status === 'resolved'">
-          <span class="status-message">{{ $t('company.serviceRequests.waitingForRating') }}</span>
-        </template>
-
-        <template v-else-if="request.status === 'completed'">
-          <span class="status-message-completed">{{ $t('company.serviceRequests.rated') }}</span>
-        </template>
-      </div>
-    </template>
-  </pv-card>
+    </div>
+    <div class="op-row__side">
+      <time class="op-row__when" :datetime="request.requestTime" :title="formatDate(request.requestTime)">{{ when(request.requestTime) }}</time>
+      <pv-button :label="$t('common.viewDetails')" size="small" severity="secondary" outlined @click="viewDetail" />
+      <template v-if="request.status === 'pending'">
+        <pv-button :label="$t('company.serviceRequests.accept')" icon="pi pi-check" size="small" @click="acceptRequest" />
+        <pv-button :label="$t('company.serviceRequests.reject')" size="small" severity="danger" text @click="rejectRequest" />
+      </template>
+      <pv-button v-else-if="request.status === 'accepted' || request.status === 'in_progress'"
+          :label="$t('company.serviceRequests.markResolved')" icon="pi pi-check-double" size="small" @click="markAsResolved" />
+      <span v-else-if="request.status === 'resolved'" class="op-row__when">{{ $t('company.serviceRequests.waitingForRating') }}</span>
+      <span v-else-if="request.status === 'completed'" class="op-row__when">{{ $t('company.serviceRequests.rated') }}</span>
+    </div>
+  </li>
 
   <pv-dialog
       :header="$t('company.serviceRequests.assignTechnician')"
@@ -275,10 +185,11 @@ export default {
       <pv-dropdown
           id="technician-select"
           v-model="selectedTechnicianId"
-          :options="allTechnicians"
+          :options="availableTechnicians"
           optionLabel="name"
           optionValue="id"
           :placeholder="$t('company.serviceRequests.selectTechnicianPlaceholder')"
+          :emptyMessage="$t('technicians.noTechnicians')"
       />
     </div>
     <template #footer>
@@ -287,130 +198,8 @@ export default {
     </template>
   </pv-dialog>
 
-  <pv-confirm-dialog />
-  <pv-toast />
 </template>
 
 <style scoped>
-
-.request-id {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: #055f84;
-}
-
-.status-badge {
-  padding: 0.4rem 0.8rem;
-  border-radius: 20px;
-  font-weight: bold;
-  font-size: 0.85rem;
-  text-transform: uppercase;
-  color: white;
-}
-
-.status-pending { background-color: #f39c12; }
-.status-accepted { background-color: #1abc9c; }
-.status-in-progress { background-color: #3498db; }
-.status-resolved { background-color: #2ecc71; }
-.status-rejected { background-color: #e74c3c; }
-.status-completed { background-color: #50bb0e; }
-
-.equipment-info i, .location-info i {
-  color: #0884c4;
-  font-size: 1.1rem;
-}
-
-.details-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 1rem;
-  font-size: 0.9rem;
-  color: #555;
-}
-
-.detail-item {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.detail-item i {
-  color: #95a5a6;
-  font-size: 1rem;
-}
-
-.detail-item strong {
-  color: #333;
-  min-width: 80px;
-}
-
-.detail-item.full-width {
-  grid-column: 1 / -1;
-}
-
-.card-header-content {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.card-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-}
-
-.p-button-sm {
-  padding: 0.6rem 1.2rem;
-  font-size: 0.85rem;
-  border-radius: 8px;
-}
-
-.p-button-success {
-  background-color: #28a745;
-  border-color: #28a745;
-}
-.p-button-danger {
-  background-color: #dc3545;
-  border-color: #dc3545;
-}
-.p-button-info {
-  background-color: #17a2b8;
-  border-color: #17a2b8;
-}
-.p-button-text {
-  color: #0884c4;
-}
-
-.status-message {
-  font-weight: 600;
-  color: #f39c12;
-  font-size: 0.9rem;
-  flex-grow: 1;
-  text-align: right;
-}
-
-.status-message-completed {
-  font-weight: 600;
-  color: #50bb0e;
-  font-size: 0.9rem;
-  flex-grow: 1;
-  text-align: right;
-}
-
-.dialog-label {
-  font-weight: 600;
-  margin-bottom: 0.5rem;
-  display: block;
-  color: #333;
-}
-
-.p-dialog .p-dropdown {
-  width: 100%;
-}
-
-.p-dialog-footer .p-button {
-  margin-left: 0.5rem;
-}
+.dialog-label { font-weight: 700; margin-bottom: var(--op-space-2); display: block; color: var(--op-text-strong); }
 </style>

@@ -15,21 +15,21 @@ export default {
 .hero-section {
   text-align: center;
   padding: 3rem 0;
-  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  background: var(--op-hero-surface);
   border-radius: 12px;
   margin-bottom: 2rem;
 }
 
 .hero-title {
   font-size: 2.5rem;
-  color: #0079c2;
+  color: var(--op-brand);
   font-weight: 600;
   margin-bottom: 0.5rem;
 }
 
 .hero-subtitle {
   font-size: 1.1rem;
-  color: #666;
+  color: var(--op-text-muted);
   max-width: 600px;
   margin: 0 auto;
 }

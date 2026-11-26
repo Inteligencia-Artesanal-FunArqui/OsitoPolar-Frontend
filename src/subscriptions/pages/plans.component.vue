@@ -1,59 +1,8 @@
-<template>
-  <div class="plans-container">
-    <h1 class="plans-title">Choose Your Plan</h1>
-
-    <!-- User Type Selector -->
-    <div class="user-type-selector">
-      <pv-button
-          :class="['type-btn', { active: userType === 'user' }]"
-          @click="switchUserType('user')"
-          label="For Users" />
-      <pv-button
-          :class="['type-btn', { active: userType === 'provider' }]"
-          @click="switchUserType('provider')"
-          label="For Providers" />
-    </div>
-
-    <!-- Loading State -->
-    <div v-if="loading" class="loading-container">
-      <pv-progress-spinner />
-      <p>Loading plans...</p>
-    </div>
-
-    <!-- Error State -->
-    <div v-else-if="error" class="error-container">
-      <pv-message severity="error" :closable="false">
-        {{ error }}
-      </pv-message>
-      <pv-button @click="fetchPlans" label="Retry" />
-    </div>
-
-    <!-- Plans Grid -->
-    <div v-else-if="plans.length > 0" class="plans-grid">
-      <plan-card
-          v-for="plan in plans"
-          :key="plan.id"
-          :plan="plan"
-          :current-plan-id="currentPlanId"
-          :upgrading="upgrading && selectedPlanId === plan.id"
-          :selected-plan-id="selectedPlanId"
-          :on-upgrade="handleUpgrade"
-      />
-    </div>
-
-    <!-- No Plans State -->
-    <div v-else class="no-plans">
-      No plans available
-    </div>
-
-    <!-- Toast Messages -->
-    <pv-toast ref="toast" />
-  </div>
-</template>
-
 <script>
 import { subscriptionService } from '../services/subscription.service.js';
 import PlanCard from '../components/plan-card.component.vue';
+import authService from '../../iam/services/auth.service.js';
+import { requireUserId } from '../../shared/user-id.js';
 
 export default {
   name: 'Plans',
@@ -63,12 +12,14 @@ export default {
   data() {
     return {
       plans: [],
-      currentPlanId: null,
+      // plan the signed-in account is on (sign-in payload carries planId on the real backend)
+      currentPlanId: authService.getCurrentUser()?.planId ?? null,
       userType: 'user',
       loading: false,
       upgrading: false,
       selectedPlanId: null,
-      error: null
+      error: null,
+      blockedPlanId: null
     };
   },
   computed: {
@@ -86,16 +37,10 @@ export default {
       this.error = null;
 
       try {
-        console.log('Fetching plans for userType:', this.userType);
         this.plans = await subscriptionService.getPlans(this.userType);
-        console.log('Plans loaded:', this.plans);
-
-        if (this.plans.length === 0) {
-          this.error = 'No plans available for this user type.';
-        }
       } catch (error) {
         console.error('Error loading plans:', error);
-        this.error = 'Failed to load plans. Check your server connection.';
+        this.error = this.$t('plans.loadError');
       } finally {
         this.loading = false;
       }
@@ -103,21 +48,24 @@ export default {
 
     async switchUserType(userType) {
       if (this.userType !== userType) {
+        this.blockedPlanId = null;
         this.userType = userType;
         await this.fetchPlans();
       }
     },
 
     async handleUpgrade(plan) {
+      const { ok, userId } = requireUserId(authService.getCurrentUser());
+      if (!ok) {
+        this.$toast.add({ severity: 'error', summary: this.$t('common.error'), detail: this.$t('plans.signInRequired'), life: 5000 });
+        return;
+      }
       this.selectedPlanId = plan.id;
       this.upgrading = true;
       this.error = null;
+      this.blockedPlanId = null;
 
       try {
-        const userId = 1; // TODO: Get from auth
-
-        console.log('Upgrading to plan:', plan);
-
         // Create Stripe checkout session
         const baseUrl = window.location.origin;
         const successUrl = `${baseUrl}/plans?payment=success`;
@@ -130,17 +78,21 @@ export default {
             cancelUrl
         );
 
-        // Should redirect to Stripe, if we get here there was an error
-        throw new Error('Failed to redirect to payment');
-
+        // createCheckoutSession navigates the browser to Stripe; nothing else to do on success.
       } catch (error) {
         console.error('Error upgrading plan:', error);
-        this.error = error.message || 'Failed to initiate payment. Please try again.';
+        this.error = null;
 
-        this.$refs.toast.add({
+        // demo refuses payments with 403: explain in place, no error toast
+        if (error.response?.status === 403) {
+          this.blockedPlanId = plan.id;
+          return;
+        }
+
+        this.$toast.add({
           severity: 'error',
-          summary: 'Error',
-          detail: this.error,
+          summary: this.$t('common.error'),
+          detail: error.response?.data?.message || this.$t('plans.paymentError'),
           life: 5000
         });
       } finally {
@@ -163,12 +115,10 @@ export default {
 
     async handlePaymentSuccess(sessionId) {
       try {
-        console.log('Payment successful for session:', sessionId);
-
-        this.$refs.toast.add({
+        this.$toast.add({
           severity: 'success',
-          summary: 'Payment Successful',
-          detail: 'Your subscription has been updated successfully!',
+          summary: this.$t('plans.paymentSuccess'),
+          detail: this.$t('plans.paymentSuccessDetail'),
           life: 5000
         });
 
@@ -176,10 +126,10 @@ export default {
         await this.fetchPlans();
       } catch (error) {
         console.error('Error processing payment success:', error);
-        this.$refs.toast.add({
+        this.$toast.add({
           severity: 'error',
-          summary: 'Error',
-          detail: 'Error processing payment confirmation',
+          summary: this.$t('common.error'),
+          detail: this.$t('plans.paymentConfirmError'),
           life: 5000
         });
       }
@@ -189,12 +139,10 @@ export default {
     },
 
     async handlePaymentCancellation() {
-      console.log('Payment was cancelled by user');
-
-      this.$refs.toast.add({
+      this.$toast.add({
         severity: 'warn',
-        summary: 'Payment Cancelled',
-        detail: 'You can upgrade your plan anytime',
+        summary: this.$t('plans.paymentCancelled'),
+        detail: this.$t('plans.paymentCancelledDetail'),
         life: 5000
       });
 
@@ -213,56 +161,66 @@ export default {
 };
 </script>
 
+<template>
+  <div class="plans-container">
+    <op-page-header :title="$t('plans.heading')" :subtitle="$t('plans.subtitle')" />
+
+    <div class="plans-seg" role="tablist" :aria-label="$t('plans.audience')" :data-index="userType === 'user' ? 0 : 1">
+      <span class="plans-seg__pill" aria-hidden="true"></span>
+      <button type="button" role="tab" :aria-selected="userType === 'user'" @click="switchUserType('user')">
+        <i class="pi pi-user" aria-hidden="true"></i>{{ $t('plans.forUsers') }}
+      </button>
+      <button type="button" role="tab" :aria-selected="userType === 'provider'" @click="switchUserType('provider')">
+        <i class="pi pi-building" aria-hidden="true"></i>{{ $t('plans.forProviders') }}
+      </button>
+    </div>
+
+    <op-loading-state v-if="loading" :label="$t('plans.loading')" />
+    <op-error-state v-else-if="error" :message="error" @retry="fetchPlans" />
+
+    <div v-else-if="plans.length > 0" class="plans-grid">
+      <plan-card
+          v-for="plan in plans"
+          :key="plan.id"
+          :plan="plan"
+          :current-plan-id="currentPlanId"
+          :upgrading="upgrading && selectedPlanId === plan.id"
+          :selected-plan-id="selectedPlanId"
+          :on-upgrade="handleUpgrade"
+          :current-plan="currentPlan || null"
+          :blocked-plan-id="blockedPlanId"
+      />
+    </div>
+
+    <op-empty-state v-else icon="pi pi-credit-card" :title="$t('plans.noPlans')" />
+  </div>
+</template>
+
 <style scoped>
-.plans-container {
-  padding: 2rem;
-  max-width: 1200px;
-  margin: 0 auto;
+.plans-seg {
+  position: relative; display: grid; grid-template-columns: 1fr 1fr; width: min(100%, 420px);
+  margin: 0 auto var(--op-space-6); padding: 4px; border-radius: var(--op-radius-pill);
+  background: var(--op-surface); border: 1px solid var(--op-border-strong);
 }
-
-.plans-title {
-  text-align: center;
-  margin-bottom: 2rem;
-  color: #2c3e50;
+.plans-seg button {
+  position: relative; z-index: 1; min-height: 44px; border: 0; background: transparent; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--op-space-2);
+  font: inherit; font-weight: 700; font-size: var(--op-text-sm); color: var(--op-text);
+  border-radius: var(--op-radius-pill); transition: color var(--op-dur-fast) var(--op-ease-out);
 }
-
-.user-type-selector {
-  display: flex;
-  justify-content: center;
-  gap: 1rem;
-  margin-bottom: 2rem;
+.plans-seg button[aria-selected="true"] { color: var(--op-on-primary); }
+.plans-seg__pill {
+  position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px);
+  border-radius: var(--op-radius-pill); background: var(--op-primary); box-shadow: var(--op-clay-primary);
+  transition: transform var(--op-dur-base) var(--op-ease-out);
 }
-
-.type-btn {
-  padding: 0.75rem 2rem;
-  border-radius: 8px;
-}
-
-.type-btn.active {
-  background-color: #3498db;
-  color: white;
-}
-
-.loading-container {
-  text-align: center;
-  padding: 2rem;
-}
-
-.error-container {
-  text-align: center;
-  padding: 2rem;
-}
+.plans-seg[data-index="1"] .plans-seg__pill { transform: translateX(100%); }
+@media (prefers-reduced-motion: reduce) { .plans-seg__pill, .plans-seg button { transition: none; } }
 
 .plans-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 2rem;
-  margin-top: 2rem;
-}
-
-.no-plans {
-  text-align: center;
-  padding: 2rem;
-  color: #7f8c8d;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: var(--op-space-5);
+  align-items: stretch;
 }
 </style>

@@ -1,4 +1,5 @@
 ﻿import httpInstance from "../../shared/http.instance.js";
+import { settleMarkAll } from "../inbox.js";
 import { Notification } from "../models/notification.entity.js";
 
 /**
@@ -29,5 +30,14 @@ export class NotificationService {
             { status: 'read' }
         );
         return new Notification(res.data);
+    }
+
+    /**
+     * Mark every given notification as read (one PATCH each, the contract both backends share).
+     * @param {Array<string|number>} ids
+     */
+    async markAllAsRead(ids) {
+        // one failed id must not hide the others; caller reads `failed`
+        return settleMarkAll(ids, id => this.markAsRead(id));
     }
 }

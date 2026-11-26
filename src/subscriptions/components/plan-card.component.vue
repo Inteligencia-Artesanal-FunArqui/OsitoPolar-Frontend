@@ -1,7 +1,9 @@
 <script>
+import { parsePlanName, planDirection } from '../plan-tier.js';
+
 /**
  * @component plan-card
- * @description Displays a subscription plan card with details and upgrade option.
+ * @description Displays a subscription plan card with limits, features and upgrade action.
  */
 export default {
   name: 'plan-card',
@@ -26,147 +28,132 @@ export default {
       type: Function,
       required: true,
     },
+    // plan the account is on (same plan type), used to pick Mejorar / Cambiar
+    currentPlan: { type: Object, default: null },
+    // plan id whose change was refused by the demo
+    blockedPlanId: { type: [String, Number, null], default: null },
+  },
+  computed: {
+    // plan features come from the backend in English: show the translated text when we have one, and drop the
+    // leading "Up to N units / clients" line (the card already shows the limit in its own row)
+    featureList() {
+      const limitLine = /^(up to \d+ (units|clients)|manage up to \d+ clients|unlimited clients)$/i;
+      return (this.plan.features || []).filter(f => !limitLine.test(f)).map(text => {
+        const key = `plans.featureNames.${String(text).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')}`;
+        return { text, label: this.$te(key) ? this.$t(key) : text };
+      });
+    },
+    nameParts() { return parsePlanName(this.plan.name); },
+    direction() { return planDirection(this.plan, this.currentPlan); },
+    actionLabel() { return this.direction === 'up' ? this.$t('plans.upgradeTo') : this.$t('plans.switchTo'); },
+    isBlocked() { return this.blockedPlanId !== null && String(this.blockedPlanId) === String(this.plan.id); },
+    isCurrent() {
+      return this.currentPlanId !== null && String(this.plan.id) === String(this.currentPlanId);
+    },
+    // provider plans carry maxClients (null = unlimited); owner plans carry maxEquipment
+    isProviderPlan() {
+      // the real backend sends maxClients: null on owner plans too, so key off maxEquipment instead
+      return !this.plan.maxEquipment;
+    },
+    limitText() {
+      if (this.isProviderPlan) {
+        return this.plan.maxClients ? this.$t('plans.maxClients', { count: this.plan.maxClients }) : this.$t('plans.unlimitedClients');
+      }
+      return this.plan.maxEquipment ? this.$t('plans.maxUnits', { count: this.plan.maxEquipment }) : this.$t('plans.unlimitedUnits');
+    }
   },
   methods: {
-
     handleUpgrade() {
       this.onUpgrade(this.plan);
     },
   },
 };
 </script>
+
 <template>
-  <pv-card>
-    <template #content>
-      <div class="card-content">
-        <h3 class="plan-title">{{ plan.name }}</h3>
-        <p class="plan-price">${{ plan.price.toFixed(2) }} USD/month</p>
-        <p class="plan-limit" v-if="plan.maxEquipment">Up to {{ plan.maxEquipment }} units</p>
-        <p class="plan-limit" v-if="plan.maxClients">Manage up to {{ plan.maxClients || 'Unlimited' }} clients</p>
-        <ul class="feature-list">
-          <li v-for="feature in plan.features" :key="feature" class="feature-item">
-            <span class="checkmark">✔</span> {{ feature }}
-          </li>
-        </ul>
+  <article class="plan-card op-card" :class="{ 'is-current op-clay-pressed': isCurrent }" :aria-current="isCurrent ? 'true' : undefined">
+    <header class="plan-head">
+      <div class="plan-head__text">
+        <h3 class="plan-title">{{ nameParts.tier }}</h3>
+        <p v-if="nameParts.subtitle" class="plan-sub">{{ nameParts.subtitle }}</p>
       </div>
-      <div class="card-footer">
-        <pv-button
-            v-if="plan.id !== currentPlanId"
-            @click="handleUpgrade"
-            :disabled="upgrading"
-            :label="$t('plans.upgrade')"
-            :loading="upgrading && selectedPlanId === plan.id"
-        />
-        <p v-if="upgrading && selectedPlanId === plan.id" class="upgrading-message">
-          {{ $t('plans.processingPayment')}}
-        </p>
-        <p v-else-if="plan.id === currentPlanId" class="current-plan-message">
-          {{ $t('plans.currentPlan') }}</p>
-      </div>
-    </template>
-  </pv-card>
+      <span v-if="isCurrent" class="current-ribbon"><i class="pi pi-check" aria-hidden="true"></i>{{ $t('plans.currentPlan') }}</span>
+    </header>
+    <div class="card-content">
+      <p class="plan-price">
+        <span class="amount">${{ plan.price.toFixed(2) }}</span>
+        <span class="period">USD / {{ $t('plans.perMonth') }}</span>
+      </p>
+      <p class="plan-limit">{{ limitText }}</p>
+      <ul class="feature-list">
+        <li v-for="feature in featureList" :key="feature.text" class="feature-item">
+          <i class="pi pi-check checkmark" aria-hidden="true"></i> {{ feature.label }}
+        </li>
+      </ul>
+    </div>
+    <div class="card-footer">
+      <p v-if="isCurrent" class="plan-here"><i class="pi pi-check-circle" aria-hidden="true"></i>{{ $t('plans.current') }}</p>
+      <pv-button
+          v-else
+          @click="handleUpgrade"
+          :disabled="upgrading"
+          :label="actionLabel"
+          :loading="upgrading && selectedPlanId === plan.id"
+          :severity="direction === 'down' ? 'secondary' : undefined"
+          :outlined="direction === 'down'"
+          class="w-full"
+      />
+      <p v-if="upgrading && selectedPlanId === plan.id" class="upgrading-message">
+        {{ $t('plans.processingPayment') }}
+      </p>
+      <op-inline-alert v-if="isBlocked" severity="info" :message="$t('plans.demoBlocked')" class="plan-blocked" />
+    </div>
+  </article>
 </template>
+
 <style scoped>
-.p-card {
-  display: flex;
-  height: 100%;
-  padding: 1rem;
-  width: 480px;
-  border: 1px solid #e0e0e0;
-  border-radius: 10px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-  background-color: #ffffff;
-  transition: transform 0.2s;
-  min-height: 550px;
-}
-
-.p-card:hover {
-  transform: translateY(-5px);
-}
-
-.card-content {
-  padding: 20px;
-  text-align: center;
-  flex-grow: 1;
+.plan-card {
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
-  height: 450px;
-  overflow-y: auto;
-}
-
-.card-footer {
-  padding: 10px 0;
-  text-align: center;
-  border-top: 1px solid #e0e0e0;
-  min-height: 60px;
-}
-
-.plan-price {
-  font-size: 2rem;
-  font-weight: bold;
-  color: #333;
-  margin-bottom: 10px;
-}
-
-.plan-limit {
-  font-size: 1rem;
-  color: #555;
-  margin-bottom: 20px;
-}
-
-.feature-list {
-  list-style: none;
   padding: 0;
-  margin: 15px 0;
-  text-align: left;
+  transition: transform var(--op-dur-fast) var(--op-ease-out), box-shadow var(--op-dur-fast) var(--op-ease-out);
 }
-
-.feature-list li {
-  margin: 10px 0;
-  color: #666;
-  font-size: 0.95rem;
+@media (hover: hover) {
+  .plan-card:not(.is-current):hover { transform: translateY(-2px); }
 }
+.plan-card.is-current { border: 1px solid var(--op-primary); }
 
-.checkmark {
-  color: #4CAF50;
-  margin-right: 8px;
+/* header row: tier name left, "current" chip right; never overlaps because it is a flex sibling */
+.plan-head {
+  display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap;
+  gap: var(--op-space-2) var(--op-space-3); padding: var(--op-space-5) var(--op-space-6) 0;
 }
-
-.p-button {
-  display: block;
-  width: 100%;
-  background-color: #0079c2;
-  border: none;
-  padding: 12px;
-  font-size: 1rem;
-  border-radius: 5px;
-  transition: background-color 0.3s;
+.plan-head__text { min-width: 0; }
+.plan-title { font-size: 1.35rem; color: var(--op-text-strong); margin: 0; overflow-wrap: anywhere; }
+.plan-sub { margin: 0.1rem 0 0; color: var(--op-text-muted); font-size: var(--op-text-sm); font-weight: 600; }
+.current-ribbon {
+  display: inline-flex; align-items: center; gap: 0.35rem; flex: none;
+  background: var(--op-primary); color: var(--op-on-primary);
+  font-size: 0.78rem; font-weight: 700; padding: 0.25rem 0.7rem; border-radius: var(--op-radius-pill);
 }
+.current-ribbon .pi { font-size: 0.7rem; }
 
-.p-button:hover:not(:disabled) {
-  background-color: #005f99;
+.card-content { padding: var(--op-space-4) var(--op-space-6) var(--op-space-5); flex: 1; }
+.plan-price { margin: 0 0 var(--op-space-2); }
+.plan-price .amount { font-size: 2.2rem; font-weight: 800; color: var(--op-text-strong); font-variant-numeric: tabular-nums; }
+.plan-price .period { display: block; font-size: 0.85rem; color: var(--op-text-muted); }
+.plan-limit { font-weight: 700; color: var(--op-primary); margin: 0 0 var(--op-space-4); }
+
+.feature-list { list-style: none; padding: 0; margin: 0; text-align: left; display: grid; gap: var(--op-space-2); }
+.feature-item { color: var(--op-text); font-size: 0.93rem; display: flex; gap: var(--op-space-2); align-items: flex-start; }
+.checkmark { color: var(--op-success-text, var(--op-success)); margin-top: 0.2rem; font-size: 0.8rem; }
+
+.card-footer { padding: 0 var(--op-space-6) var(--op-space-6); display: grid; gap: var(--op-space-3); }
+.plan-here {
+  margin: 0; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: var(--op-space-2);
+  border: 1px dashed var(--op-border-strong); border-radius: var(--op-radius-md);
+  color: var(--op-text-muted); font-weight: 700;
 }
-
-.p-button:disabled {
-  background-color: #cccccc;
-  cursor: not-allowed;
-}
-
-.upgrading-message {
-  color: #4CAF50;
-  font-style: italic;
-  font-size: 0.9rem;
-  margin-top: 10px;
-}
-
-.current-plan-message {
-  font-size: large;
-  color: #0079c2;
-  font-weight: bold;
-  margin-top: 10px;
-}
-
-
-
+.upgrading-message { color: var(--op-success-text); font-style: italic; margin: 0; }
+.plan-blocked { text-align: left; }
 </style>

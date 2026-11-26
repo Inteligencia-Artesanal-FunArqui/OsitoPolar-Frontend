@@ -1,69 +1,67 @@
-﻿<script>
-/**
- * Import service and models
- */
+<script>
 import { EquipmentService } from "../services/equipment.service.js";
-import { Equipment } from "../models/equipment.entity.js";
+import { equipmentTypeKey } from "../../shared/badge-tokens.js";
+import { formatTemp, formatTempRange } from "../../shared/format.js";
+import { STATE_WEIGHT, unitState } from "../fleet-status.js";
+
+// filter buckets map to unitState(): "attention" = critical + warning + offline (idle is not an alert)
+const FILTERS = {
+  all: () => true,
+  attention: (s) => s === 'critical' || s === 'warning' || s === 'offline',
+  ok: (s) => s === 'normal',
+  maintenance: (s) => s === 'maintenance',
+  offline: (s) => s === 'offline'
+};
 
 /**
  * @component equipment-list
- * @description Page component to display a list of all equipment
+ * @description Fleet list: flat search / filter / sort bar over clay cards, problems first.
  */
 export default {
   name: "equipment-list",
   data() {
     return {
-      /**
-       * @type {Array<Equipment>}
-       * @description List of equipment items
-       */
       equipment: [],
-
-      /**
-       * @type {EquipmentService|null}
-       * @description Service for equipment operations
-       */
       equipmentService: null,
-
-      /**
-       * @type {Boolean}
-       * @description Loading state
-       */
       loading: true,
-
-      /**
-       * @type {Boolean}
-       * @description Error state
-       */
       hasError: false,
-
-      /**
-       * @type {String}
-       * @description Error message
-       */
       errorMessage: '',
-
-      /**
-       * @type {Object|null}
-       * @description Equipment being deleted
-       */
       deletingEquipment: null,
-
-      /**
-       * @type {Boolean}
-       * @description Whether the delete confirmation dialog is visible
-       */
-      showDeleteDialog: false
+      showDeleteDialog: false,
+      query: '',
+      filter: 'all',
+      sort: 'attention'
     };
   },
+  computed: {
+    filterKeys() {
+      return Object.keys(FILTERS);
+    },
+    visible() {
+      const q = this.query.trim().toLowerCase();
+      const list = this.equipment.filter((e) => {
+        if (!FILTERS[this.filter](unitState(e))) return false;
+        if (!q) return true;
+        return [e.name, e.model, e.locationName, e.code].some((v) => String(v || '').toLowerCase().includes(q));
+      });
+      const by = {
+        attention: (a, b) => STATE_WEIGHT[unitState(a)] - STATE_WEIGHT[unitState(b)] || a.name.localeCompare(b.name),
+        name: (a, b) => a.name.localeCompare(b.name),
+        temp: (a, b) => b.currentTemperature - a.currentTemperature,
+        location: (a, b) => String(a.locationName).localeCompare(String(b.locationName)) || a.name.localeCompare(b.name)
+      }[this.sort];
+      return [...list].sort(by);
+    },
+    isFiltered() {
+      return this.filter !== 'all' || this.query.trim() !== '';
+    }
+  },
   methods: {
-    /**
-     * Loads all equipment from the API
-     */
+    formatTemp,
+    state: unitState,
     loadEquipment() {
       this.loading = true;
       this.hasError = false;
-
       this.equipmentService.getAllEquipments()
           .then(equipments => {
             this.equipment = equipments;
@@ -76,100 +74,48 @@ export default {
             this.errorMessage = this.$t('equipment.errorMessage');
           });
     },
-
-    /**
-     * Navigates to equipment detail page
-     * @param {Object} equipment - The equipment to view
-     */
-    viewEquipment(equipment) {
-      this.$router.push(`/equipment/${equipment.id}`);
-    },
-
-    /**
-     * Gets status color based on equipment temperature status
-     * @param {Object} equipment - The equipment to check
-     * @returns {string} CSS class name
-     */
-    getStatusClass(equipment) {
-      const status = equipment.getTemperatureStatus();
-      return `status-${status}`;
-    },
-
-    /**
-     * Navigate to add equipment page
-     */
     addEquipment() {
       this.$router.push('/equipment/new');
     },
-
-    /**
-     * Navigate to edit equipment page
-     * @param {Object} equipment - The equipment to edit
-     * @param {Event} event - The DOM event object
-     */
-    editEquipment(equipment, event) {
-      // Prevent triggering card click event
-      event.stopPropagation();
-      this.$router.push(`/equipment/${equipment.id}/edit`);
+    typeLabel(type) {
+      const key = equipmentTypeKey(type);
+      return this.$te(key) ? this.$t(key) : (type || '-');
     },
-
-
-    /**
-     * Opens delete confirmation dialog
-     * @param {Object} equipment - The equipment to delete
-     * @param {Event} event - The DOM event object
-     */
-    openDeleteDialog(equipment, event) {
-      // Prevent triggering card click event
-      event.stopPropagation();
-
+    rangeLabel(e) {
+      return formatTempRange(e.optimalTemperatureMin, e.optimalTemperatureMax, this.$i18n.locale, this.$t('dashboard.attention.to'));
+    },
+    // temperature state first; maintenance / out of service replace it because they explain the reading
+    chip(e) {
+      const s = unitState(e);
+      if (s === 'offline') return { kind: 'equipmentStatus', value: 'out_of_service' };
+      if (s === 'maintenance') return { kind: 'equipmentStatus', value: 'maintenance' };
+      return { kind: 'temperature', value: s };
+    },
+    clearFilters() {
+      this.query = '';
+      this.filter = 'all';
+    },
+    editEquipment(equipment) {
+      this.$router.push({ name: 'equipment-detail', params: { id: equipment.id }, query: { edit: '1' } });
+    },
+    openDeleteDialog(equipment) {
       this.deletingEquipment = equipment;
       this.showDeleteDialog = true;
     },
-
-    /**
-     * Confirms equipment deletion
-     */
     confirmDelete() {
       if (!this.deletingEquipment) return;
-
+      const name = this.deletingEquipment.name;
       this.equipmentService.deleteEquipment(this.deletingEquipment.id)
           .then(() => {
-            this.showSuccessMessage(`${this.deletingEquipment.name} has been deleted successfully`);
+            this.$toast.add({ severity: 'success', summary: this.$t('common.success'), detail: this.$t('equipment.deleteSuccess', { name }), life: 3000 });
             this.loadEquipment();
             this.showDeleteDialog = false;
             this.deletingEquipment = null;
           })
           .catch(error => {
             console.error('Error deleting equipment:', error);
-            this.showErrorMessage('Failed to delete equipment. Please try again.');
+            this.$toast.add({ severity: 'error', summary: this.$t('common.error'), detail: this.$t('equipment.deleteError'), life: 5000 });
           });
-    },
-
-    /**
-     * Displays a success toast notification
-     * @param {string} message - The message to display
-     */
-    showSuccessMessage(message) {
-      this.$toast.add({
-        severity: 'success',
-        summary: 'Success',
-        detail: this.$t('equipment.deleteSuccess', { name: this.deletingEquipment.name }),
-        life: 3000
-      });
-    },
-
-    /**
-     * Displays an error toast notification
-     * @param {string} message - The message to display
-     */
-    showErrorMessage(message) {
-      this.$toast.add({
-        severity: 'error',
-        summary: 'Error',
-        detail: this.$t('equipment.deleteError'),
-        life: 5000
-      });
     }
   },
   created() {
@@ -181,96 +127,107 @@ export default {
 
 <template>
   <div class="equipment-list">
-    <div class="page-header">
-      <h1 class="page-title">{{ $t('equipment.title') }}</h1>
-      <pv-button
-          :label="$t('equipment.addButton')"
-          icon="pi pi-plus"
-          class="add-equipment-button"
-          @click="addEquipment"
-      />
-    </div>
+    <op-page-header :title="$t('equipment.title')" :subtitle="$t('equipment.subtitle')">
+      <pv-button :label="$t('equipment.addButton')" icon="pi pi-plus" @click="addEquipment" />
+    </op-page-header>
 
-    <div class="loading-container" v-if="loading">
-      <pv-progress-spinner />
-      <p>{{ $t('equipment.loading') }}</p>
-    </div>
+    <op-loading-state v-if="loading" :label="$t('equipment.loading')" />
+    <op-error-state v-else-if="hasError" :message="errorMessage" @retry="loadEquipment" />
+    <op-empty-state
+        v-else-if="equipment.length === 0"
+        icon="pi pi-box"
+        :title="$t('equipment.emptyTitle')"
+        :message="$t('equipment.emptyMessage')">
+      <pv-button :label="$t('equipment.addButton')" icon="pi pi-plus" @click="addEquipment" />
+    </op-empty-state>
 
-    <div class="error-container" v-else-if="hasError">
-      <p class="error-message">{{ errorMessage }}</p>
-      <pv-button :label="$t('equipment.tryAgain')" @click="loadEquipment" class="p-button-primary" />
-    </div>
+    <template v-else>
+      <form class="eq-bar" role="search" @submit.prevent>
+        <div class="eq-bar__field eq-bar__field--grow">
+          <label for="eq-q">{{ $t('equipment.list.searchLabel') }}</label>
+          <div class="eq-bar__search">
+            <i class="pi pi-search" aria-hidden="true"></i>
+            <input id="eq-q" v-model="query" type="search" class="eq-bar__input" :placeholder="$t('equipment.list.searchPlaceholder')" autocomplete="off" />
+          </div>
+        </div>
+        <div class="eq-bar__field">
+          <label for="eq-f">{{ $t('equipment.list.filterLabel') }}</label>
+          <select id="eq-f" v-model="filter" class="eq-bar__input eq-bar__select">
+            <option v-for="k in filterKeys" :key="k" :value="k">{{ $t(`equipment.list.filter.${k}`) }}</option>
+          </select>
+        </div>
+        <div class="eq-bar__field">
+          <label for="eq-s">{{ $t('equipment.list.sortLabel') }}</label>
+          <select id="eq-s" v-model="sort" class="eq-bar__input eq-bar__select">
+            <option v-for="k in ['attention', 'name', 'temp', 'location']" :key="k" :value="k">{{ $t(`equipment.list.sort.${k}`) }}</option>
+          </select>
+        </div>
+      </form>
+      <p class="eq-count" aria-live="polite">{{ $t('equipment.list.results', { n: visible.length, total: equipment.length }) }}</p>
 
-    <div class="equipment-container" v-else>
-      <div class="equipment-grid">
-        <pv-card
-            v-for="item in equipment"
+      <op-empty-state
+          v-if="visible.length === 0"
+          mascot="search"
+          icon="pi pi-search"
+          :title="$t('equipment.list.noResultsTitle')"
+          :message="$t('equipment.list.noResultsText')">
+        <pv-button :label="$t('equipment.list.clearFilters')" icon="pi pi-filter-slash" severity="secondary" outlined @click="clearFilters" />
+      </op-empty-state>
+
+      <transition-group v-else name="eq" tag="div" class="op-grid eq-grid">
+        <article
+            v-for="item in visible"
             :key="item.id"
-            class="equipment-card"
-            @click="viewEquipment(item)"
-        >
-          <template #header>
-            <div class="card-header">
-              <div class="status-indicator" :class="getStatusClass(item)"></div>
-              <div class="power-indicator" :class="{ 'on': item.isPoweredOn }">
-                <i class="pi pi-power-off"></i>
-              </div>
+            class="op-card eq-card"
+            :class="`is-${state(item)}`">
+          <header class="eq-card__head">
+            <div class="eq-card__titles">
+              <h2>
+                <router-link :to="{ name: 'equipment-detail', params: { id: item.id } }" class="eq-card__link">{{ item.name }}</router-link>
+              </h2>
+              <p>{{ typeLabel(item.type) }} · {{ item.model }}</p>
             </div>
-          </template>
+            <span class="eq-card__power" :class="{ on: item.isPoweredOn }">
+              <i class="pi pi-power-off" aria-hidden="true"></i>{{ item.isPoweredOn ? $t('equipment.control.on') : $t('equipment.control.off') }}
+            </span>
+          </header>
 
-          <template #title>
-            {{ item.name }}
-          </template>
+          <div class="eq-card__temp">
+            <span class="eq-card__value">{{ formatTemp(item.currentTemperature, $i18n.locale) }}<small>°C</small></span>
+            <op-status-badge v-bind="chip(item)" />
+          </div>
+          <p class="eq-card__range">{{ $t('equipment.list.range', { range: rangeLabel(item) }) }}</p>
 
-          <template #subtitle>
-            {{ $t(`equipment.types.${item.type}`) }} | {{ item.model }}
-          </template>
+          <p class="eq-card__location">
+            <i class="pi pi-map-marker" aria-hidden="true"></i>
+            <span>{{ item.locationName || $t('common.notSpecified') }}</span>
+          </p>
 
-          <template #content>
-            <div class="card-content">
-              <div class="temperature-display">
-                <span class="temperature-value">{{ item.currentTemperature.toFixed(1) }}°C</span>
-                <span class="temperature-label">({{ $t(`equipment.status.${item.getTemperatureStatus()}`) }})</span>
-              </div>
-
-              <div class="location-info">
-                <i class="pi pi-map-marker"></i>
-                <span>{{ item.location.name }}</span>
-              </div>
-            </div>
-          </template>
-
-          <template #footer>
-            <div class="card-actions">
+          <footer class="eq-card__actions">
+            <span class="eq-card__hint">{{ $t('equipment.controlLabel') }} <i class="pi pi-arrow-right" aria-hidden="true"></i></span>
+            <span class="management-actions">
               <pv-button
-                  :label="$t('equipment.control')"
-                  icon="pi pi-cog"
-                  class="p-button-outlined"
-                  @click.stop="viewEquipment(item)"
-              />
-              <div class="management-actions">
-                <pv-button
-                    icon="pi pi-pencil"
-                    class="p-button-rounded p-button-text p-button-info"
-                    @click="editEquipment(item, $event)"
-                    :tooltip="$t('equipment.edit')"
-                    tooltip-position="top"
-                />
-                <pv-button
-                    icon="pi pi-trash"
-                    class="p-button-rounded p-button-text p-button-danger"
-                    @click="openDeleteDialog(item, $event)"
-                    :tooltip="$t('equipment.delete')"
-                    tooltip-position="top"
-                />
-              </div>
-            </div>
-          </template>
-        </pv-card>
-      </div>
-    </div>
+                  icon="pi pi-pencil"
+                  severity="secondary"
+                  text
+                  rounded
+                  :aria-label="$t('equipment.edit') + ' ' + item.name"
+                  :title="$t('equipment.edit')"
+                  @click="editEquipment(item)" />
+              <pv-button
+                  icon="pi pi-trash"
+                  severity="danger"
+                  text
+                  rounded
+                  :aria-label="$t('equipment.delete') + ' ' + item.name"
+                  :title="$t('equipment.delete')"
+                  @click="openDeleteDialog(item)" />
+            </span>
+          </footer>
+        </article>
+      </transition-group>
+    </template>
 
-    <!-- Delete Confirmation Dialog -->
     <pv-dialog
         v-model:visible="showDeleteDialog"
         :modal="true"
@@ -278,229 +235,91 @@ export default {
         :style="{ width: '450px' }"
     >
       <div class="confirmation-content">
-        <i class="pi pi-exclamation-triangle mr-2" style="font-size: 2rem; color: orange"></i>
-        <span v-if="deletingEquipment" v-html="$t('equipment.deleteConfirmation', { name: deletingEquipment.name })">
-        </span>
+        <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+        <span v-if="deletingEquipment" v-html="$t('equipment.deleteConfirmation', { name: deletingEquipment.name })"></span>
       </div>
       <template #footer>
-        <pv-button
-            :label="$t('equipment.no')"
-            icon="pi pi-times"
-            class="p-button-text"
-            @click="showDeleteDialog = false"
-        />
-        <pv-button
-            :label="$t('equipment.yes')"
-            icon="pi pi-check"
-            class="p-button-danger"
-            @click="confirmDelete"
-        />
+        <pv-button :label="$t('equipment.keep')" severity="secondary" @click="showDeleteDialog = false" />
+        <pv-button :label="$t('equipment.deleteAction')" icon="pi pi-trash" severity="danger" @click="confirmDelete" />
       </template>
     </pv-dialog>
   </div>
 </template>
 
 <style scoped>
-.equipment-list {
-  padding: 1rem;
+/* flat toolbar: 1px borders, solid surface, no clay */
+.eq-bar {
+  display: flex; flex-wrap: wrap; gap: var(--op-space-3); align-items: flex-end;
+  padding: var(--op-space-3) var(--op-space-4); margin-bottom: var(--op-space-3);
+  background: var(--op-surface); border: 1px solid var(--op-border-strong); border-radius: var(--op-radius-md);
+}
+.eq-bar__field { display: grid; gap: var(--op-space-1); flex: 1 1 11rem; min-width: 0; }
+.eq-bar__field--grow { flex: 1 1 16rem; }
+.eq-bar__field label { font-size: var(--op-text-sm); font-weight: 700; color: var(--op-text-strong); }
+.eq-bar__search { position: relative; }
+.eq-bar__search i { position: absolute; left: 0.8rem; top: 50%; transform: translateY(-50%); color: var(--op-text-muted); pointer-events: none; }
+.eq-bar__input {
+  width: 100%; min-height: 44px; padding: 0 var(--op-space-3); border: 1px solid var(--op-border-strong); border-radius: var(--op-radius-md);
+  background-color: var(--op-field); color: var(--op-text); font: inherit;
+}
+.eq-bar__search .eq-bar__input { padding-left: 2.4rem; }
+.eq-bar__select {
+  appearance: none; cursor: pointer; padding-right: 2.25rem; font-weight: 600;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%2346606F' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+  background-position: right 0.6rem center; background-repeat: no-repeat; background-size: 1.4em;
+}
+.eq-count { margin: 0 0 var(--op-space-4); color: var(--op-text-muted); font-size: var(--op-text-sm); font-variant-numeric: tabular-nums; }
+
+.eq-grid { position: relative; }
+.eq-card {
+  position: relative; display: flex; flex-direction: column; gap: var(--op-space-2);
+  box-shadow: var(--op-clay-1);
+  transition: transform var(--op-dur-fast) var(--op-ease-out), box-shadow var(--op-dur-fast) var(--op-ease-out), background-color var(--op-dur-fast) var(--op-ease-out);
+}
+@media (hover: hover) { .eq-card:hover { transform: translateY(-2px); box-shadow: var(--op-clay-2); } }
+.eq-card:has(.eq-card__link:focus-visible) { outline: 3px solid var(--op-focus-ring); outline-offset: 2px; }
+.eq-card__link:focus-visible { outline: none; }
+/* the title link stretches over the card so the whole card is one target, no nested interactive roles */
+.eq-card__link { color: inherit; text-decoration: none; }
+.eq-card__link::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+/* out of range / out of service: subtle tint, the chip carries the meaning (no side stripes) */
+.eq-card.is-warning { background: var(--op-warn-soft); }
+.eq-card.is-critical, .eq-card.is-offline { background: var(--op-danger-soft); }
+.eq-card.is-maintenance, .eq-card.is-idle { background: var(--op-surface-muted); }
+
+.eq-card__head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--op-space-3); }
+.eq-card__titles { min-width: 0; }
+.eq-card__titles h2 { font-size: var(--op-text-lg); color: var(--op-text-strong); overflow-wrap: anywhere; }
+.eq-card__titles p { color: var(--op-text-muted); font-size: var(--op-text-sm); }
+.eq-card__power { flex-shrink: 0; display: inline-flex; align-items: center; gap: 0.35rem; font-size: var(--op-text-xs); font-weight: 800; letter-spacing: 0.03em; color: var(--op-text-muted); }
+.eq-card__power.on { color: var(--op-success-text); }
+
+.eq-card__temp { display: flex; align-items: center; justify-content: space-between; gap: var(--op-space-3); margin-top: var(--op-space-2); }
+.eq-card__value { font-size: var(--op-text-3xl); font-weight: 800; line-height: 1; color: var(--op-text-strong); font-variant-numeric: tabular-nums; }
+.eq-card__value small { font-size: var(--op-text-lg); font-weight: 700; margin-left: 2px; }
+.eq-card__range { font-size: var(--op-text-sm); color: var(--op-text-muted); font-variant-numeric: tabular-nums; }
+.eq-card__location { display: flex; gap: var(--op-space-2); align-items: center; color: var(--op-text-muted); font-size: var(--op-text-sm); }
+
+.eq-card__actions {
+  margin-top: auto; padding-top: var(--op-space-2); border-top: 1px solid var(--op-border);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.eq-card__hint { font-weight: 700; color: var(--op-brand); font-size: var(--op-text-sm); }
+.eq-card__hint i { font-size: 0.8em; margin-left: 2px; }
+/* edit / delete sit above the stretched link and stay 44px apart */
+.management-actions { position: relative; z-index: 1; display: inline-flex; gap: var(--op-space-3); }
+.management-actions :deep(.p-button) { min-width: 44px; min-height: 44px; }
+
+.eq-enter-active { transition: opacity var(--op-dur-base) var(--op-ease-out), transform var(--op-dur-base) var(--op-ease-out); }
+.eq-leave-active { transition: opacity var(--op-dur-fast) var(--op-ease-in), transform var(--op-dur-fast) var(--op-ease-in); }
+.eq-enter-from, .eq-leave-to { opacity: 0; transform: translateY(8px) scale(0.98); }
+.eq-move { transition: transform var(--op-dur-base) var(--op-ease-out); }
+@media (prefers-reduced-motion: reduce) {
+  .eq-card, .eq-enter-active, .eq-leave-active, .eq-move { transition: none; }
+  .eq-card:hover { transform: none; }
+  .eq-enter-from, .eq-leave-to { transform: none; }
 }
 
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 1.5rem;
-}
-
-.page-title {
-  margin: 0;
-}
-
-.loading-container, .error-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 3rem;
-  gap: 1rem;
-}
-
-.error-message {
-  color: #e74c3c;
-  font-size: 1.1rem;
-}
-
-.equipment-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 1.5rem;
-}
-
-.equipment-card {
-  cursor: pointer;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border 0.2s ease;
-  border: 2px solid transparent;
-  border-radius: 8px;
-  padding: 0.5rem;
-}
-
-.equipment-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-}
-
-.equipment-card.status-normal {
-  border-color: #4CAF50;
-}
-.equipment-card.status-warning {
-  border-color: #FFC107;
-}
-.equipment-card.status-critical {
-  border-color: #F44336;
-}
-
-.card-header {
-  position: relative;
-  height: 100px;
-  background-color: #f5f7fa;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.status-indicator {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-}
-
-.status-normal {
-  background-color: #4CAF50;
-}
-
-.status-warning {
-  background-color: #FFC107;
-}
-
-.status-critical {
-  background-color: #F44336;
-}
-
-.power-indicator {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background-color: #f0f0f0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.power-indicator i {
-  font-size: 12px;
-  color: #666;
-}
-
-.power-indicator.on {
-  background-color: #4CAF50;
-}
-
-.power-indicator.on i {
-  color: white;
-}
-
-.card-content {
-  padding: 1rem 0;
-}
-
-.temperature-display {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-bottom: 1rem;
-}
-
-.temperature-value {
-  font-size: 2rem;
-  font-weight: bold;
-  color: #333;
-}
-
-.temperature-label {
-  font-size: 0.9rem;
-  color: #666;
-}
-
-.location-info {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  font-size: 0.9rem;
-  color: #666;
-}
-
-.card-actions {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 100%;
-}
-
-.management-actions {
-  display: flex;
-  gap: 0.25rem;
-}
-
-.confirmation-content {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin: 1rem 0;
-}
-
-:deep(.add-equipment-button) {
-  background-color: #28a745 !important;
-  border-color: #28a745 !important;
-  color: white !important;
-  font-weight: 600 !important;
-  padding: 0.75rem 1.5rem !important;
-  border-radius: 6px !important;
-  transition: all 0.2s ease !important;
-}
-
-:deep(.add-equipment-button:hover) {
-  background-color: #218838 !important;
-  border-color: #1e7e34 !important;
-  transform: translateY(-1px) !important;
-  box-shadow: 0 4px 8px rgba(40, 167, 69, 0.3) !important;
-}
-
-:deep(.add-equipment-button:focus) {
-  box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.5) !important;
-  outline: none !important;
-}
-
-:deep(.add-equipment-button .pi-plus) {
-  margin-right: 0.5rem !important;
-}
-
-
-@media (max-width: 768px) {
-  .page-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1rem;
-  }
-
-  .add-equipment-button {
-    width: 100%;
-  }
-}
+.confirmation-content { display: flex; align-items: center; gap: var(--op-space-4); margin: var(--op-space-2) 0; }
+.confirmation-content .pi { font-size: 2rem; color: var(--op-warn); }
 </style>

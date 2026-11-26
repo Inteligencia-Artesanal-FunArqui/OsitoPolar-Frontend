@@ -1,53 +1,83 @@
 <script>
 /**
  * @component App
- * @description Main application component
+ * @description Application shell: navbar, routed content, footer and the single global toast / confirm dialog.
  */
 import Navbar from "./public/components/navbar.component.vue";
 import FooterComponent from "./public/components/footer-content.component.vue";
+import { dismissToast, toastIdFromClose, toastHistory } from "./shared/toast-gate.js";
 
 export default {
   name: 'App',
-  components: { Navbar, FooterComponent }
+  components: { Navbar, FooterComponent },
+  // the technician portal and the signed-out goodbye ship their own shell, so the owner/provider chrome stays out of its way
+  data() { return { hasViewTransitions: typeof document.startViewTransition === 'function' }; },
+  computed: { ownShell() { return this.$route.meta?.role === 'technician' || this.$route.meta?.bare === true; } },
+  methods: {
+    // frees a sticky-toast slot when the user closes one
+    onToastClose(event) { const id = toastIdFromClose(event); if (id !== null) toastHistory.list = dismissToast(toastHistory.list, id); }
+  }
 }
 </script>
 
 <template>
+  <router-view v-if="ownShell" v-slot="{ Component }">
+    <transition name="op-route" :css="!hasViewTransitions"><component :is="Component" /></transition>
+  </router-view>
+
+  <template v-else>
   <Navbar />
 
-  <main>
+  <main id="main-content" tabindex="-1">
     <div class="container">
-      <router-view />
+      <!-- remount when only a param changes (e.g. /equipment/6/analytics -> /equipment/9/analytics) -->
+      <router-view v-slot="{ Component }">
+        <transition name="op-route" :css="!hasViewTransitions"><component :is="Component" :key="$route.path" /></transition>
+      </router-view>
     </div>
   </main>
 
   <FooterComponent />
+  </template>
+
+  <!-- one shared instance: pages just call this.$toast / this.$confirm -->
+  <!-- top-right on desktop; style.css moves it to bottom-centre on phones. Messages default to a 5s life (main.js) -->
+  <pv-toast position="top-right" @close="onToastClose" />
+  <!-- Cancel renders first as a secondary button, the confirming action second -->
+  <pv-confirm-dialog :pt="{ pcRejectButton: { root: { class: 'p-button-secondary' } } }" />
 </template>
 
 <style>
 body {
   margin: 0;
   padding: 0;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--op-bg);
   overflow-x: hidden;
 }
 
 main {
-  min-height: 80vh;
-  background-color: #f5f7fa;
-  padding: 2rem 0;
+  flex: 1 0 auto;
+  min-height: 60vh;
+  background-color: var(--op-bg);
+  padding: var(--op-space-6) 0 var(--op-space-8);
+  outline: none;
 }
 
 .container {
-  max-width: 85%;
+  width: 100%;
+  max-width: var(--op-page-max);
   margin: 0 auto;
-  padding: 0 1rem;
+  padding: 0 var(--op-space-4);
 }
 
 .page-title {
-  color: #0079c2;
+  color: var(--op-brand);
   text-align: center;
-  font-size: 2.5rem;
-  margin-bottom: 2rem;
+  font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.4rem);
+  margin-bottom: var(--op-space-6);
+}
+
+@media (min-width: 1024px) {
+  .container { padding: 0 var(--op-space-6); }
 }
 </style>

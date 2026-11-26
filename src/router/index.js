@@ -4,7 +4,10 @@
  */
 
 import { createRouter, createWebHistory } from "vue-router";
+import { nextTick } from "vue";
 import authService from "../iam/services/auth.service.js";
+import i18n from "../i18n.js";
+import { roleRedirect, signedOutRedirect } from "./role-guard.js";
 
 /**
  * @description Lazy-loaded component imports for route configuration
@@ -22,6 +25,7 @@ const EquipmentAnalyticsComponent = () => import('../analytics/pages/equipment-a
 const NewServiceRequestComponent = () => import('../service/pages/new-service-request.component.vue');
 const ServiceRequestListComponent = () => import('../service/pages/service-request-list.component.vue');
 const NotificationsComponent   = () => import('../notifications/pages/notifications.component.vue');
+const SignedOutPage            = () => import('../public/pages/signed-out.page.vue');
 const PageNotFoundComponent    = () => import('../public/pages/page-not-found.component.vue');
 const RentalCatalogComponent   = () => import('../rental/pages/rental-catalog.page.vue');
 const RentalCheckoutComponent  = () => import('../rental/pages/rental-checkout.page.vue');
@@ -30,6 +34,13 @@ const PlansComponent          = () => import('../subscriptions/pages/plans.compo
 const WorkOrderListComponent = () => import('../field-operations/pages/work-order-list.component.vue');
 const NewWorkOrderComponent = () => import('../field-operations/pages/new-work-order.component.vue');
 const TechnicianListComponent = () => import('../field-operations/pages/technician-list.component.vue');
+const TechnicianLayout = () => import('../technician-portal/components/technician-layout.component.vue');
+const TechnicianTodayPage = () => import('../technician-portal/pages/technician-today.page.vue');
+const TechnicianOrdersPage = () => import('../technician-portal/pages/technician-orders.page.vue');
+const TechnicianOrderDetailPage = () => import('../technician-portal/pages/technician-order-detail.page.vue');
+const TechnicianEquipmentPage = () => import('../technician-portal/pages/technician-equipment.page.vue');
+const TechnicianInventoryPage = () => import('../technician-portal/pages/technician-inventory.page.vue');
+const TechnicianProfilePage = () => import('../technician-portal/pages/technician-profile.page.vue');
 const CompanyServiceRequestsListComponent = () => import('../service/pages/company-service-requests-list.component.vue');
 
 /**
@@ -60,6 +71,13 @@ const routes = [
         name: 'sign-in',
         component: SignInPage,
         meta: { title: 'Sign In', requiresAuth: false }
+    },
+    {
+        // goodbye screen after signing out (public, bare shell)
+        path: '/signed-out',
+        name: 'signed-out',
+        component: SignedOutPage,
+        meta: { title: 'Signed out', requiresAuth: false, bare: true }
     },
     {
         path: '/contact',
@@ -178,6 +196,21 @@ const routes = [
         meta: { title: 'Technicians', requiresAuth: true }
     },
 
+    // Technician portal: own shell (layout renders its own topbar + nav), only for Technician accounts
+    {
+        path: '/technician',
+        component: TechnicianLayout,
+        meta: { requiresAuth: true, role: 'technician' },
+        children: [
+            { path: '', name: 'technician-today', component: TechnicianTodayPage, meta: { title: 'My day', requiresAuth: true, role: 'technician' } },
+            { path: 'orders', name: 'technician-orders', component: TechnicianOrdersPage, meta: { title: 'My orders', requiresAuth: true, role: 'technician' } },
+            { path: 'orders/:id', name: 'technician-order-detail', component: TechnicianOrderDetailPage, meta: { title: 'Work order', requiresAuth: true, role: 'technician' } },
+            { path: 'equipment', name: 'technician-equipment', component: TechnicianEquipmentPage, meta: { title: 'Assigned equipment', requiresAuth: true, role: 'technician' } },
+            { path: 'inventory', name: 'technician-inventory', component: TechnicianInventoryPage, meta: { title: 'Tools and parts', requiresAuth: true, role: 'technician' } },
+            { path: 'profile', name: 'technician-profile', component: TechnicianProfilePage, meta: { title: 'My profile', requiresAuth: true, role: 'technician' } }
+        ]
+    },
+
     // Default route
     {
         path: '/',
@@ -211,34 +244,68 @@ const router = createRouter({
  * - Dynamic page title updates based on route metadata
  * - Redirect management
  */
-router.beforeEach((to, from, next) => {
-    // Log navigation
-    console.log(`Navigating from ${from.name} to ${to.name}`);
+/** Browser tab title from the translated `routeTitle.<routeName>` key (falls back to the English meta title). */
+export function updateDocumentTitle(route = router.currentRoute.value) {
+    const key = `routeTitle.${String(route.name)}`;
+    const label = i18n.global.te(key) ? i18n.global.t(key) : (route.meta?.title || '');
+    document.title = label ? `OsitoPolar | ${label}` : 'OsitoPolar';
+}
 
-    // Update page title
-    document.title = `OsitoPolar | ${to.meta.title || 'Welcome'}`;
+router.beforeEach((to, from, next) => {
+    updateDocumentTitle(to);
 
     // Check authentication
     const isAuthenticated = authService.isAuthenticated();
     const requiresAuth = to.meta.requiresAuth === true;
 
+    // goodbye screen is for anonymous visitors only; a signed-in user goes straight home
+    if (to.name === 'signed-out' && signedOutRedirect(isAuthenticated, authService.getCurrentUser()?.userType)) {
+        next(signedOutRedirect(isAuthenticated, authService.getCurrentUser()?.userType));
+    }
     // If route requires auth and user is not authenticated
-    if (requiresAuth && !isAuthenticated) {
-        console.log('Authentication required, redirecting to sign-in');
+    else if (requiresAuth && !isAuthenticated) {
         next({
             name: 'sign-in',
             query: { redirect: to.fullPath } // Save intended destination
         });
     }
+    // Role rules: technicians stay in /technician, everyone else stays out of it
+    else if (isAuthenticated && roleRedirect(authService.getCurrentUser()?.userType, to)) {
+        next(roleRedirect(authService.getCurrentUser()?.userType, to));
+    }
     // If user is authenticated and trying to access sign-in page
     else if (to.name === 'sign-in' && isAuthenticated) {
-        console.log('User already authenticated, redirecting to dashboard');
         next({ name: 'dashboard' });
     }
     // Otherwise, proceed normally
     else {
         next();
     }
+});
+
+// Route transition: View Transitions API (fade + 6px rise on the page body). The callback resolves right after
+// the old frame is captured, so navigation itself is never delayed. Skipped for reduced motion / unsupported browsers.
+let finishTransition = null;
+const canTransition = () => typeof document !== 'undefined' && typeof document.startViewTransition === 'function'
+    && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+router.beforeResolve((to, from) => {
+    if (!from.name || to.path === from.path || !canTransition()) return;
+    return new Promise((resolve) => {
+        document.documentElement.classList.add('op-vt');
+        const transition = document.startViewTransition(() => {
+            resolve();
+            return new Promise((done) => { finishTransition = done; setTimeout(done, 400); }); // safety net
+        });
+        transition.finished.finally(() => document.documentElement.classList.remove('op-vt'));
+    });
+});
+
+router.afterEach(() => {
+    if (!finishTransition) return;
+    const done = finishTransition;
+    finishTransition = null;
+    nextTick(() => requestAnimationFrame(() => done()));
 });
 
 export default router;
