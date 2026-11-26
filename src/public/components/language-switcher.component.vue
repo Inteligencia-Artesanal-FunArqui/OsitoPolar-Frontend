@@ -32,133 +32,45 @@ export default {
 
 <template>
   <button
+      type="button"
       @click="toggleLanguage"
       class="language-toggle"
-      :class="{ 'is-spanish': !isEnglish }"
-      :aria-label="isEnglish ? 'Switch to Spanish' : 'Cambiar a Inglés'"
+      :aria-label="$t('language.change')"
+      :title="$t('language.change')"
   >
+    <i class="pi pi-globe" aria-hidden="true"></i>
     <span class="language-code">{{ currentLanguageCode.toUpperCase() }}</span>
   </button>
 </template>
 
 <style scoped>
+/* Always-visible labelled toggle: brand-strong on white is ~7.9:1 */
 .language-toggle {
-  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 48px;
-  height: 36px;
-  padding: 0 12px;
-  background: #ffffff;
-  border: 2px solid #e5e7eb;
-  border-radius: 8px;
+  gap: 6px;
+  min-width: 64px;
+  min-height: 44px;
+  padding: 0 14px;
+  background: var(--op-surface);
+  color: var(--op-brand-strong);
+  border: 2px solid var(--op-brand-strong);
+  border-radius: var(--op-radius-md);
   cursor: pointer;
-  transition: all 0.2s ease;
   font-family: inherit;
-  overflow: hidden;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out;
 }
 
 .language-toggle:hover {
-  border-color: var(--op-brand);
-  background: #f0f9ff;
-  transform: translateY(-1px);
-}
-
-.language-toggle:active {
-  transform: translateY(0);
-}
-
-.language-code {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--op-brand);
-  letter-spacing: 0.5px;
-  position: relative;
-  z-index: 2;
-}
-
-/* Efecto de onda al hacer click */
-.language-toggle::before {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 0;
-  height: 0;
-  border-radius: 50%;
-  background: rgba(0, 121, 194, 0.1);
-  transform: translate(-50%, -50%);
-  transition: width 0.6s, height 0.6s;
-}
-
-.language-toggle:active::before {
-  width: 100px;
-  height: 100px;
-}
-
-
-.language-toggle.is-spanish {
-  background: var(--op-brand);
-  border-color: var(--op-brand);
-}
-
-.language-toggle.is-spanish .language-code {
+  background: var(--op-brand-strong);
   color: #ffffff;
 }
 
-.language-toggle.is-spanish:hover {
-  background: #005a91;
-  border-color: #005a91;
-}
-
-/* Mobile responsive */
-@media (max-width: 768px) {
-  .language-toggle {
-    min-width: 44px;
-    height: 32px;
-    padding: 0 10px;
-  }
-
-  .language-code {
-    font-size: 13px;
-  }
-}
-
-
 .mobile-menu-dialog .language-toggle {
   width: 100%;
-  height: 44px;
-  border-radius: 12px;
-  font-size: 16px;
-}
-
-.mobile-menu-dialog .language-code {
-  font-size: 16px;
-}
-
-
-@keyframes slideIn {
-  from {
-    opacity: 0;
-    transform: translateX(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-.language-toggle {
-  animation: slideIn 0.3s ease;
-}
-
-.language-toggle:focus {
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(0, 121, 194, 0.2);
-}
-
-.language-toggle:focus:not(:focus-visible) {
-  box-shadow: none;
 }
 </style>

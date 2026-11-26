@@ -310,7 +310,8 @@ export default {
   margin-top: auto; padding-top: var(--op-space-3); border-top: 1px solid var(--op-border);
   display: flex; justify-content: space-between; align-items: center;
 }
-.management-actions { display: inline-flex; gap: var(--op-space-1); }
+.management-actions { display: inline-flex; gap: var(--op-space-2); }
+.management-actions :deep(.p-button) { min-width: 44px; min-height: 44px; }
 
 .confirmation-content { display: flex; align-items: center; gap: var(--op-space-4); margin: var(--op-space-2) 0; }
 .confirmation-content .pi { font-size: 2rem; color: var(--op-warn); }

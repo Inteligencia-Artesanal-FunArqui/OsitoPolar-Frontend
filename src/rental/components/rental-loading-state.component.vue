@@ -46,4 +46,9 @@ p {
   margin: 0;
   font-size: 1rem;
 }
+
+/* static spinner; the adjacent text conveys loading */
+@media (prefers-reduced-motion: reduce) {
+  .loading-spinner { animation: none; }
+}
 </style>

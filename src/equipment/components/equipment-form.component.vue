@@ -647,7 +647,7 @@ export default {
   background-size: 1.5em 1.5em;
   padding-right: 2.5rem;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out, box-shadow 0.18s ease-out, transform 0.18s ease-out, opacity 0.18s ease-out;
 }
 
 .custom-select:hover {
@@ -656,7 +656,6 @@ export default {
 
 .custom-select:focus {
   border-color: #2196F3;
-  outline: none;
   box-shadow: 0 0 0 0.25rem rgba(33, 150, 243, 0.15);
 }
 
@@ -702,7 +701,7 @@ export default {
   padding: 0.75rem 1rem !important;
   border: 2px solid #e9ecef !important;
   border-radius: 6px !important;
-  transition: all 0.2s ease !important;
+  transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out, box-shadow 0.18s ease-out, transform 0.18s ease-out, opacity 0.18s ease-out !important;
   background-color: white !important;
   font-size: 0.95rem !important;
   color: #495057 !important;
@@ -713,7 +712,6 @@ export default {
 :deep(.p-inputtextarea:focus) {
   border-color: #2196F3 !important;
   box-shadow: 0 0 0 0.25rem rgba(33, 150, 243, 0.15) !important;
-  outline: none !important;
 }
 
 :deep(.p-inputtext:hover),
@@ -750,7 +748,7 @@ export default {
   padding: 0.75rem 1.5rem !important;
   border-radius: 6px !important;
   font-weight: 600 !important;
-  transition: all 0.2s ease !important;
+  transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out, box-shadow 0.18s ease-out, transform 0.18s ease-out, opacity 0.18s ease-out !important;
   font-size: 0.95rem !important;
 }
 
@@ -812,7 +810,7 @@ export default {
     width: 100% !important;
     font-size: 0.95rem !important;
     color: #495057 !important;
-    transition: all 0.2s ease !important;
+    transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out, box-shadow 0.18s ease-out, transform 0.18s ease-out, opacity 0.18s ease-out !important;
   }
 
   :deep(.p-inputtextarea:hover) {
@@ -822,7 +820,6 @@ export default {
   :deep(.p-inputtextarea:focus) {
     border-color: #2196F3 !important;
     box-shadow: 0 0 0 0.25rem rgba(33, 150, 243, 0.15) !important;
-    outline: none !important;
   }
 
   :deep(.p-inputtextarea::placeholder) {

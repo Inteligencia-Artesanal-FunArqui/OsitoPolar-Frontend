@@ -83,7 +83,7 @@ export default {
 .tp-nav__item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 58px; padding: 6px 2px; color: var(--op-text-muted); text-decoration: none; font-size: 0.7rem; font-weight: 600; border-top: 3px solid transparent; }
 .tp-nav__item i { font-size: 1.25rem; }
 .tp-nav__item.is-active { color: var(--op-brand-strong); border-top-color: var(--tp-accent); background: var(--op-brand-soft); }
-.tp-main { flex: 1; width: 100%; max-width: 960px; margin: 0 auto; padding: var(--op-space-4) var(--op-space-4) 90px; outline: none; }
+.tp-main { flex: 1; width: 100%; max-width: 960px; margin: 0 auto; padding: var(--op-space-4) var(--op-space-4) calc(61px + var(--op-space-4) + env(safe-area-inset-bottom)); outline: none; }
 
 /* desktop: side rail instead of the bottom bar */
 @media (min-width: 900px) {

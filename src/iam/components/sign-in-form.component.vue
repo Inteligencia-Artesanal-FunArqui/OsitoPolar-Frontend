@@ -160,7 +160,7 @@ export default {
   font-size: 1rem;
   border: 1px solid #d1d5db;
   border-radius: 6px;
-  transition: all 0.2s;
+  transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out, box-shadow 0.18s ease-out, transform 0.18s ease-out, opacity 0.18s ease-out;
 }
 
 :deep(.p-inputtext:hover),
@@ -172,7 +172,6 @@ export default {
 :deep(.p-password-input:focus) {
   border-color: var(--op-brand);
   box-shadow: 0 0 0 2px rgba(0, 121, 194, 0.1);
-  outline: none;
 }
 
 .sign-in-button {
@@ -183,7 +182,7 @@ export default {
   border: none;
   color: white;
   border-radius: 6px;
-  transition: all 0.2s;
+  transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out, box-shadow 0.18s ease-out, transform 0.18s ease-out, opacity 0.18s ease-out;
   margin-bottom: 1rem;
 }
 
@@ -201,7 +200,7 @@ export default {
   border: 1px solid #d1d5db;
   color: #374151;
   border-radius: 6px;
-  transition: all 0.2s;
+  transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out, box-shadow 0.18s ease-out, transform 0.18s ease-out, opacity 0.18s ease-out;
 }
 
 :deep(.admin-button:hover) {

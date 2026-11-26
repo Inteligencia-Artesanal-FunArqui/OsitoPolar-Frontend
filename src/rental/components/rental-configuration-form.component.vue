@@ -288,7 +288,7 @@ export default {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  transition: all 0.2s ease;
+  transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out, box-shadow 0.18s ease-out, transform 0.18s ease-out, opacity 0.18s ease-out;
   font-size: 0.95rem;
 }
 
@@ -307,7 +307,7 @@ export default {
 .dropdown-item {
   padding: 0.75rem 1.25rem;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out, box-shadow 0.18s ease-out, transform 0.18s ease-out, opacity 0.18s ease-out;
   border-bottom: 1px solid #f1f3f4;
   display: flex;
   justify-content: space-between;
@@ -353,8 +353,7 @@ export default {
   font-size: 0.95rem;
   font-family: inherit;
   resize: vertical;
-  transition: all 0.2s ease;
-  outline: none;
+  transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out, box-shadow 0.18s ease-out, transform 0.18s ease-out, opacity 0.18s ease-out;
 }
 
 .custom-textarea:focus {

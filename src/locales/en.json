@@ -305,7 +305,8 @@
   "language": {
     "english": "English",
     "spanish": "Spanish",
-    "selectLanguage": "Select Language"
+    "selectLanguage": "Select Language",
+    "change": "Change language"
   },
   "mobile": {
     "menu": "Menu",

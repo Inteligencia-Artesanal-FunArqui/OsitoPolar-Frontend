@@ -292,9 +292,10 @@ export default {
             @click="getCurrentLocation"
             :disabled="isLoadingLocation"
             :title="$t('map.getLocation')"
+            :aria-label="$t('map.getLocation')"
         >
-          <i class="pi pi-map-marker" v-if="!isLoadingLocation"></i>
-          <i class="pi pi-spin pi-spinner" v-else></i>
+          <i class="pi pi-map-marker" aria-hidden="true" v-if="!isLoadingLocation"></i>
+          <i class="pi pi-spin pi-spinner" aria-hidden="true" v-else></i>
         </button>
 
         <button
@@ -302,8 +303,9 @@ export default {
             class="action-btn center-btn"
             @click="centerOnCurrentLocation"
             :title="$t('map.centerOnMe')"
+            :aria-label="$t('map.centerOnMe')"
         >
-          <i class="pi pi-crosshairs"></i>
+          <i class="pi pi-crosshairs" aria-hidden="true"></i>
         </button>
 
         <button
@@ -311,16 +313,18 @@ export default {
             class="action-btn equipment-btn"
             @click="centerOnEquipment"
             :title="$t('map.centerOnEquipment')"
+            :aria-label="$t('map.centerOnEquipment')"
         >
-          <i class="pi pi-building"></i>
+          <i class="pi pi-building" aria-hidden="true"></i>
         </button>
 
         <button
             class="action-btn external-btn"
             @click="openInGoogleMaps"
             :title="$t('map.openInMaps')"
+            :aria-label="$t('map.openInMaps')"
         >
-          <i class="pi pi-external-link"></i>
+          <i class="pi pi-external-link" aria-hidden="true"></i>
         </button>
       </div>
     </div>
@@ -345,13 +349,14 @@ export default {
             class="retry-btn"
             @click="retryLocation"
             :title="$t('map.retryLocation')"
+            :aria-label="$t('map.retryLocation')"
         >
-          <i class="pi pi-refresh"></i>
+          <i class="pi pi-refresh" aria-hidden="true"></i>
         </button>
       </div>
 
       <div class="selected-info" v-if="selectedEquipment">
-        <i class="pi pi-building"></i>
+        <i class="pi pi-building" aria-hidden="true"></i>
         <span>{{ selectedEquipment.name }}</span>
         <span class="temp" :class="`temp-${getTemperatureStatus(selectedEquipment)}`">
           {{ selectedEquipment.currentTemperature.toFixed(1) }}°C
@@ -438,8 +443,8 @@ export default {
 }
 
 .action-btn {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border: none;
   border-radius: 8px;
   background: rgba(33, 150, 243, 0.9);
@@ -448,7 +453,7 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.3s ease;
+  transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out, box-shadow 0.18s ease-out, transform 0.18s ease-out, opacity 0.18s ease-out;
   font-size: 0.9rem;
 }
 
@@ -504,6 +509,8 @@ export default {
   color: inherit;
   cursor: pointer;
   padding: 4px;
+  min-width: 44px;
+  min-height: 44px;
   border-radius: 4px;
   transition: background-color 0.2s ease;
 }
@@ -560,7 +567,7 @@ export default {
   background: var(--op-surface-muted);
   border: 2px solid transparent;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out, box-shadow 0.18s ease-out, transform 0.18s ease-out, opacity 0.18s ease-out;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -654,4 +661,8 @@ export default {
 }
 
 .demo-map-note { padding: 2rem; color: var(--op-brand-strong); }
+
+@media (prefers-reduced-motion: reduce) {
+  .action-btn.loading { animation: none; opacity: 0.6; }
+}
 </style>

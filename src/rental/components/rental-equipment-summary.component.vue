@@ -218,4 +218,9 @@ export default {
     height: 100px;
   }
 }
+
+/* static spinner; the adjacent text conveys loading */
+@media (prefers-reduced-motion: reduce) {
+  .loading-spinner { animation: none; }
+}
 </style>

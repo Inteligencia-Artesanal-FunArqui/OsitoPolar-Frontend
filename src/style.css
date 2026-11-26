@@ -1,5 +1,6 @@
 :root {
   /* ---- OsitoPolar design tokens ---- */
+  --op-focus-ring: #0079c2; /* same value as primary 500 */
   --op-brand: #0079c2;
   --op-brand-hover: #0884c4;
   --op-brand-strong: #055f84;
@@ -308,8 +309,33 @@ body {
 
 /* ---- shared layout helpers ---- */
 :focus-visible {
-  outline: 2px solid var(--op-brand);
+  outline: 3px solid var(--op-focus-ring);
   outline-offset: 2px;
+}
+
+/* PrimeVue controls: use the same ring instead of the Aura box-shadow-only ring */
+.p-button:focus-visible,
+.p-inputtext:focus-visible,
+.p-select:focus-visible,
+.p-select-focus,
+.p-checkbox-input:focus-visible + .p-checkbox-box,
+.p-radiobutton-input:focus-visible + .p-radiobutton-box {
+  outline: 3px solid var(--op-focus-ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  /* keep colour/opacity feedback, drop movement */
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-iteration-count: 1 !important;
+  }
+  .p-button:hover, .p-button:active, [class*="card"]:hover, [class*="btn"]:hover, [class*="button"]:hover,
+  [class*="item"]:hover, [class*="toggle"]:hover, button:hover, button:active, .section-header:hover i {
+    transform: none !important;
+  }
+  .pi-spin { animation: none !important; }
 }
 
 .op-card {
@@ -373,7 +399,6 @@ body {
 .op-wizard .input:focus {
   border-color: var(--op-brand);
   box-shadow: 0 0 0 3px rgba(0, 121, 194, 0.2);
-  outline: none;
 }
 .op-wizard .radio-group { display: flex; flex-wrap: wrap; gap: var(--op-space-4); margin-top: var(--op-space-2); }
 .op-wizard .radio-group label,
@@ -428,3 +453,6 @@ body {
   .op-wizard .actions { flex-direction: column-reverse; }
   .op-wizard .actions .btn, .op-wizard .actions .btn-outline { width: 100%; }
 }
+
+/* Icon-only PrimeVue buttons keep a 44x44 hit area */
+.p-button-icon-only { min-width: 44px; min-height: 44px; }

@@ -1,0 +1,111 @@
+# Feature: ui-ux-deslop — Claymorphism redesign + UX fixes
+
+Locator: `odd/tasks/ui-ux-deslop.md` · Engram mirror: `odd/ui-ux-deslop/tasks` (project `emergentes`)
+Branch: `feat/ui-ux-deslop` (local repo, baseline `35e872b`) · Status: IN PROGRESS (approved 2026-11-26)
+
+## Objective
+Replace the generic "AI slop" PrimeVue skin with a coherent clay + flat hybrid identity for OsitoPolar,
+fix the audited UX/a11y defects, and add purposeful motion plus an animated polar-bear mascot across
+every surface (landing, 404, sign-in, sign-out, dashboard, equipment, requests, work orders, rental,
+checkout, plans, notifications, technician portal).
+
+## Why
+Audit (impeccable `audit`, 2026-11-26): 12/20 "Acceptable". Sameness (white card + blue + system font +
+gradient hero + icon-in-circle grid), side-stripe borders, 215 hard-coded hex in 34 files, no focus ring,
+no reduced-motion, touch targets < 44px, dashboard shows 1 of 10 units, plan badge overlap.
+Screenshots: scratchpad `audit/` (d-*/m-* 24 files).
+
+## Constraints
+- Preserve product truth, routes, i18n (es/en), demo adapter, role shells, business behavior.
+- Clay only on containers, KPI panels, primary/secondary buttons, hero, dialogs, mascot. Tables, lists,
+  forms, filter bars stay FLAT (1px border, solid surface). Never clay on table rows.
+- WCAG 2.2 AA: text 4.5:1, control boundaries 3:1 (no shadow-only edges), 3px focus ring + 2px offset,
+  status never by color alone. `prefers-reduced-motion` and `prefers-contrast: more` (flat variant).
+- Motion only transform/opacity; max 3 shadow layers; no `transition: all`.
+- No new heavy deps: Vue `<Transition>/<TransitionGroup>` + CSS first; `motion-v` only if a layout/shared
+  element animation truly needs it. Mascot = inline SVG + CSS states (Rive needs an artist-made .riv; out of reach).
+- Fonts: Nunito (UI + data, tabular nums) + Fredoka (display only), self-hosted via @fontsource
+  (verify OFL at install).
+- Testing: no test runner in package.json (`scripts`: dev/build/preview). TDD mode = enabled by config but
+  NO RUNNER → disclosed gap. Checks per task: `npm run build`, impeccable `detect`, Playwright screenshot
+  pass desktop 1440 + mobile 390 (scratchpad script `audit/shots.mjs`).
+
+## Design system (clay + flat hybrid, "polar")
+| Token | Value (verify contrast in T2) | Use |
+|---|---|---|
+| `--op-bg` | `#EAF4FB` ice | page background |
+| `--op-clay-surface` | `#F6FAFD` | clay panels |
+| `--op-clay-tint` | `#DCEBF6` | secondary clay, chips bg |
+| `--op-primary` | `#1F5F8B` glacier (white text) | primary actions |
+| `--op-accent` | `#7FD6C8` mint | decoration only, never text |
+| `--op-warning` / `--op-danger` / `--op-success` | `#B26A00` / `#B3261E` / `#1E7A4C` | status (with icon + label) |
+| `--op-text` | `#0F2A3D` | body text |
+| `--op-clay-1..3` | outer drop + light inset TL + dark inset BR | elevation levels |
+| radii | 12 (controls) / 24 (cards) / 32 (hero, dialogs) | |
+
+## Feedback placement rules
+| Situation | Pattern | Where |
+|---|---|---|
+| Temperature drift / compressor fault | Persistent inline alert, `role="alert"`, action "Crear orden de trabajo" | Top of equipment detail + dashboard "Necesita atención" + notifications centre |
+| Saved / created / status changed | Toast, auto-dismiss 5s, max 2 lines, with Undo when reversible | Top-right desktop, bottom (above bottom nav) mobile |
+| Form validation | Inline under field + summary at top on submit | In form |
+| Delete equipment, cancel request, cancel plan, sign out | Confirm dialog, labelled buttons ("Eliminar equipo" / "Conservar"), restate consequence | Centered clay dialog |
+| Demo-blocked action (payments, sign-up) | Inline notice in place of the action, not an error toast | In context |
+| Load failure | Error state with mascot + Retry | In the failed region |
+
+## Mascot "Osito" — states and placements
+Inline SVG component `<osito-mascot :state>`; reduced-motion → static pose, no loop.
+| State | Motion | Placement |
+|---|---|---|
+| `wave` | arm wave once + blink | Landing hero, sign-in panel, sign-out goodbye |
+| `idle` | slow breathing (scale 1→1.02, 4s) + random blink | Landing hero after wave, profile |
+| `search` | head tilt, magnifier sweep | Empty search/filter results, 404 |
+| `sleep` | Zzz float, closed eyes | Empty states (no requests, no notifications, no orders) |
+| `alarm` | shiver + ear twitch (short, 2 cycles, then still) | Critical alert banner icon, dashboard "Necesita atención" |
+| `celebrate` | hop + sparkle | Checkout success, work order completed, request created |
+| `think` | dots bubble | Loading states (replaces spinner on page-level loads) |
+| `lost` | looks around, holds map | 404 page |
+
+## Motion map (durations: hover/press 120-180ms, enter/exit 200-280ms, ease-out in / ease-in out)
+| Surface | Motion |
+|---|---|
+| Global | Route fade+8px rise (View Transitions where supported, `<Transition>` fallback); clay press = translateY(1px)+inner shadow deepen; focus ring snap |
+| Landing | Hero mascot wave, staggered section reveal on scroll (once), live mini "fleet" demo card with ticking temperature |
+| Sign-in | Card enter scale .98→1; mascot covers eyes when password field focused; error shake 1x (reduced: none) |
+| Sign-out | Confirm dialog → goodbye screen with wave 1.2s → redirect to landing |
+| 404 | Mascot `lost` + "Volver al panel" / "Ir al inicio" |
+| Dashboard | KPI count-up on first load only; critical card pulse ring 2 cycles; chart draw-in; list stagger 30ms |
+| Equipment list/detail | Card hover lift 2px; filter results TransitionGroup; temperature value tween on update; alert banner slide-down |
+| Requests / work orders | Status chip crossfade on change; timeline step fill; drawer slide for detail on desktop |
+| Notifications | Unread dot scale-in; mark-read collapse; bell wiggle once on new item |
+| Rental / checkout | Step indicator progress; price tween on tier change; success = mascot celebrate + confetti-lite (6 shapes, reduced: none) |
+| Plans | Current plan clay "pressed" state; tier toggle slide |
+| Technician portal | Bottom nav active pill slide; checklist item check spring; pull-to-refresh mascot |
+
+## Tasks
+- [x] **T1 Foundations fixes (P0/P1 a11y)** — global `:focus-visible` ring, reduced-motion block, replace all `transition: all`, 44px targets (equipment edit/delete separated + labelled), language switcher visibility, remove width/height ripple. Skill: impeccable `harden`/`adapt`. Route: delegated writer (many files).
+- [ ] **T2 Clay token system** — fonts, tokens above, clay shadow levels, OsitoPreset mapping, `prefers-contrast` flat variant, migrate 215 hex → tokens, remove side-stripe/top-stripe borders, kill 85 `!important` where possible. Skill: iredesign-existing-projects + impeccable `colorize`/`typeset`. Route: delegated writer.
+- [ ] **T3 Osito mascot + feedback kit** — `<osito-mascot>` SVG with 8 states; rebuild shared empty/loading/error states; toast position config; confirm-dialog clay style with labelled buttons; inline alert component. Route: delegated writer.
+- [ ] **T4 Public surfaces** — landing rewrite (no icon-circle grid, real product story + live fleet card), about, contact, sign-in, sign-out flow, new 404 page. Skill: impeccable new-work (Persuade). Route: delegated writer.
+- [ ] **T5 Owner core** — dashboard fleet-first ("Necesita atención", KPIs, thresholds on charts, real map placeholder or remove), equipment list/detail/form/analytics. Skill: impeccable `layout`/`distill` (Operate). Route: delegated writer.
+- [ ] **T6 Requests, work orders, technicians, notifications** — compact scannable cards/table, date formatting, status crossfade. Route: delegated writer.
+- [ ] **T7 Rental, checkout, plans** — fix plan badge overlap + current-plan action, price colour (not red), checkout steps + success. Route: delegated writer.
+- [ ] **T8 Technician portal** — keep structure, apply clay, bottom-nav padding fix, checklist motion. Route: delegated writer.
+- [ ] **T9 Motion polish** — iemil-design-eng pass over all interactions (timing, easing, press states, reduced-motion verification). Route: delegated writer.
+- [ ] **T10 Re-audit + polish** — impeccable `audit` re-run (target ≥ 17/20), `detect` clean, screenshot pass, impeccable `polish`. Route: delegated verifier.
+
+## Acceptance criteria
+- `npm run build` passes; impeccable `detect` shows 0 slop findings on `src`.
+- Re-audit ≥ 17/20; no P0/P1 left; all 24 screenshots retaken and reviewed.
+- Every surface listed has its motion + mascot placement or an explicit reason why not.
+
+## Delivery
+Forecast > 400 authored lines (likely 3-5k). Strategy: `ask-on-risk` → local work-unit commits per task; no remote configured, no PRs.
+RDD/native review: assess per commit when available; record outcome per task.
+
+## Progress / evidence
+- 2026-11-26: audit + research done; plan approved by user (review consents: user pre-answered "granted").
+- T1 done (delegated writer; trigger: 18 files). Evidence: `npm run build` OK (parent re-ran); detect 6 left (side-tab/border-accent → T2); `transition: all` 0; outline:none 2 kept on tabindex=-1 <main>. Open: ~55 decorative `pi` icons not aria-hidden (→ T3), broad reduced-motion hover selectors (→ visual check T2).
+
+## Next step
+T2 clay token system.

@@ -233,7 +233,7 @@ export default {
   font-size: 0.9rem;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out, box-shadow 0.18s ease-out, transform 0.18s ease-out, opacity 0.18s ease-out;
   width: 100%;
   justify-content: center;
 }
@@ -283,7 +283,7 @@ export default {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  transition: all 0.2s ease;
+  transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out, box-shadow 0.18s ease-out, transform 0.18s ease-out, opacity 0.18s ease-out;
   font-size: 0.9rem;
 }
 
@@ -293,7 +293,6 @@ export default {
 }
 
 .dropdown-selected:focus-within {
-  outline: none;
   border-color: var(--op-brand);
   box-shadow: 0 0 0 3px rgba(0, 121, 194, 0.1);
 }
@@ -310,7 +309,7 @@ export default {
   z-index: 1000;
   max-height: 0;
   overflow: hidden;
-  transition: all 0.3s ease;
+  transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out, box-shadow 0.18s ease-out, transform 0.18s ease-out, opacity 0.18s ease-out;
   box-shadow: 0 4px 12px rgba(0,0,0,0.1);
 }
 
@@ -322,7 +321,7 @@ export default {
 .dropdown-option {
   padding: 0.75rem 1rem;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out, box-shadow 0.18s ease-out, transform 0.18s ease-out, opacity 0.18s ease-out;
   font-size: 0.9rem;
   border-bottom: 1px solid #f1f3f4;
 }
@@ -362,7 +361,7 @@ export default {
   border: 2px solid var(--op-border);
   border-radius: 8px;
   padding: 0 0.75rem;
-  transition: all 0.2s ease;
+  transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out, box-shadow 0.18s ease-out, transform 0.18s ease-out, opacity 0.18s ease-out;
   flex: 1;
 }
 
@@ -383,7 +382,6 @@ export default {
   padding: 0.75rem 0;
   font-size: 0.9rem;
   width: 100%;
-  outline: none;
 }
 
 .range-separator {
@@ -405,7 +403,6 @@ export default {
   width: 100%;
   height: 6px;
   background: transparent;
-  outline: none;
   -webkit-appearance: none;
   appearance: none;
   cursor: pointer;
@@ -420,7 +417,7 @@ export default {
   border-radius: 50%;
   cursor: pointer;
   box-shadow: 0 2px 4px rgba(0,0,0,0.2);
-  transition: all 0.2s ease;
+  transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out, box-shadow 0.18s ease-out, transform 0.18s ease-out, opacity 0.18s ease-out;
 }
 
 .range-slider::-webkit-slider-thumb:hover {
@@ -450,7 +447,7 @@ export default {
   border-radius: 8px;
   font-size: 0.9rem;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out, box-shadow 0.18s ease-out, transform 0.18s ease-out, opacity 0.18s ease-out;
   white-space: nowrap;
 }
 

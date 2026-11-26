@@ -193,7 +193,7 @@ export default {
   align-items: center;
   padding: 1rem 0;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out, box-shadow 0.18s ease-out, transform 0.18s ease-out, opacity 0.18s ease-out;
   border-bottom: 2px solid transparent;
 }
 
@@ -221,7 +221,7 @@ export default {
 .section-header i {
   font-size: 1.5rem;
   color: #666;
-  transition: all 0.2s ease;
+  transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out, box-shadow 0.18s ease-out, transform 0.18s ease-out, opacity 0.18s ease-out;
 }
 
 .equipment-grid {
@@ -240,7 +240,7 @@ export default {
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
   overflow: hidden;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out, box-shadow 0.18s ease-out, transform 0.18s ease-out, opacity 0.18s ease-out;
   border: 2px solid transparent;
 }
 
@@ -400,7 +400,7 @@ export default {
   font-size: 1rem;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out, box-shadow 0.18s ease-out, transform 0.18s ease-out, opacity 0.18s ease-out;
 }
 
 .add-equipment-btn:hover {
@@ -452,5 +452,9 @@ export default {
   font-size: 2.5rem;
   color: var(--op-brand);
   opacity: 0.45;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-card { animation: none; }
 }
 </style>
