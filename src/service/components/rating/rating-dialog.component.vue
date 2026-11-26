@@ -70,33 +70,33 @@ export default {
 
 .custom-rating-stars :deep(.p-rating-icon) {
   font-size: 2.2rem;
-  color: #cccccc;
+  color: var(--op-border-strong);
   transition: color 0.2s ease;
 }
 
 .custom-rating-stars :deep(.p-rating-icon.pi-star-fill) {
-  color: #FFC107;
+  color: var(--op-warn);
 }
 
 .rating-error-message {
   display: block;
   margin-top: 0.75rem;
   font-size: 0.85rem;
-  color: #e74c3c;
+  color: var(--op-danger);
 }
 
 .p-button-primary {
-  background-color: #007bff;
-  border-color: #007bff;
+  background-color: var(--op-brand);
+  border-color: var(--op-brand);
 }
 
 .p-button-secondary {
-  color: #6c757d;
+  color: var(--op-text-muted);
   border-color: transparent;
   background-color: transparent;
 }
 
 .p-button-secondary:hover {
-  background-color: #e9ecef;
+  background-color: var(--op-surface-muted);
 }
 </style>

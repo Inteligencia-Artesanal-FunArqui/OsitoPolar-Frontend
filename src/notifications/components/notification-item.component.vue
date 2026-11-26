@@ -62,11 +62,11 @@ export default {
   gap: var(--op-space-4);
   padding: var(--op-space-4);
   background: var(--op-surface);
-  border: 1px solid var(--op-border);
-  border-left: 4px solid var(--op-border-strong);
+  border: 1px solid var(--op-border-strong);
   border-radius: var(--op-radius-md);
 }
-.notification-item.unread { background: var(--op-brand-soft); border-left-color: var(--op-brand); }
+/* unread = tinted fill; the "mark as read" button vs the "read" tag says it in words */
+.notification-item.unread { background: var(--op-clay-tint); }
 .notification-icon { font-size: 1.25rem; color: var(--op-brand); margin-top: 0.15rem; }
 .content { flex: 1; min-width: 0; }
 .title { font-size: 1rem; color: var(--op-text-strong); }

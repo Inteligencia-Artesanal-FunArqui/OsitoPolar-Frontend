@@ -98,17 +98,18 @@ export default {
 
 <style scoped>
 .info-card {
-  background-color: white;
+  background-color: var(--op-surface);
   border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--op-clay-1);
   padding: 1.5rem;
+  border: 1px solid var(--op-border-strong);
 }
 
 .card-title {
   font-size: 1.5rem;
-  color: #333;
+  color: var(--op-text);
   margin-bottom: 1.5rem;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--op-border);
   padding-bottom: 0.5rem;
 }
 
@@ -126,30 +127,30 @@ export default {
 
 .info-label {
   font-size: 0.9rem;
-  color: #666;
+  color: var(--op-text-muted);
 }
 
 .info-value {
   font-size: 1rem;
   font-weight: 500;
-  color: #333;
+  color: var(--op-text);
 }
 
 .info-notes {
   margin-top: 1.5rem;
   padding-top: 1rem;
-  border-top: 1px solid #eee;
+  border-top: 1px solid var(--op-border);
 }
 
 .notes-title {
   font-size: 1.2rem;
-  color: #555;
+  color: var(--op-text);
   margin-bottom: 0.5rem;
 }
 
 .notes-content {
   font-size: 0.9rem;
-  color: #666;
+  color: var(--op-text-muted);
   line-height: 1.5;
 }
 

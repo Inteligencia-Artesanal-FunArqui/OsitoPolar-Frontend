@@ -233,16 +233,16 @@ export default {
 
 <style scoped>
 .config-card {
-  background: white;
+  background: var(--op-surface);
   border-radius: 16px;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-  border: 1px solid var(--op-border);
+  box-shadow: var(--op-clay-2);
+  border: 1px solid var(--op-border-strong);
   overflow: hidden;
 }
 
 .card-header {
-  background: linear-gradient(135deg, var(--op-brand) 0%, #005a94 100%);
-  color: white;
+  background: var(--op-brand);
+  color: var(--op-on-primary);
   padding: 1.5rem 2rem;
 }
 
@@ -270,7 +270,7 @@ export default {
 
 .form-label {
   font-size: 0.95rem;
-  color: #333;
+  color: var(--op-text);
   margin-bottom: 0.75rem;
   font-weight: 600;
 }
@@ -294,7 +294,7 @@ export default {
 
 .select-value:hover {
   border-color: var(--op-brand);
-  background: #f0f8ff;
+  background: var(--op-clay-tint);
 }
 
 .select-value i.pi-calendar {
@@ -308,7 +308,7 @@ export default {
   padding: 0.75rem 1.25rem;
   cursor: pointer;
   transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out, box-shadow 0.18s ease-out, transform 0.18s ease-out, opacity 0.18s ease-out;
-  border-bottom: 1px solid #f1f3f4;
+  border-bottom: 1px solid var(--op-border);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -319,18 +319,18 @@ export default {
 }
 
 .dropdown-item:hover {
-  background: #f0f8ff;
+  background: var(--op-clay-tint);
   color: var(--op-brand);
 }
 
 .dropdown-item.active {
   background: var(--op-brand);
-  color: white;
+  color: var(--op-on-primary);
 }
 
 .discount-badge {
-  background: #27ae60;
-  color: white;
+  background: var(--op-success);
+  color: var(--op-on-primary);
   padding: 0.25rem 0.5rem;
   border-radius: 12px;
   font-size: 0.75rem;
@@ -358,12 +358,12 @@ export default {
 
 .custom-textarea:focus {
   border-color: var(--op-brand);
-  background: #f0f8ff;
-  box-shadow: 0 0 0 3px rgba(0, 121, 194, 0.1);
+  background: var(--op-clay-tint);
+  box-shadow: var(--op-focus-halo);
 }
 
 .custom-textarea::placeholder {
-  color: #999;
+  color: var(--op-text-muted);
 }
 
 @media (max-width: 768px) {

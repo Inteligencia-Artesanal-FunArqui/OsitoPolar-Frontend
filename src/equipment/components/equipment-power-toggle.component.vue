@@ -92,31 +92,31 @@ export default {
   height: 4rem;
   border-radius: 50%;
   border: none;
-  background-color: #f0f0f0;
+  background-color: var(--op-surface-muted);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--op-clay-1);
   transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out, box-shadow 0.18s ease-out, transform 0.18s ease-out, opacity 0.18s ease-out;
 }
 
 .round-button i {
   font-size: 1.5rem;
-  color: #666;
+  color: var(--op-text-muted);
   transition: color 0.3s ease;
 }
 
 .round-button.active {
-  background-color: #4CAF50;
+  background-color: var(--op-success);
 }
 
 .round-button.active i {
-  color: white;
+  color: var(--op-on-primary);
 }
 
 .button-label {
   font-size: 0.9rem;
-  color: #666;
+  color: var(--op-text-muted);
 }
 </style>

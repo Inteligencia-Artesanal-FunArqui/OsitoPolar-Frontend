@@ -1,4 +1,5 @@
 <script>
+import { chartColors } from '../../shared/theme/palette.js';
 import {TemperatureFormattingService} from "../services/temperature-formatting.service.js";
 
 /**
@@ -35,7 +36,7 @@ export default {
         datasets: [{
           label: this.$t('dashboard.averageTemperature'),
           data: sortedAverages.map(avg => avg.averageTemperature),
-          backgroundColor: '#2196F3',
+          backgroundColor: chartColors().primary,
           borderRadius: 5
         }]
       };

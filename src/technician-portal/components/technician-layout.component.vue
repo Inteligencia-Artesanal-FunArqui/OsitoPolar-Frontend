@@ -67,14 +67,14 @@ export default {
 </template>
 
 <style scoped>
-.tp-topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: var(--op-space-3); padding: 0.6rem var(--op-space-4); background: var(--tp-ink); color: #fff; box-shadow: var(--op-shadow-md); }
-.tp-brand { display: flex; align-items: center; gap: var(--op-space-3); color: #fff; text-decoration: none; min-width: 0; }
+.tp-topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: var(--op-space-3); padding: 0.6rem var(--op-space-4); background: var(--tp-ink); color: var(--op-on-primary); box-shadow: var(--op-shadow-md); }
+.tp-brand { display: flex; align-items: center; gap: var(--op-space-3); color: var(--op-on-primary); text-decoration: none; min-width: 0; }
 .tp-brand > i { font-size: 1.5rem; color: var(--tp-accent); }
 .tp-brand span { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
-.tp-brand small { color: #b9d3e0; font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tp-brand small { color: var(--op-on-ink-muted); font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tp-user { display: flex; align-items: center; gap: var(--op-space-3); }
 .tp-user__name { display: none; font-weight: 600; }
-.tp-signout { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 var(--op-space-3); border-radius: var(--op-radius-pill); border: 1px solid rgba(255, 255, 255, 0.35); background: transparent; color: #fff; cursor: pointer; font: inherit; }
+.tp-signout { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 var(--op-space-3); border-radius: var(--op-radius-pill); border: 1px solid var(--op-on-ink-muted); background: transparent; color: var(--op-on-primary); cursor: pointer; font: inherit; }
 .tp-signout:hover { background: var(--tp-ink-soft); }
 .tp-signout span { display: none; }
 

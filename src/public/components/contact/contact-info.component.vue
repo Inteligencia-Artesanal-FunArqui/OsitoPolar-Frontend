@@ -69,7 +69,7 @@ export default {
 
 .icon {
   background: var(--op-brand);
-  color: white;
+  color: var(--op-on-primary);
   width: 50px;
   height: 50px;
   border-radius: 50%;
@@ -85,14 +85,14 @@ export default {
 
 .content h3 {
   margin: 0 0 0.5rem;
-  color: #333;
+  color: var(--op-text);
   font-size: 1.2rem;
   font-weight: 600;
 }
 
 .content p {
   margin: 0;
-  color: #666;
+  color: var(--op-text-muted);
   line-height: 1.5;
 }
 
@@ -103,7 +103,7 @@ export default {
 }
 
 .contact-link:hover {
-  color: #005a94;
+  color: var(--op-brand-hover);
   text-decoration: underline;
 }
 

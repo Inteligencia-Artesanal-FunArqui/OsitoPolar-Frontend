@@ -56,22 +56,23 @@ export default {
 
 <style scoped>
 .rental-card {
-  background: white;
+  background: var(--op-surface);
   border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  box-shadow: var(--op-clay-1);
   transition: transform 0.2s, box-shadow 0.2s;
+  border: 1px solid var(--op-border-strong);
 }
 
 .rental-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+  box-shadow: var(--op-clay-2);
 }
 
 .rental-card-image {
   position: relative;
   height: 200px;
-  background: #f5f5f5;
+  background: var(--op-surface-muted);
 }
 
 .rental-card-image img {
@@ -84,8 +85,8 @@ export default {
   position: absolute;
   top: 12px;
   right: 12px;
-  background: #4CAF50;
-  color: white;
+  background: var(--op-success);
+  color: var(--op-on-primary);
   padding: 4px 12px;
   border-radius: 20px;
   font-size: 0.8rem;
@@ -99,13 +100,13 @@ export default {
 .equipment-name {
   font-size: 1.1rem;
   font-weight: 600;
-  color: #333;
+  color: var(--op-text);
   margin-bottom: 0.25rem;
 }
 
 .equipment-model {
   font-size: 0.9rem;
-  color: #666;
+  color: var(--op-text-muted);
   margin-bottom: 1rem;
 }
 
@@ -117,14 +118,14 @@ export default {
 
 .price-label {
   font-size: 0.8rem;
-  color: #999;
+  color: var(--op-text-muted);
   margin-bottom: 0.25rem;
 }
 
 .price-value {
   font-size: 1.4rem;
   font-weight: 700;
-  color: #e74c3c;
+  color: var(--op-brand-strong);
 }
 
 .request-button {

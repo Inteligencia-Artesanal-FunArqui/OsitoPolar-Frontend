@@ -24,14 +24,14 @@ export default {
   align-items: center;
   justify-content: center;
   padding: 4rem;
-  color: #666;
+  color: var(--op-text-muted);
 }
 
 .loading-spinner {
   width: 40px;
   height: 40px;
-  border: 3px solid var(--op-border);
-  border-top: 3px solid var(--op-brand);
+  border: 3px solid var(--op-clay-tint);
+  border-top-color: var(--op-brand);
   border-radius: 50%;
   animation: spin 1s linear infinite;
   margin-bottom: 1rem;

@@ -600,16 +600,16 @@ export default {
   min-width: 280px;
 }
 
+/* footer stays flat: it is a toolbar, not a clay container */
 .form-footer {
   display: flex;
   justify-content: flex-end;
   gap: 0.75rem;
   margin-top: 2rem;
   padding: 1rem 1.5rem;
-  border-top: 1px solid #ddd;
-  background-color: white;
-  border-radius: 6px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+  border: 1px solid var(--op-border-strong);
+  background-color: var(--op-surface);
+  border-radius: var(--op-radius-md);
 }
 
 .p-field {
@@ -620,166 +620,89 @@ export default {
   display: block;
   margin-bottom: 0.5rem;
   font-weight: 600;
-  color: #2c3e50;
-  font-size: 0.95rem;
+  color: var(--op-text-strong);
+  font-size: var(--op-text-sm);
 }
 
 .p-field small {
   margin-top: 0.25rem;
   display: block;
-  color: #e74c3c;
-  font-size: 0.85rem;
+  color: var(--op-danger-text);
+  font-size: var(--op-text-sm);
 }
 
-/* ← CUSTOM SELECT STYLING (SOLUCIÓN DEFINITIVA) */
+/* native select that matches the PrimeVue inputs (flat, 1px control border) */
 .custom-select {
   width: 100%;
   padding: 0.75rem 1rem;
-  border: 2px solid #e9ecef;
-  border-radius: 6px;
-  background-color: white;
-  font-size: 0.95rem;
-  color: #495057;
+  border: 1px solid var(--op-border-strong);
+  border-radius: var(--op-radius-sm);
+  background-color: var(--op-field);
+  font-size: var(--op-text-sm);
+  color: var(--op-text);
   appearance: none;
-  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%2346606F' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
   background-position: right 0.75rem center;
   background-repeat: no-repeat;
   background-size: 1.5em 1.5em;
   padding-right: 2.5rem;
   cursor: pointer;
-  transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out, box-shadow 0.18s ease-out, transform 0.18s ease-out, opacity 0.18s ease-out;
+  transition: background-color 0.18s ease-out, border-color 0.18s ease-out;
 }
 
 .custom-select:hover {
-  border-color: #ced4da;
+  border-color: var(--op-text-muted);
 }
 
 .custom-select:focus {
-  border-color: #2196F3;
-  box-shadow: 0 0 0 0.25rem rgba(33, 150, 243, 0.15);
+  border-color: var(--op-brand);
 }
 
 .custom-select.is-invalid {
   border-color: var(--op-danger);
-  box-shadow: 0 0 0 0.25rem rgba(220, 53, 69, 0.15);
 }
 
 .custom-select option {
   padding: 0.5rem;
-  background-color: white;
-  color: #495057;
+  background-color: var(--op-field);
+  color: var(--op-text);
 }
 
-/* Fieldset styling */
+/* Fieldset: flat panel, the preset handles colours and radius */
 :deep(.p-fieldset) {
   margin-bottom: 1.5rem;
-  border: 1px solid #dee2e6 !important;
-  border-radius: 8px !important;
-  background-color: white !important;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.04) !important;
 }
 
 :deep(.p-fieldset-legend) {
-  padding: 0.75rem 1.25rem !important;
-  font-weight: 600 !important;
-  color: #2196F3 !important;
-  background-color: white !important;
-  border: 1px solid #dee2e6 !important;
-  border-radius: 6px !important;
-  font-size: 1rem !important;
+  font-weight: 600;
+  color: var(--op-brand);
 }
 
-:deep(.p-fieldset-content) {
-  padding: 1.5rem !important;
-}
-
-/* Input styling */
+/* inputs fill their column; border/focus colours come from the preset */
 :deep(.p-inputtext),
 :deep(.p-inputnumber-input),
 :deep(.p-inputtextarea) {
-  width: 100% !important;
-  padding: 0.75rem 1rem !important;
-  border: 2px solid #e9ecef !important;
-  border-radius: 6px !important;
-  transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out, box-shadow 0.18s ease-out, transform 0.18s ease-out, opacity 0.18s ease-out !important;
-  background-color: white !important;
-  font-size: 0.95rem !important;
-  color: #495057 !important;
+  width: 100%;
 }
 
-:deep(.p-inputtext:focus),
-:deep(.p-inputnumber-input:focus),
-:deep(.p-inputtextarea:focus) {
-  border-color: #2196F3 !important;
-  box-shadow: 0 0 0 0.25rem rgba(33, 150, 243, 0.15) !important;
-}
-
-:deep(.p-inputtext:hover),
-:deep(.p-inputnumber-input:hover),
-:deep(.p-inputtextarea:hover) {
-  border-color: #ced4da !important;
-}
-
-/* InputNumber specific styling */
 :deep(.p-inputnumber) {
-  width: 100% !important;
+  width: 100%;
 }
 
-/* Invalid state styling */
-:deep(.p-invalid) {
-  border-color: var(--op-danger) !important;
-  box-shadow: 0 0 0 0.25rem rgba(220, 53, 69, 0.15) !important;
-}
-
-/* Error styling */
-:deep(.p-error) {
-  color: var(--op-danger) !important;
-  font-weight: 500 !important;
-}
-
-/* Message styling */
-:deep(.p-message) {
-  margin-bottom: 1.5rem !important;
-  border-radius: 6px !important;
-}
-
-/* Button styling */
-:deep(.p-button) {
-  padding: 0.75rem 1.5rem !important;
-  border-radius: 6px !important;
-  font-weight: 600 !important;
-  transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out, box-shadow 0.18s ease-out, transform 0.18s ease-out, opacity 0.18s ease-out !important;
-  font-size: 0.95rem !important;
-}
-
-:deep(.p-button-text) {
-  color: #6c757d !important;
-  background-color: transparent !important;
-  border: 2px solid transparent !important;
-}
-
-:deep(.p-button-text:hover) {
-  background-color: var(--op-surface-muted) !important;
-  color: #495057 !important;
-  border-color: #dee2e6 !important;
-}
-
+/* "success" CTA (the form's save button) with status tokens */
 :deep(.p-button-success) {
-  background-color: var(--op-success) !important;
-  border-color: var(--op-success) !important;
-  color: white !important;
+  background-color: var(--op-success);
+  border-color: var(--op-success);
+  color: var(--op-on-primary);
 }
 
 :deep(.p-button-success:hover) {
-  background-color: #218838 !important;
-  border-color: #1e7e34 !important;
-  transform: translateY(-1px) !important;
-  box-shadow: 0 4px 8px rgba(40, 167, 69, 0.3) !important;
+  background-color: var(--op-success-text);
+  border-color: var(--op-success-text);
 }
 
 :deep(.p-button:disabled) {
-  opacity: 0.6 !important;
-  cursor: not-allowed !important;
+  cursor: not-allowed;
 }
 
 /* Responsive design */
@@ -789,46 +712,22 @@ export default {
   }
 
   .form-row {
-    flex-direction: column !important;
+    flex-direction: column;
   }
 
   .form-col {
-    width: 100% !important;
-    min-width: unset !important;
+    width: 100%;
+    min-width: unset;
   }
 
   .form-footer {
-    flex-direction: column !important;
-    gap: 0.5rem !important;
-  }
-
-  :deep(.p-inputtextarea) {
-    background-color: white !important;
-    border: 2px solid #e9ecef !important;
-    border-radius: 6px !important;
-    padding: 0.75rem 1rem !important;
-    width: 100% !important;
-    font-size: 0.95rem !important;
-    color: #495057 !important;
-    transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out, box-shadow 0.18s ease-out, transform 0.18s ease-out, opacity 0.18s ease-out !important;
-  }
-
-  :deep(.p-inputtextarea:hover) {
-    border-color: #ced4da !important;
-  }
-
-  :deep(.p-inputtextarea:focus) {
-    border-color: #2196F3 !important;
-    box-shadow: 0 0 0 0.25rem rgba(33, 150, 243, 0.15) !important;
-  }
-
-  :deep(.p-inputtextarea::placeholder) {
-    color: #adb5bd !important;
+    flex-direction: column;
+    gap: 0.5rem;
   }
 
   :deep(.p-button) {
-    width: 100% !important;
-    justify-content: center !important;
+    width: 100%;
+    justify-content: center;
   }
 }
 </style>

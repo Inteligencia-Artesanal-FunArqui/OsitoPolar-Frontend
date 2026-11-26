@@ -220,7 +220,7 @@ export default {
 
 .section-header i {
   font-size: 1.5rem;
-  color: #666;
+  color: var(--op-text-muted);
   transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out, box-shadow 0.18s ease-out, transform 0.18s ease-out, opacity 0.18s ease-out;
 }
 
@@ -235,9 +235,9 @@ export default {
 }
 
 .equipment-card {
-  background: white;
+  background: var(--op-surface);
   border-radius: 16px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--op-clay-2);
   overflow: hidden;
   cursor: pointer;
   transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out, box-shadow 0.18s ease-out, transform 0.18s ease-out, opacity 0.18s ease-out;
@@ -246,7 +246,7 @@ export default {
 
 .equipment-card:hover {
   transform: translateY(-8px);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--op-clay-3);
   border-color: var(--op-brand);
 }
 
@@ -271,33 +271,34 @@ export default {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  border: 2px solid white;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  border: 2px solid var(--op-surface);
+  box-shadow: var(--op-clay-1);
 }
 
 .status-indicator.normal {
-  background-color: #4CAF50;
+  background-color: var(--op-success);
 }
 
 .status-indicator.warning {
-  background-color: #FFC107;
+  background-color: var(--op-warn);
 }
 
 .status-indicator.critical {
-  background-color: #F44336;
+  background-color: var(--op-danger);
 }
 
 .availability-badge {
   position: absolute;
   top: 12px;
   right: 12px;
-  background: #4CAF50;
-  color: white;
+  background: var(--op-success-soft);
+  color: var(--op-success-text);
+  border: 1px solid var(--op-success-border);
   padding: 6px 12px;
   border-radius: 20px;
   font-size: 0.8rem;
   font-weight: 500;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--op-clay-1);
 }
 
 .card-content {
@@ -307,7 +308,7 @@ export default {
 .equipment-name {
   font-size: 1.2rem;
   font-weight: 600;
-  color: #333;
+  color: var(--op-text);
   margin: 0 0 0.5rem 0;
   line-height: 1.3;
 }
@@ -315,7 +316,7 @@ export default {
 .equipment-type,
 .equipment-model {
   font-size: 0.9rem;
-  color: #666;
+  color: var(--op-text-muted);
   margin: 0 0 1rem 0;
 }
 
@@ -340,12 +341,12 @@ export default {
 .price {
   font-size: 1.8rem;
   font-weight: 700;
-  color: #e74c3c;
+  color: var(--op-brand-strong);
 }
 
 .period {
   font-size: 1rem;
-  color: #666;
+  color: var(--op-text-muted);
 }
 
 .loading-placeholder {
@@ -355,7 +356,7 @@ export default {
 }
 
 .skeleton-card {
-  background: #f0f0f0;
+  background: var(--op-surface-muted);
   border-radius: 16px;
   height: 320px;
   animation: skeleton-loading 1.5s ease-in-out infinite alternate;
@@ -377,13 +378,13 @@ export default {
   justify-content: center;
   padding: 3rem 1rem;
   text-align: center;
-  color: #666;
+  color: var(--op-text-muted);
 }
 
 .empty-state i {
   font-size: 3rem;
   margin-bottom: 1rem;
-  color: #ccc;
+  color: var(--op-border-strong);
 }
 
 .empty-state p {
@@ -393,7 +394,7 @@ export default {
 
 .add-equipment-btn {
   background: var(--op-brand);
-  color: white;
+  color: var(--op-on-primary);
   border: none;
   padding: 0.75rem 1.5rem;
   border-radius: 8px;
@@ -404,7 +405,7 @@ export default {
 }
 
 .add-equipment-btn:hover {
-  background: #005a94;
+  background: var(--op-brand-hover);
   transform: translateY(-2px);
 }
 

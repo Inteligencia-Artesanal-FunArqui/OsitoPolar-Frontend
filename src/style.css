@@ -1,39 +1,127 @@
+/* =====================================================================
+   OsitoPolar design tokens: clay + flat hybrid, "polar" identity.
+   Clay (soft 3-layer shadows) only on containers, KPI panels, buttons,
+   hero and dialogs. Tables, lists, forms and filter bars stay flat.
+   Every text/background pair below was checked >= 4.5:1 (large/UI >= 3:1).
+   ===================================================================== */
 :root {
-  /* ---- OsitoPolar design tokens ---- */
-  --op-focus-ring: #0079c2; /* same value as primary 500 */
-  --op-brand: #0079c2;
-  --op-brand-hover: #0884c4;
-  --op-brand-strong: #055f84;
-  --op-brand-soft: #e6f3fb;
+  /* ---- palette ---- */
+  --op-bg: #EAF4FB;              /* ice, page background */
+  --op-surface: #F6FAFD;         /* clay surface */
+  --op-surface-muted: #EDF4F9;   /* quiet panel inside a surface */
+  --op-clay-tint: #DCEBF6;       /* secondary clay, chips, hover fills */
+  --op-field: #FFFFFF;           /* flat form fields */
+  --op-on-primary: #FFFFFF;
 
-  --op-bg: #f5f7fa;
-  --op-surface: #ffffff;
-  --op-surface-muted: #f8f9fa;
-  --op-border: #e1e8ed;
-  --op-border-strong: #cbd5e1;
-  --op-text: #333333;
-  --op-text-strong: #1f2d3d;
-  --op-text-muted: #64748b;
+  --op-brand: #1F5F8B;           /* glacier */
+  --op-brand-hover: #18506F;
+  --op-brand-strong: #124058;
+  --op-brand-soft: #DCEBF6;
+  --op-primary: var(--op-brand);
+  --op-accent: #7FD6C8;          /* mint: decoration only, never text */
+  --op-focus-ring: var(--op-brand);
 
-  --op-success: #28a745; --op-success-soft: #e8f6ec; --op-success-border: #bfe5ca; --op-success-text: #1b6b33;
-  --op-info: #2196f3;    --op-info-soft: #e6f2fd;    --op-info-border: #b9dafa;    --op-info-text: #14558f;
-  --op-warn: #f59e0b;    --op-warn-soft: #fff4dd;    --op-warn-border: #f7dca0;    --op-warn-text: #8a5a00;
-  --op-danger: #dc3545;  --op-danger-soft: #fdecee;  --op-danger-border: #f5c2c7;  --op-danger-text: #a12330;
+  --op-text: #0F2A3D;
+  --op-text-strong: #0A1F2E;
+  --op-text-muted: #46606F;
+  --op-text-subtle: #52697A;     /* placeholders, hints */
+  --op-border: #C3D6E4;          /* decorative dividers inside a surface */
+  --op-border-strong: #62849A;   /* card / control boundaries, 3:1 vs bg and surface */
 
+  /* status: dark text on tinted fill, solid colour only for dots/icons/fills with white text */
+  --op-success: #1E7A4C; --op-success-soft: #D6EFE2; --op-success-border: #9CCDB5; --op-success-text: #14573A;
+  --op-info: #1F5F8B;    --op-info-soft: #D3E7F5;    --op-info-border: #A3C8DF;    --op-info-text: #174E73;
+  --op-warn: #B26A00;    --op-warn-soft: #FBE8C6;    --op-warn-border: #E5C27F;    --op-warn-text: #7A4900;
+  --op-warning: var(--op-warn);
+  --op-warn-strong: #9A5A00;     /* solid fill under white text (5.5:1) */
+  --op-warn-bright: #F59E0B;     /* only on the dark technician bar */
+  --op-danger: #B3261E;  --op-danger-soft: #FBDFDC;  --op-danger-border: #E7A8A3;  --op-danger-text: #8F1A14;
+
+  /* dark technician chrome */
+  --op-ink: #12303F;
+  --op-ink-soft: #1C4458;
+  --op-on-ink-muted: #B9D3E0;
+
+  /* chart series (read from JS through shared/theme/palette.js) */
+  --op-series-1: var(--op-brand);
+  --op-series-2: #2A7F76;
+  --op-series-3: var(--op-warn);
+  --op-series-4: var(--op-danger);
+  --op-series-1-fill: rgba(31, 95, 139, 0.16);
+
+  /* PrimeVue primary scale (50 = ice ... 950); 500 keeps white text at 6.8:1 */
+  --op-primary-50: #EAF4FB; --op-primary-100: #D3E6F2; --op-primary-200: #A3C8DF; --op-primary-300: #6BA3C6;
+  --op-primary-400: #3F83AE; --op-primary-500: #1F5F8B; --op-primary-600: #18506F; --op-primary-700: #124058;
+  --op-primary-800: #0D3247; --op-primary-900: #0A2A3E; --op-primary-950: #061C2B;
+  /* PrimeVue surface scale */
+  --op-surface-0: #F6FAFD; --op-surface-50: #EAF4FB; --op-surface-100: #DCEBF6; --op-surface-200: #C3D6E4;
+  --op-surface-300: #9DB6C7; --op-surface-400: #62849A; --op-surface-500: #46606F; --op-surface-600: #2D4757;
+  --op-surface-700: #1B3547; --op-surface-800: #0F2A3D; --op-surface-900: #0A1F2E; --op-surface-950: #06141E;
+
+  /* ---- spacing, radii ---- */
   --op-space-1: 0.25rem; --op-space-2: 0.5rem; --op-space-3: 0.75rem; --op-space-4: 1rem;
   --op-space-5: 1.25rem; --op-space-6: 1.5rem; --op-space-8: 2rem; --op-space-10: 2.5rem;
 
-  --op-radius-sm: 6px; --op-radius-md: 10px; --op-radius-lg: 14px; --op-radius-pill: 999px;
-  --op-shadow-sm: 0 1px 3px rgba(15, 40, 70, 0.08);
-  --op-shadow-md: 0 4px 14px rgba(15, 40, 70, 0.10);
-  --op-shadow-lg: 0 10px 30px rgba(15, 40, 70, 0.16);
+  --op-radius-sm: 8px;
+  --op-radius-md: 12px;          /* controls */
+  --op-radius-lg: 24px;          /* cards, panels */
+  --op-radius-xl: 32px;          /* hero, dialogs */
+  --op-radius-pill: 999px;
   --op-page-max: 1240px;
 
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  /* ---- clay elevation: drop (glacier tinted) + light inset top-left + dark inset bottom-right ---- */
+  --op-clay-1: 0 2px 6px rgba(31, 95, 139, 0.14), inset 1px 1px 2px rgba(255, 255, 255, 0.95), inset -1px -2px 3px rgba(31, 95, 139, 0.12);
+  --op-clay-2: 0 6px 16px rgba(31, 95, 139, 0.16), inset 2px 2px 4px rgba(255, 255, 255, 0.95), inset -3px -3px 6px rgba(31, 95, 139, 0.14);
+  --op-clay-3: 0 14px 32px rgba(31, 95, 139, 0.2), inset 3px 3px 6px rgba(255, 255, 255, 0.95), inset -5px -5px 10px rgba(31, 95, 139, 0.16);
+  /* active / current state: the surface sinks in (2 layers) */
+  --op-clay-pressed: inset 3px 3px 6px rgba(31, 95, 139, 0.3), inset -2px -2px 4px rgba(255, 255, 255, 0.8);
+  /* clay on a dark fill (primary button) */
+  --op-clay-primary: 0 4px 10px rgba(18, 64, 88, 0.28), inset 1px 1px 2px rgba(255, 255, 255, 0.35), inset -2px -2px 4px rgba(6, 28, 43, 0.3);
+  --op-clay-primary-pressed: inset 2px 2px 5px rgba(6, 28, 43, 0.5), inset -1px -1px 3px rgba(255, 255, 255, 0.18);
+  /* floating menus / selects: not clay, just a soft tinted drop */
+  --op-shadow-pop: 0 8px 20px rgba(31, 95, 139, 0.18);
+  --op-focus-halo: 0 0 0 3px rgba(31, 95, 139, 0.25);
+  --op-scrim: rgba(15, 42, 61, 0.5);
+  /* legacy aliases so older component CSS keeps resolving */
+  --op-shadow-sm: var(--op-clay-1);
+  --op-shadow-md: var(--op-clay-2);
+  --op-shadow-lg: var(--op-clay-3);
+  /* the one allowed gradient: ice into clay tint, hero areas only */
+  --op-hero-surface: linear-gradient(180deg, var(--op-bg) 0%, var(--op-clay-tint) 100%);
+
+  /* ---- type ---- */
+  --op-font-ui: 'Nunito Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --op-font-display: 'Fredoka', 'Nunito Variable', system-ui, sans-serif;
+  --op-text-xs: 0.75rem;   /* 12 */
+  --op-text-sm: 0.875rem;  /* 14 */
+  --op-text-base: 1rem;    /* 16 */
+  --op-text-lg: 1.125rem;  /* 18 */
+  --op-text-xl: 1.375rem;  /* 22 */
+  --op-text-2xl: 1.75rem;  /* 28 */
+  --op-text-3xl: 2.25rem;  /* 36 */
+  --op-text-4xl: 3rem;     /* 48 */
+
+  font-family: var(--op-font-ui);
   line-height: 1.5;
   font-weight: 400;
   color: var(--op-text);
   background-color: var(--op-bg);
+  accent-color: var(--op-brand);
+  color-scheme: light;
+}
+
+/* high contrast request: clay becomes solid surfaces with real borders, no shadows or gradients */
+@media (prefers-contrast: more) {
+  :root {
+    --op-clay-1: none; --op-clay-2: none; --op-clay-3: none;
+    --op-clay-primary: none; --op-clay-primary-pressed: inset 0 0 0 2px var(--op-text);
+    --op-clay-pressed: inset 0 0 0 2px var(--op-brand);
+    --op-shadow-pop: 0 0 0 1px var(--op-border-strong);
+    --op-hero-surface: var(--op-bg);
+    --op-border: var(--op-border-strong);
+  }
+  .p-card, .p-dialog, .op-card, .op-clay, .op-wizard .card { border-width: 2px; }
+  .p-button:not(.p-button-text):not(.p-button-link) { border: 1px solid var(--op-text); }
 }
 
 * {
@@ -48,41 +136,114 @@ body {
   min-height: 100vh;
   width: 100%;
   overflow-x: hidden;
+  font-family: var(--op-font-ui);
+  background-color: var(--op-bg);
+  color: var(--op-text);
 }
 
-.custom-confirm-dialog {
-  background-color: #ffffff !important;
-  border-radius: 1rem !important;
-  padding: 1.5rem !important;
-  border: 2px solid var(--op-brand-hover) !important;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1) !important;
-  width: 100% !important;
-  max-width: 500px !important;
+/* headings: Fredoka only for page-level display, Nunito for the rest */
+h1, h2 {
+  font-family: var(--op-font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  text-wrap: balance; /* colour is inherited so headings on dark/brand fills stay readable */
+}
+h1 { font-size: clamp(var(--op-text-2xl), 4vw + 0.5rem, var(--op-text-3xl)); }
+h2 { font-size: clamp(var(--op-text-xl), 2.5vw + 0.5rem, var(--op-text-2xl)); }
+h3 { font-size: var(--op-text-xl); font-weight: 700; line-height: 1.3; }
+h4 { font-size: var(--op-text-lg); font-weight: 700; line-height: 1.35; }
+.op-display { font-family: var(--op-font-display); }
+p { text-wrap: pretty; }
+
+/* numbers line up in tables, metrics, prices and times */
+table, .p-datatable, .p-tag, .p-badge, time, .op-num,
+[class*="price"], [class*="value"], [class*="temp"], [class*="stat"], [class*="metric"], [class*="kpi"] {
+  font-variant-numeric: tabular-nums;
+}
+
+/* browser surfaces carry the palette too */
+::selection { background: var(--op-primary-200); color: var(--op-text-strong); }
+input, textarea { caret-color: var(--op-brand); }
+::placeholder { color: var(--op-text-subtle); opacity: 1; }
+* { scrollbar-color: var(--op-surface-300) transparent; }
+
+/* ---- clay surfaces ---- */
+.op-clay {
+  background: var(--op-surface);
+  border: 1px solid var(--op-border-strong);
+  border-radius: var(--op-radius-lg);
+  box-shadow: var(--op-clay-2);
+}
+
+/* current / selected state: sunk clay (never colour alone, pair with a label or icon) */
+.op-clay-pressed { box-shadow: var(--op-clay-pressed); background: var(--op-clay-tint); }
+
+/* ---- PrimeVue skin that the preset cannot express ---- */
+.p-card,
+.p-dialog {
+  border: 1px solid var(--op-border-strong);
+}
+.p-card { box-shadow: var(--op-clay-2); }
+.p-dialog { box-shadow: var(--op-clay-3); }
+
+/* Buttons: filled = clay, text/link/outlined stay flat. Press sinks 1px. */
+.p-button {
+  font-weight: 700;
+  transition: background-color 0.15s ease-out, box-shadow 0.15s ease-out, transform 0.15s ease-out, border-color 0.15s ease-out;
+}
+.p-button:not(.p-button-text):not(.p-button-link):not(.p-button-outlined):not(.p-button-secondary) {
+  box-shadow: var(--op-clay-primary);
+}
+.p-button:not(.p-button-text):not(.p-button-link):not(.p-button-outlined):not(.p-button-secondary):active:not(:disabled) {
+  box-shadow: var(--op-clay-primary-pressed);
+  transform: translateY(1px);
+}
+.p-button.p-button-secondary:not(.p-button-text):not(.p-button-link):not(.p-button-outlined) {
+  box-shadow: var(--op-clay-1);
+}
+.p-button.p-button-secondary:not(.p-button-text):not(.p-button-link):not(.p-button-outlined):active:not(:disabled) {
+  box-shadow: var(--op-clay-pressed);
+  transform: translateY(1px);
+}
+.p-button:disabled { box-shadow: none; }
+
+/* flat controls: tables, lists and fields never get inset shadows */
+.p-datatable, .p-inputtext, .p-select, .p-multiselect, .p-textarea, .p-inputnumber-input, .p-listbox {
+  box-shadow: none;
+}
+
+/* ---- confirm / detail dialogs ---- */
+.p-dialog.custom-confirm-dialog {
+  background-color: var(--op-surface);
+  border-radius: var(--op-radius-xl);
+  padding: 1.5rem;
+  width: 100%;
+  max-width: 500px;
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
 }
 
 .custom-confirm-dialog .custom-confirm-header {
-  font-weight: bold;
-  font-size: 1.3rem;
+  font-weight: 700;
+  font-size: var(--op-text-xl);
   color: var(--op-brand-strong);
   margin-bottom: 0.5rem;
 }
 
 .custom-confirm-dialog .custom-confirm-icon {
   font-size: 2rem;
-  color: #f59e0b;
+  color: var(--op-warn);
   margin-right: 0.75rem;
   vertical-align: middle;
 }
 
 .custom-confirm-dialog .custom-confirm-message {
-  font-size: 1.3rem;
-  color: #374151;
+  font-size: var(--op-text-lg);
+  color: var(--op-text);
   line-height: 1.6;
   margin-bottom: 1rem;
-
 }
 
 .custom-confirm-dialog .custom-confirm-footer {
@@ -93,148 +254,107 @@ body {
 }
 
 .custom-confirm-dialog .custom-confirm-footer button:first-child {
-  background-color: var(--op-brand-hover);
-  color: white;
+  background-color: var(--op-brand);
+  color: var(--op-on-primary);
   border: none;
   padding: 0.5rem 1.25rem;
-  border-radius: 0.5rem;
-  font-weight: 600;
-  transition: background-color 0.3s;
+  border-radius: var(--op-radius-md);
+  font-weight: 700;
+  transition: background-color 0.15s ease-out;
 }
 
 .custom-confirm-dialog .custom-confirm-footer button:first-child:hover {
-  background-color: var(--op-brand-strong);
+  background-color: var(--op-brand-hover);
 }
 
 .custom-confirm-dialog .custom-confirm-footer button:last-child {
-  background-color: #f8fafc;
-  color: #1e293b;
-  border: 1px solid #cbd5e1;
+  background-color: var(--op-clay-tint);
+  color: var(--op-text);
+  border: 1px solid var(--op-border-strong);
   padding: 0.5rem 1.25rem;
-  border-radius: 0.5rem;
-  font-weight: 600;
-  transition: background-color 0.3s;
+  border-radius: var(--op-radius-md);
+  font-weight: 700;
+  transition: background-color 0.15s ease-out;
 }
 
 .custom-confirm-dialog .custom-confirm-footer button:last-child:hover {
-  background-color: #e2e8f0;
+  background-color: var(--op-surface-200);
 }
 
+/* toast: dark text on a tinted fill with a 1px border; icon + text carry the status */
+/* !important kept on width only: PrimeVue injects .p-toast width after this file loads */
 .p-toast {
   width: 300px !important;
   max-width: 100% !important;
-  background-color: transparent !important;
-  border-radius: 8px !important;
-  box-shadow:
-          0px 4px 8px rgba(0, 0, 0, 0.08),
-          0px 6px 16px rgba(0, 0, 0, 0.05);
-  padding: 0 !important;
-  border: none !important;
 }
 
 .p-toast .p-toast-message {
   background-clip: padding-box;
   margin: 0;
   padding: 12px;
-  border-radius: 8px;
-  font-size: 1rem;
-  font-weight: 500;
+  border-radius: var(--op-radius-md);
+  font-size: var(--op-text-base);
+  font-weight: 600;
   overflow: hidden;
-  box-shadow: none;
+  box-shadow: var(--op-shadow-pop);
 }
 
-.p-toast .p-toast-message-success {
-  background-color: #d1e7dd;
-  color: #155724;
-  border: 4px solid #badbcc;
-}
-
-.p-toast .p-toast-message-error {
-  background-color: #f8d7da;
-  color: #721c24;
-  border: 4px solid #f5c2c7;
-}
-
-.p-toast .p-toast-message-info {
-  background-color: #dbeafe;
-  color: #1e3a8a;
-  border: 4px solid #bfdbfe;
-}
+.p-toast .p-toast-message-success { background-color: var(--op-success-soft); color: var(--op-success-text); border: 1px solid var(--op-success-border); }
+.p-toast .p-toast-message-error   { background-color: var(--op-danger-soft);  color: var(--op-danger-text);  border: 1px solid var(--op-danger-border); }
+.p-toast .p-toast-message-info    { background-color: var(--op-info-soft);    color: var(--op-info-text);    border: 1px solid var(--op-info-border); }
+.p-toast .p-toast-message-warn    { background-color: var(--op-warn-soft);    color: var(--op-warn-text);    border: 1px solid var(--op-warn-border); }
 
 .p-toast .p-toast-message-icon {
   font-size: 1.5rem;
   margin-right: 10px;
-  opacity: 0.8;
 }
 
-.technician-detail-dialog .p-dialog {
-  border-radius: 16px;
+.technician-detail-dialog .p-dialog,
+.work-order-detail-dialog .p-dialog,
+.rating-dialog-custom .p-dialog {
+  border-radius: var(--op-radius-xl);
   overflow: hidden;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
 }
 
-.technician-detail-dialog .p-dialog-header {
+.technician-detail-dialog .p-dialog-header,
+.work-order-detail-dialog .p-dialog-header {
   background-color: var(--op-brand);
-  color: #fff;
+  color: var(--op-on-primary);
   font-weight: 700;
-  font-size: 1.3rem;
-  border-top-left-radius: 16px;
-  border-top-right-radius: 16px;
+  font-size: var(--op-text-xl);
   padding: 1.2rem 1.5rem;
 }
 
-.technician-detail-dialog .p-dialog-content {
-  background-color: #ffffff;
-  padding: 2.5rem;
-  border-bottom-left-radius: 16px;
-  border-bottom-right-radius: 16px;
-}
-
-.work-order-detail-dialog .p-dialog {
-  border-radius: 16px;
-  overflow: hidden;
-}
-
-.work-order-detail-dialog .p-dialog-header {
-  background-color: var(--op-brand-hover);
-  color: #fff;
-  font-weight: bold;
-  border-top-left-radius: 16px;
-  border-top-right-radius: 16px;
-  padding: 1rem;
-}
-
+.technician-detail-dialog .p-dialog-content,
 .work-order-detail-dialog .p-dialog-content {
-  background-color: #ffffff;
+  background-color: var(--op-surface);
   padding: 2rem;
-  border-bottom-left-radius: 16px;
-  border-bottom-right-radius: 16px;
 }
 
+/* company request card: a clay container; the header band is a tinted flat strip */
 .company-card {
-  background-color: #ffffff;
-  border-radius: 12px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  background-color: var(--op-surface);
+  border-radius: var(--op-radius-lg);
   overflow: hidden;
-  transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+  transition: transform 0.2s ease-out, box-shadow 0.2s ease-out;
 }
 
 .company-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+  transform: translateY(-2px);
+  box-shadow: var(--op-clay-3);
 }
 
 .company-card .p-card-header {
-  background-color: #f2f7fa;
+  background-color: var(--op-clay-tint);
   padding: 1rem 1.5rem;
-  border-bottom: 1px solid #e0e7eb;
+  border-bottom: 1px solid var(--op-border);
 }
 
 .company-card .p-card-title {
   padding: 1.5rem 1.5rem 0.5rem;
-  font-size: 1.25rem;
-  color: #34495e;
-  font-weight: 600;
+  font-size: var(--op-text-xl);
+  color: var(--op-text-strong);
+  font-weight: 700;
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -242,8 +362,8 @@ body {
 
 .company-card .p-card-subtitle {
   padding: 0 1.5rem 1rem;
-  font-size: 0.95rem;
-  color: #7f8c8d;
+  font-size: var(--op-text-sm);
+  color: var(--op-text-muted);
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -251,54 +371,43 @@ body {
 
 .company-card .p-card-content {
   padding: 0 1.5rem 1.5rem;
-  border-top: 1px dashed #ecf0f1;
+  border-top: 1px dashed var(--op-border);
   margin-top: 1rem;
-}
-
-.rating-dialog-custom .p-dialog {
-  border-radius: 12px;
-  box-shadow: 0 5px 15px rgba(0,0,0,0.15);
 }
 
 .rating-dialog-custom .p-dialog-header {
   background-color: var(--op-surface-muted);
-  border-bottom: 1px solid #e9ecef;
+  border-bottom: 1px solid var(--op-border);
   padding: 1.25rem 1.5rem;
-  border-top-left-radius: 12px;
-  border-top-right-radius: 12px;
 }
 
 .rating-dialog-custom .p-dialog-title {
-  font-size: 1.2rem;
-  font-weight: 600;
-  color: #34495e;
+  font-size: var(--op-text-lg);
+  font-weight: 700;
+  color: var(--op-text-strong);
 }
 
 .rating-dialog-custom .dialog-content {
   padding: 1.5rem;
   text-align: center;
-  background-color: #f2f7fa;
+  background-color: var(--op-surface);
 }
-
 
 .rating-dialog-custom .rating-error-message {
   display: block;
   margin-top: 0.75rem;
-  font-size: 0.85rem;
-  color: #e74c3c;
+  font-size: var(--op-text-sm);
+  color: var(--op-danger-text);
 }
 
 .rating-dialog-custom .p-dialog-footer {
-  border-top: 1px solid #e9ecef;
+  border-top: 1px solid var(--op-border);
   padding: 1rem 1.5rem;
   background-color: var(--op-surface-muted);
-  border-bottom-left-radius: 12px;
-  border-bottom-right-radius: 12px;
   display: flex;
   justify-content: flex-end;
   gap: 0.75rem;
 }
-
 
 #app {
   width: 100%;
@@ -327,12 +436,16 @@ body {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto !important; }
   /* keep colour/opacity feedback, drop movement */
+  /* !important is needed here: it has to beat component-scoped hover transforms */
   *, *::before, *::after {
     scroll-behavior: auto !important;
     animation-iteration-count: 1 !important;
   }
-  .p-button:hover, .p-button:active, [class*="card"]:hover, [class*="btn"]:hover, [class*="button"]:hover,
-  [class*="item"]:hover, [class*="toggle"]:hover, button:hover, button:active, .section-header:hover i {
+  /* narrowed from [class*="item"] etc: only lift/press hovers on our own cards, buttons and toggles */
+  .p-button:hover, .p-button:active,
+  [class*="-card"]:hover, [class*="-btn"]:hover, [class*="-button"]:hover,
+  [class*="-toggle"]:hover, .equipment-item:hover, .social-item:hover,
+  .section-header:hover i {
     transform: none !important;
   }
   .pi-spin { animation: none !important; }
@@ -340,9 +453,9 @@ body {
 
 .op-card {
   background: var(--op-surface);
-  border: 1px solid var(--op-border);
+  border: 1px solid var(--op-border-strong);
   border-radius: var(--op-radius-lg);
-  box-shadow: var(--op-shadow-sm);
+  box-shadow: var(--op-clay-2);
   padding: var(--op-space-5);
 }
 
@@ -376,10 +489,10 @@ body {
 .op-wizard { max-width: 860px; margin: 0 auto; }
 .op-wizard .card {
   background: var(--op-surface);
-  border: 1px solid var(--op-border);
+  border: 1px solid var(--op-border-strong);
   padding: var(--op-space-6);
   border-radius: var(--op-radius-lg);
-  box-shadow: var(--op-shadow-sm);
+  box-shadow: var(--op-clay-2);
   display: flex;
   flex-direction: column;
   gap: var(--op-space-5);
@@ -392,13 +505,13 @@ body {
   border: 1px solid var(--op-border-strong);
   border-radius: var(--op-radius-md);
   font: inherit;
-  background: var(--op-surface);
+  background: var(--op-field);
   color: var(--op-text);
   transition: box-shadow 0.2s, border-color 0.2s;
 }
 .op-wizard .input:focus {
   border-color: var(--op-brand);
-  box-shadow: 0 0 0 3px rgba(0, 121, 194, 0.2);
+  box-shadow: var(--op-focus-halo);
 }
 .op-wizard .radio-group { display: flex; flex-wrap: wrap; gap: var(--op-space-4); margin-top: var(--op-space-2); }
 .op-wizard .radio-group label,
@@ -413,7 +526,7 @@ body {
   cursor: pointer;
   transition: background-color 0.2s, border-color 0.2s;
 }
-.op-wizard .btn { background: var(--op-brand); color: #fff; border: 1px solid var(--op-brand); }
+.op-wizard .btn { background: var(--op-brand); color: var(--op-on-primary); box-shadow: var(--op-clay-primary); border: 1px solid var(--op-brand); }
 .op-wizard .btn:hover:not(:disabled) { background: var(--op-brand-strong); border-color: var(--op-brand-strong); }
 .op-wizard .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .op-wizard .btn-outline { background: transparent; border: 1px solid var(--op-brand); color: var(--op-brand); }
@@ -438,7 +551,7 @@ body {
 .op-wizard .step.completed:not(:last-child)::after { background-color: var(--op-brand); }
 .op-wizard .circle {
   width: 32px; height: 32px; border-radius: 50%;
-  background-color: var(--op-border-strong); color: #fff;
+  background-color: var(--op-text-muted); color: var(--op-on-primary);
   display: flex; align-items: center; justify-content: center;
   font-weight: 600; margin-bottom: var(--op-space-1);
   transition: background-color 0.2s;
@@ -456,3 +569,14 @@ body {
 
 /* Icon-only PrimeVue buttons keep a 44x44 hit area */
 .p-button-icon-only { min-width: 44px; min-height: 44px; }
+
+/* visually hidden but read by screen readers (status labels next to icons) */
+.op-sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

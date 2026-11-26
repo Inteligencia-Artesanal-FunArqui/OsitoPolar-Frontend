@@ -281,13 +281,12 @@ export default {
   flex-direction: column;
   gap: var(--op-space-3);
   cursor: pointer;
-  border-top: 4px solid var(--op-border-strong);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 .equipment-card:hover { transform: translateY(-3px); box-shadow: var(--op-shadow-md); }
-.equipment-card.status-normal { border-top-color: var(--op-success); }
-.equipment-card.status-warning { border-top-color: var(--op-warn); }
-.equipment-card.status-critical { border-top-color: var(--op-danger); }
+/* status shows in the badge (icon + label); warning/critical add a tinted fill, no stripes */
+.equipment-card.status-warning { background: var(--op-warn-soft); }
+.equipment-card.status-critical { background: var(--op-danger-soft); }
 
 .equipment-card__head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--op-space-3); }
 .equipment-card__titles { min-width: 0; }
@@ -299,7 +298,7 @@ export default {
   background: var(--op-surface-muted); border: 1px solid var(--op-border);
   display: grid; place-items: center; color: var(--op-text-muted); font-size: 0.8rem;
 }
-.power-indicator.on { background: var(--op-success); border-color: var(--op-success); color: #fff; }
+.power-indicator.on { background: var(--op-success); border-color: var(--op-success); color: var(--op-on-primary); }
 
 .equipment-card__temp { display: flex; align-items: center; justify-content: space-between; gap: var(--op-space-3); }
 .temperature-value { font-size: 2rem; font-weight: 700; color: var(--op-text-strong); line-height: 1; }

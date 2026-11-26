@@ -57,7 +57,7 @@ export default {
   align-items: center;
   justify-content: center;
   padding: 3rem;
-  color: #666;
+  color: var(--op-text-muted);
 }
 
 .equipment-grid {

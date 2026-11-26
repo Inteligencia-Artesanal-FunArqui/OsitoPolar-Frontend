@@ -1,4 +1,5 @@
 <script>
+import { chartColors } from '../../shared/theme/palette.js';
 import {TemperatureFormattingService} from "../services/temperature-formatting.service.js";
 
 /**
@@ -34,11 +35,11 @@ export default {
         datasets: [{
           label: this.$t('dashboard.temperature'),
           data: sortedReadings.map(reading => reading.temperature),
-          borderColor: '#2196F3',
-          backgroundColor: 'rgba(33, 150, 243, 0.2)',
+          borderColor: chartColors().primary,
+          backgroundColor: chartColors().primaryFill,
           tension: 0.4,
           pointRadius: 4,
-          pointBackgroundColor: '#2196F3'
+          pointBackgroundColor: chartColors().primary
         }]
       };
     },

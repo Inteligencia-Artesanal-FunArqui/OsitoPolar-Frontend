@@ -208,12 +208,12 @@ export default {
 
 <style scoped>
 .filter-bar {
-  background: white;
+  background: var(--op-surface);
   border-radius: 12px;
   padding: 1.5rem;
   margin-bottom: 2rem;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-  border: 1px solid var(--op-border);
+  box-shadow: var(--op-clay-1);
+  border: 1px solid var(--op-border-strong);
 }
 
 .mobile-filter-toggle {
@@ -226,7 +226,7 @@ export default {
   align-items: center;
   gap: 0.5rem;
   background: var(--op-brand);
-  color: white;
+  color: var(--op-on-primary);
   border: none;
   padding: 0.75rem 1rem;
   border-radius: 8px;
@@ -239,7 +239,7 @@ export default {
 }
 
 .filter-toggle-btn:hover {
-  background: #005a94;
+  background: var(--op-brand-hover);
   transform: translateY(-1px);
 }
 
@@ -264,7 +264,7 @@ export default {
 .filter-label {
   display: block;
   font-size: 0.9rem;
-  color: #333;
+  color: var(--op-text);
   margin-bottom: 0.5rem;
   font-weight: 600;
 }
@@ -289,12 +289,12 @@ export default {
 
 .dropdown-selected:hover {
   border-color: var(--op-brand);
-  background: #f0f8ff;
+  background: var(--op-clay-tint);
 }
 
 .dropdown-selected:focus-within {
   border-color: var(--op-brand);
-  box-shadow: 0 0 0 3px rgba(0, 121, 194, 0.1);
+  box-shadow: var(--op-focus-halo);
 }
 
 .dropdown-options {
@@ -302,7 +302,7 @@ export default {
   top: 100%;
   left: 0;
   right: 0;
-  background: white;
+  background: var(--op-surface);
   border: 2px solid var(--op-border);
   border-radius: 8px;
   margin-top: 4px;
@@ -310,7 +310,7 @@ export default {
   max-height: 0;
   overflow: hidden;
   transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out, box-shadow 0.18s ease-out, transform 0.18s ease-out, opacity 0.18s ease-out;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  box-shadow: var(--op-clay-2);
 }
 
 .dropdown-options.open {
@@ -323,7 +323,7 @@ export default {
   cursor: pointer;
   transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out, box-shadow 0.18s ease-out, transform 0.18s ease-out, opacity 0.18s ease-out;
   font-size: 0.9rem;
-  border-bottom: 1px solid #f1f3f4;
+  border-bottom: 1px solid var(--op-border);
 }
 
 .dropdown-option:last-child {
@@ -331,13 +331,13 @@ export default {
 }
 
 .dropdown-option:hover {
-  background: #f0f8ff;
+  background: var(--op-clay-tint);
   color: var(--op-brand);
 }
 
 .dropdown-option.active {
   background: var(--op-brand);
-  color: white;
+  color: var(--op-on-primary);
   font-weight: 500;
 }
 
@@ -367,11 +367,11 @@ export default {
 
 .price-input-group:focus-within {
   border-color: var(--op-brand);
-  box-shadow: 0 0 0 3px rgba(0, 121, 194, 0.1);
+  box-shadow: var(--op-focus-halo);
 }
 
 .currency {
-  color: #666;
+  color: var(--op-text-muted);
   font-weight: 500;
   margin-right: 0.25rem;
 }
@@ -385,7 +385,7 @@ export default {
 }
 
 .range-separator {
-  color: #666;
+  color: var(--op-text-muted);
   font-weight: 500;
 }
 
@@ -416,13 +416,13 @@ export default {
   background: var(--op-brand);
   border-radius: 50%;
   cursor: pointer;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  box-shadow: var(--op-clay-1);
   transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out, box-shadow 0.18s ease-out, transform 0.18s ease-out, opacity 0.18s ease-out;
 }
 
 .range-slider::-webkit-slider-thumb:hover {
   transform: scale(1.1);
-  box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+  box-shadow: var(--op-clay-1);
 }
 
 .range-slider::-moz-range-thumb {
@@ -432,7 +432,7 @@ export default {
   border-radius: 50%;
   cursor: pointer;
   border: none;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  box-shadow: var(--op-clay-1);
 }
 
 /* Clear Filters Button */
@@ -441,7 +441,7 @@ export default {
   align-items: center;
   gap: 0.5rem;
   background: transparent;
-  color: #666;
+  color: var(--op-text-muted);
   border: 2px solid var(--op-border);
   padding: 0.75rem 1rem;
   border-radius: 8px;

@@ -330,7 +330,7 @@ export default {
   left: -999px;
   top: 0;
   background: var(--op-brand);
-  color: #fff;
+  color: var(--op-on-primary);
   padding: 0.5rem 1rem;
   z-index: 2000;
 }
@@ -424,7 +424,7 @@ export default {
 .mobile-menu-backdrop {
   position: fixed;
   inset: 0;
-  background-color: rgba(15, 30, 50, 0.5);
+  background-color: var(--op-scrim);
   z-index: 999;
   backdrop-filter: blur(2px);
 }
@@ -437,9 +437,10 @@ export default {
   max-width: 88vw;
   height: 100dvh;
   background-color: var(--op-surface);
-  box-shadow: -4px 0 20px rgba(0, 0, 0, 0.12);
+  box-shadow: var(--op-clay-2);
   overflow-y: auto;
   z-index: 1000;
+  border: 1px solid var(--op-border-strong);
 }
 
 .mobile-menu-header {
@@ -470,15 +471,14 @@ export default {
   color: var(--op-text);
   text-decoration: none;
   font-size: 1rem;
-  border-left: 3px solid transparent;
   transition: background-color 0.15s ease;
 }
 .mobile-menu-item:hover { background-color: var(--op-surface-muted); color: var(--op-brand); }
 .mobile-menu-item.is-active {
   background-color: var(--op-brand-soft);
-  color: var(--op-brand);
-  border-left-color: var(--op-brand);
-  font-weight: 600;
+  color: var(--op-brand-strong);
+  font-weight: 700;
+  box-shadow: var(--op-clay-pressed);
 }
 .menu-icon { font-size: 1rem; width: 1.25rem; text-align: center; }
 

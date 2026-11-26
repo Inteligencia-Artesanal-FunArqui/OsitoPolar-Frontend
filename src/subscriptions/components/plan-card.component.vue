@@ -108,7 +108,7 @@ export default {
   top: var(--op-space-3);
   right: var(--op-space-3);
   background: var(--op-brand);
-  color: #fff;
+  color: var(--op-on-primary);
   font-size: 0.72rem;
   font-weight: 600;
   padding: 0.2rem 0.6rem;

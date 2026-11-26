@@ -1,4 +1,5 @@
 <script>
+import { chartColors, statusColor } from '../../shared/theme/palette.js';
 /**
  * @component temperature-gauge
  * @description Displays current temperature in a gauge visualization
@@ -98,9 +99,9 @@ export default {
      */
     gaugeColor() {
       switch(this.temperatureStatus) {
-        case 'critical': return '#FF5252';
-        case 'warning': return '#FFC107';
-        default: return '#2196F3';
+        case 'critical': return statusColor('critical');
+        case 'warning': return statusColor('warning');
+        default: return chartColors().primary;
       }
     }
   }
@@ -149,7 +150,7 @@ export default {
   left: 0;
   width: 200px;
   height: 200px;
-  border: 20px solid #2196F3;
+  border: 20px solid var(--op-brand);
   border-radius: 50%;
   clip-path: polygon(0 0, 100% 0, 100% 50%, 0 50%);
 }
@@ -160,7 +161,7 @@ export default {
   left: 0;
   width: 200px;
   height: 200px;
-  background: white;
+  background: var(--op-surface);
   border-radius: 50%;
   clip-path: polygon(0 0, 100% 0, 100% 50%, 0 50%);
   transform: scale(0.8);
@@ -172,7 +173,7 @@ export default {
   left: 100px;
   width: 3px;
   height: 80px;
-  background: #333;
+  background: var(--op-text);
   transform-origin: bottom center;
   transform: rotate(0deg);
   transition: transform 0.5s ease-in-out;
@@ -182,6 +183,6 @@ export default {
   font-size: 2rem;
   font-weight: bold;
   margin-top: 1rem;
-  color: #333;
+  color: var(--op-text);
 }
 </style>

@@ -55,15 +55,15 @@ export default {
 }
 
 .field {
-  background: #f0f4f7;
+  background: var(--op-surface-muted);
   padding: 0.9rem 1.2rem;
   border-radius: 10px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--op-clay-1);
   display: flex;
   align-items: center;
   gap: 0.8rem;
   font-size: 1.05rem;
-  color: #343a40;
+  color: var(--op-text);
 }
 
 .field strong {

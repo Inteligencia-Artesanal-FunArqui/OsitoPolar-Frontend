@@ -67,7 +67,7 @@ export default {
 
 .language-toggle:hover {
   background: var(--op-brand-strong);
-  color: #ffffff;
+  color: var(--op-on-primary);
 }
 
 .mobile-menu-dialog .language-toggle {

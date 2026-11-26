@@ -1,4 +1,5 @@
 ﻿<script>
+import { cssVar } from '../../shared/theme/palette.js';
 /**
  * @component equipment-temperature-control
  * @description Control for adjusting equipment temperature
@@ -72,11 +73,11 @@ export default {
      */
     temperatureColor() {
       if (this.temperatureValue < this.optimalMin) {
-        return '#3F51B5'; // Cold - blue
+        return cssVar('--op-info'); // Cold - blue
       } else if (this.temperatureValue > this.optimalMax) {
-        return '#F44336'; // Hot - red
+        return cssVar('--op-danger'); // Hot - red
       }
-      return '#4CAF50'; // Optimal - green
+      return cssVar('--op-success'); // Optimal - green
     },
 
     /**
@@ -192,7 +193,7 @@ export default {
 
 .label {
   font-size: 0.9rem;
-  color: #666;
+  color: var(--op-text-muted);
 }
 
 .value {
@@ -213,7 +214,7 @@ export default {
 
 .optimal-range {
   font-size: 0.8rem;
-  color: #666;
+  color: var(--op-text-muted);
   text-align: center;
   margin-top: 0.5rem;
 }

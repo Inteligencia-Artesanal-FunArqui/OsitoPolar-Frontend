@@ -304,9 +304,9 @@ export default {
 }
 
 .summary-card {
-  background-color: white;
+  background-color: var(--op-surface);
   border-radius: 12px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
+  box-shadow: var(--op-clay-1);
   padding: 1.5rem;
   display: flex;
   flex-direction: column;
@@ -314,11 +314,12 @@ export default {
   text-align: center;
   min-width: 0;
   max-width: none;
+  border: 1px solid var(--op-border-strong);
 }
 
 .summary-label {
   font-size: 0.9rem;
-  color: #666;
+  color: var(--op-text-muted);
   margin-bottom: 0.5rem;
   font-weight: 500;
 }
@@ -326,12 +327,12 @@ export default {
 .summary-value {
   font-size: 2rem;
   font-weight: bold;
-  color: #333;
+  color: var(--op-text);
   margin-bottom: 0.5rem;
 }
 
 .negative-temp {
-  color: #1565C0;
+  color: var(--op-brand);
 }
 
 .summary-status {
@@ -342,32 +343,36 @@ export default {
   text-transform: uppercase;
 }
 
+/* dark text on a tinted fill + 1px border; the uppercase label says the status */
 .status-normal {
-  background-color: #4CAF50;
-  color: white;
+  background-color: var(--op-success-soft);
+  color: var(--op-success-text);
+  border: 1px solid var(--op-success-border);
 }
 
 .status-warning {
-  background-color: #FFC107;
-  color: #333;
+  background-color: var(--op-warn-soft);
+  color: var(--op-warn-text);
+  border: 1px solid var(--op-warn-border);
 }
 
 .status-critical {
-  background-color: #F44336;
-  color: white;
+  background-color: var(--op-danger-soft);
+  color: var(--op-danger-text);
+  border: 1px solid var(--op-danger-border);
 }
 
 .power-status {
-  color: #F44336;
+  color: var(--op-danger);
 }
 
 .power-status.on {
-  color: #4CAF50;
+  color: var(--op-success);
 }
 
 .summary-info {
   font-size: 0.85rem;
-  color: #666;
+  color: var(--op-text-muted);
   margin-top: 0.5rem;
 }
 
@@ -383,29 +388,30 @@ export default {
 
 .analytics-card {
   min-width: 0;
-  background-color: white;
+  background-color: var(--op-surface);
   border-radius: 12px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
+  box-shadow: var(--op-clay-1);
   padding: 1.5rem;
   min-height: 320px;
   max-height: 400px;
   display: flex;
   flex-direction: column;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
+  border: 1px solid var(--op-border-strong);
 }
 
 .analytics-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--op-clay-2);
 }
 
 .card-title {
   font-size: 1.1rem;
-  color: #2c3e50;
+  color: var(--op-text);
   margin-top: 0;
   margin-bottom: 1.5rem;
   font-weight: 600;
-  border-bottom: 2px solid #e9ecef;
+  border-bottom: 2px solid var(--op-border);
   padding-bottom: 0.5rem;
 }
 

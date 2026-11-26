@@ -162,7 +162,7 @@ export default {
 <style scoped>
 .checkout-page {
   min-height: 100vh;
-  background: linear-gradient(135deg, var(--op-surface-muted) 0%, #e9ecef 100%);
+  background: var(--op-surface-muted);
 }
 
 .checkout-content {
@@ -199,14 +199,14 @@ export default {
   justify-content: center;
   min-height: 200px;
   width: 100%;
-  background: rgba(255, 255, 255, 0.8);
+  background: var(--op-surface);
   border-radius: 8px;
   margin-bottom: 2rem;
   padding: 2rem;
 }
 
 .error-message {
-  color: #e74c3c;
+  color: var(--op-danger);
   text-align: center;
 }
 
@@ -220,18 +220,18 @@ export default {
 }
 
 .retry-button {
-  background-color: #3498db;
-  color: white;
+  background-color: var(--op-brand);
+  color: var(--op-on-primary);
   margin-right: 1rem;
 }
 
 .back-button {
-  background-color: #f1f3f4;
-  color: #333;
+  background-color: var(--op-surface-muted);
+  color: var(--op-text);
 }
 
 .retry-button:hover {
-  background-color: #2980b9;
+  background-color: var(--op-brand-hover);
 }
 
 .back-button:hover {

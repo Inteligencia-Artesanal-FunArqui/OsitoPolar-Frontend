@@ -294,7 +294,7 @@ export default {
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 1rem;
   font-size: 0.9rem;
-  color: #555;
+  color: var(--op-text);
 }
 
 .detail-item {
@@ -304,12 +304,12 @@ export default {
 }
 
 .detail-item i {
-  color: #95a5a6;
+  color: var(--op-text-muted);
   font-size: 1rem;
 }
 
 .detail-item strong {
-  color: #333;
+  color: var(--op-text);
   min-width: 80px;
 }
 
@@ -345,8 +345,8 @@ export default {
   border-color: var(--op-danger);
 }
 .p-button-info {
-  background-color: #17a2b8;
-  border-color: #17a2b8;
+  background-color: var(--op-brand);
+  border-color: var(--op-brand);
 }
 .p-button-text {
   color: var(--op-brand-hover);
@@ -354,7 +354,7 @@ export default {
 
 .status-message {
   font-weight: 600;
-  color: #f39c12;
+  color: var(--op-warn-text);
   font-size: 0.9rem;
   flex-grow: 1;
   text-align: right;
@@ -362,7 +362,7 @@ export default {
 
 .status-message-completed {
   font-weight: 600;
-  color: #50bb0e;
+  color: var(--op-success);
   font-size: 0.9rem;
   flex-grow: 1;
   text-align: right;
@@ -372,7 +372,7 @@ export default {
   font-weight: 600;
   margin-bottom: 0.5rem;
   display: block;
-  color: #333;
+  color: var(--op-text);
 }
 
 .p-dialog .p-dropdown {

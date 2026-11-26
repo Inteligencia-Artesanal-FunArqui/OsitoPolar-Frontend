@@ -145,7 +145,7 @@ export default {
 .field-label {
   display: block;
   margin-bottom: 0.5rem;
-  color: #374151;
+  color: var(--op-text);
   font-weight: 500;
   font-size: 0.875rem;
 }
@@ -158,20 +158,20 @@ export default {
 :deep(.p-password-input) {
   padding: 0.75rem 1rem;
   font-size: 1rem;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--op-border-strong);
   border-radius: 6px;
   transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out, box-shadow 0.18s ease-out, transform 0.18s ease-out, opacity 0.18s ease-out;
 }
 
 :deep(.p-inputtext:hover),
 :deep(.p-password-input:hover) {
-  border-color: #9ca3af;
+  border-color: var(--op-border-strong);
 }
 
 :deep(.p-inputtext:focus),
 :deep(.p-password-input:focus) {
   border-color: var(--op-brand);
-  box-shadow: 0 0 0 2px rgba(0, 121, 194, 0.1);
+  box-shadow: var(--op-focus-halo);
 }
 
 .sign-in-button {
@@ -180,16 +180,16 @@ export default {
   font-weight: 600;
   background-color: var(--op-brand);
   border: none;
-  color: white;
+  color: var(--op-on-primary);
   border-radius: 6px;
   transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out, box-shadow 0.18s ease-out, transform 0.18s ease-out, opacity 0.18s ease-out;
   margin-bottom: 1rem;
 }
 
 :deep(.sign-in-button:hover) {
-  background-color: #005a8f;
+  background-color: var(--op-brand-hover);
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0, 121, 194, 0.3);
+  box-shadow: var(--op-clay-2);
 }
 
 .admin-button {
@@ -197,15 +197,15 @@ export default {
   font-size: 1rem;
   font-weight: 500;
   background-color: transparent;
-  border: 1px solid #d1d5db;
-  color: #374151;
+  border: 1px solid var(--op-border-strong);
+  color: var(--op-text);
   border-radius: 6px;
   transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out, box-shadow 0.18s ease-out, transform 0.18s ease-out, opacity 0.18s ease-out;
 }
 
 :deep(.admin-button:hover) {
-  background-color: #f9fafb;
-  border-color: #9ca3af;
+  background-color: var(--op-surface-muted);
+  border-color: var(--op-border-strong);
 }
 
 /* Divider */
@@ -216,9 +216,9 @@ export default {
 }
 
 .divider span {
-  background: white;
+  background: var(--op-surface);
   padding: 0 1rem;
-  color: #9ca3af;
+  color: var(--op-text-muted);
   font-size: 0.875rem;
   position: relative;
   z-index: 1;
@@ -231,7 +231,7 @@ export default {
   left: 0;
   right: 0;
   height: 1px;
-  background-color: #e5e7eb;
+  background-color: var(--op-surface-muted);
 }
 
 :deep(.p-password) {
@@ -239,7 +239,7 @@ export default {
 }
 
 :deep(.p-password-toggle-icon) {
-  color: #6b7280;
+  color: var(--op-text-muted);
 }
 
 .form-subtitle { margin-top: var(--op-space-1); color: var(--op-text-muted); }

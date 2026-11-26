@@ -41,7 +41,7 @@ export default {
 
 <style scoped>
 .page-header {
-  background: white;
+  background: var(--op-surface);
   border-bottom: 1px solid var(--op-border);
   padding: 1.5rem 2rem;
 }
@@ -58,7 +58,7 @@ export default {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  color: #666;
+  color: var(--op-text-muted);
   background: none;
   border: 1px solid var(--op-border);
   padding: 0.5rem 1rem;
@@ -69,7 +69,7 @@ export default {
 }
 
 .back-link:hover {
-  background: #f0f8ff;
+  background: var(--op-clay-tint);
   color: var(--op-brand);
   border-color: var(--op-brand);
 }

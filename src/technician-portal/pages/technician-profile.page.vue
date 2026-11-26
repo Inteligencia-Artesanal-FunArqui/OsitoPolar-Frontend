@@ -67,7 +67,7 @@ export default {
 <style scoped>
 .who { display: flex; align-items: center; gap: var(--op-space-4); }
 .who h2 { font-size: 1.3rem; color: var(--op-text-strong); }
-.avatar { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--tp-ink); color: #fff; font-size: 1.5rem; font-weight: 800; }
+.avatar { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--tp-ink); color: var(--op-on-primary); font-size: 1.5rem; font-weight: 800; }
 .who i { color: var(--op-warn); }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--op-space-3); margin: var(--op-space-3) 0; }
 .stat { display: flex; flex-direction: column; align-items: center; }

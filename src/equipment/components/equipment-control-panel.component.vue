@@ -1,4 +1,5 @@
 ﻿<script>
+import { statusColor } from '../../shared/theme/palette.js';
 /**
  * @component equipment-control-panel
  * @description Main control panel for managing equipment settings,
@@ -46,14 +47,14 @@ export default {
         return {
           fontSize: '2.5rem',
           fontWeight: 'bold',
-          color: '#1565C0'
+          color: 'var(--op-brand-strong)'
         };
       }
 
       return {
         fontSize: '2.5rem',
         fontWeight: 'bold',
-        color: '#333'
+        color: 'var(--op-text)'
       };
     },
 
@@ -141,11 +142,7 @@ export default {
      */
     getDefaultStatusColor() {
       const tempStatus = this.getDefaultTemperatureStatus();
-      switch(tempStatus) {
-        case 'critical': return '#FF5252';
-        case 'warning': return '#FFC107';
-        default: return '#4CAF50';
-      }
+      return statusColor(tempStatus);
     },
 
     /**
@@ -268,22 +265,23 @@ export default {
 
 <style scoped>
 .control-panel {
-  background: #fff;
+  background: var(--op-surface);
   border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  box-shadow: var(--op-clay-1);
   padding: 1.5rem;
+  border: 1px solid var(--op-border-strong);
 }
 
 .control-panel-title {
   font-size: 1.5rem;
   margin-bottom: 1rem;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--op-border);
   padding-bottom: 0.5rem;
 }
 
 .section-title {
   font-size: 1.2rem;
-  color: #555;
+  color: var(--op-text);
   margin-bottom: 1rem;
 }
 
@@ -310,11 +308,11 @@ export default {
 }
 
 .status-text {
-  color: #555;
+  color: var(--op-text);
 }
 
 .analytics-preview-section {
-  border-top: 1px solid #eee;
+  border-top: 1px solid var(--op-border);
   margin-top: 1.5rem;
   padding-top: 1.5rem;
 }
@@ -324,7 +322,7 @@ export default {
   flex-direction: column;
   align-items: center;
   gap: 0.5rem;
-  color: #666;
+  color: var(--op-text-muted);
   padding: 2rem 0;
 }
 
@@ -341,7 +339,7 @@ export default {
 }
 
 .analytics-card {
-  background: #f9f9f9;
+  background: var(--op-surface-muted);
   border-radius: 8px;
   padding: 1rem;
   display: flex;
@@ -351,7 +349,7 @@ export default {
 
 .card-title {
   font-size: 1rem;
-  color: #666;
+  color: var(--op-text-muted);
   margin-top: 0;
   margin-bottom: 1rem;
   font-weight: normal;
@@ -382,7 +380,7 @@ export default {
   position: absolute;
   width: 2px;
   height: 50px;
-  background-color: #333;
+  background-color: var(--op-text);
   left: 50%;
   top: 0;
   transform: rotate(-30deg);
@@ -392,7 +390,7 @@ export default {
 .temperature-value {
   font-size: 2.5rem;
   font-weight: bold;
-  color: #333;
+  color: var(--op-text);
 }
 
 /* Styles for the temperature chart */
@@ -419,8 +417,8 @@ export default {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  background: #2196F3;
-  color: #fff;
+  background: var(--op-brand);
+  color: var(--op-on-primary);
   padding: 0.75rem 1rem;
   border-radius: 4px;
   text-decoration: none;
@@ -429,7 +427,7 @@ export default {
 }
 
 .view-analytics-button:hover {
-  background: #1976D2;
+  background: var(--op-brand-hover);
 }
 
 @media (max-width: 768px) {

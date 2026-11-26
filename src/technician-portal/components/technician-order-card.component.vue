@@ -35,12 +35,10 @@ export default {
 </template>
 
 <style scoped>
-.tp-order { display: flex; flex-direction: column; gap: var(--op-space-2); text-decoration: none; color: inherit; border-left: 5px solid var(--op-border-strong); }
+.tp-order { display: flex; flex-direction: column; gap: var(--op-space-2); text-decoration: none; color: inherit;}
 .tp-order:hover { box-shadow: var(--op-shadow-md); }
-.tp-order--in_progress { border-left-color: var(--op-info); }
-.tp-order--assigned { border-left-color: var(--op-brand); }
-.tp-order--on_hold { border-left-color: var(--op-warn); }
-.tp-order--completed, .tp-order--resolved { border-left-color: var(--op-success); }
+/* status lives in the badge; on-hold gets a tinted fill instead of a side stripe */
+.tp-order--on_hold { background: var(--op-warn-soft); }
 .tp-order__number { font-size: 0.8rem; font-weight: 700; color: var(--op-text-muted); letter-spacing: 0.04em; }
 .tp-order__title { font-size: 1.05rem; color: var(--op-text-strong); line-height: 1.3; }
 .tp-order__progress { font-size: 0.85rem; color: var(--op-text-muted); font-weight: 600; }

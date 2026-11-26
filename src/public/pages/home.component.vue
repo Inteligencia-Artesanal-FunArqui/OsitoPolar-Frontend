@@ -97,8 +97,8 @@ export default {
 }
 
 .hero-section {
-  background: linear-gradient(135deg, var(--op-brand) 0%, #005a94 100%);
-  color: white;
+  background: var(--op-brand);
+  color: var(--op-on-primary);
   padding: clamp(2rem, 6vw, 4rem) var(--op-space-5);
   text-align: center;
 }
@@ -129,7 +129,7 @@ export default {
 
 .features-section {
   padding: 4rem 2rem;
-  background: white;
+  background: var(--op-surface);
 }
 
 .features-container {
@@ -139,7 +139,7 @@ export default {
 
 .features-title {
   text-align: center;
-  color: #333;
+  color: var(--op-text);
   font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.2rem);
   font-weight: 600;
   margin-bottom: 2rem;
@@ -152,10 +152,10 @@ export default {
 }
 
 .feature-card {
-  background: white;
+  background: var(--op-surface);
   padding: 2rem;
   border-radius: 16px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--op-clay-2);
   text-align: center;
   transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out, box-shadow 0.18s ease-out, transform 0.18s ease-out, opacity 0.18s ease-out;
   border: 2px solid transparent;
@@ -163,14 +163,14 @@ export default {
 
 .feature-card:hover {
   transform: translateY(-8px);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--op-clay-3);
   border-color: var(--op-brand);
 }
 
 .feature-icon {
   width: 80px;
   height: 80px;
-  background: linear-gradient(135deg, var(--op-brand) 0%, #005a94 100%);
+  background: var(--op-brand);
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -180,18 +180,18 @@ export default {
 
 .feature-icon i {
   font-size: 2rem;
-  color: white;
+  color: var(--op-on-primary);
 }
 
 .feature-card h3 {
-  color: #333;
+  color: var(--op-text);
   font-size: 1.4rem;
   font-weight: 600;
   margin: 0 0 1rem;
 }
 
 .feature-card p {
-  color: #666;
+  color: var(--op-text-muted);
   line-height: 1.6;
   margin: 0;
 }

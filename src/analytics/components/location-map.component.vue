@@ -240,6 +240,10 @@ export default {
     /**
      * Get temperature status class
      */
+    // status is carried by icon + hidden label, not by colour alone
+    statusIcon(status) {
+      return { critical: 'pi pi-times-circle', warning: 'pi pi-exclamation-triangle' }[status] || 'pi pi-check-circle';
+    },
     getTemperatureStatus(equipment) {
       const temp = equipment.currentTemperature;
       const min = equipment.optimalTemperatureMin;
@@ -359,7 +363,9 @@ export default {
         <i class="pi pi-building" aria-hidden="true"></i>
         <span>{{ selectedEquipment.name }}</span>
         <span class="temp" :class="`temp-${getTemperatureStatus(selectedEquipment)}`">
+          <i :class="statusIcon(getTemperatureStatus(selectedEquipment))" aria-hidden="true"></i>
           {{ selectedEquipment.currentTemperature.toFixed(1) }}°C
+          <span class="op-sr-only">{{ $t(`badge.temperature.${getTemperatureStatus(selectedEquipment)}`) }}</span>
         </span>
       </div>
     </div>
@@ -395,7 +401,11 @@ export default {
           <div class="item-name">{{ equip.name }}</div>
           <div class="item-location">{{ equip.location?.name || equip.locationName || $t('common.notSpecified') }}</div>
         </div>
-        <div class="item-temp">{{ equip.currentTemperature.toFixed(1) }}°C</div>
+        <div class="item-temp">
+          <i :class="statusIcon(getTemperatureStatus(equip))" class="item-status-icon" aria-hidden="true"></i>
+          {{ equip.currentTemperature.toFixed(1) }}°C
+          <span class="op-sr-only">{{ $t(`badge.temperature.${getTemperatureStatus(equip)}`) }}</span>
+        </div>
       </div>
     </div>
   </div>
@@ -406,10 +416,11 @@ export default {
   width: 100%;
   display: flex;
   flex-direction: column;
-  border-radius: 16px;
   overflow: hidden;
-  box-shadow: 0 8px 25px rgba(33, 150, 243, 0.15);
-  background: white;
+  border: 1px solid var(--op-border-strong);
+  border-radius: var(--op-radius-lg);
+  box-shadow: var(--op-clay-2);
+  background: var(--op-surface);
 }
 
 .map-header {
@@ -417,21 +428,21 @@ export default {
   justify-content: space-between;
   align-items: center;
   padding: 16px 20px;
-  background: linear-gradient(135deg, var(--op-surface-muted) 0%, #e9ecef 100%);
-  border-bottom: 1px solid #dee2e6;
+  background: var(--op-surface-muted);
+  border-bottom: 1px solid var(--op-border);
 }
 
 .map-title h3 {
   margin: 0;
   font-size: 1.1rem;
-  color: #2c3e50;
+  color: var(--op-text);
   font-weight: 600;
 }
 
 .equipment-count {
   font-size: 0.85rem;
-  color: #6c757d;
-  background: rgba(33, 150, 243, 0.1);
+  color: var(--op-text-muted);
+  background: var(--op-clay-tint);
   padding: 4px 8px;
   border-radius: 12px;
   margin-left: 8px;
@@ -447,8 +458,8 @@ export default {
   height: 44px;
   border: none;
   border-radius: 8px;
-  background: rgba(33, 150, 243, 0.9);
-  color: white;
+  background: var(--op-brand);
+  color: var(--op-on-primary);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -458,9 +469,9 @@ export default {
 }
 
 .action-btn:hover {
-  background: rgba(33, 150, 243, 1);
+  background: var(--op-brand-hover);
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(33, 150, 243, 0.3);
+  box-shadow: var(--op-clay-2);
 }
 
 .action-btn:disabled {
@@ -479,7 +490,7 @@ export default {
   align-items: center;
   padding: 12px 20px;
   background: var(--op-surface-muted);
-  border-bottom: 1px solid #dee2e6;
+  border-bottom: 1px solid var(--op-border);
   min-height: 48px;
 }
 
@@ -500,7 +511,7 @@ export default {
 }
 
 .location-status.loading {
-  color: #6c757d;
+  color: var(--op-text-muted);
 }
 
 .retry-btn {
@@ -516,7 +527,7 @@ export default {
 }
 
 .retry-btn:hover {
-  background: rgba(0, 0, 0, 0.1);
+  background: var(--op-clay-tint);
 }
 
 .selected-info {
@@ -524,19 +535,20 @@ export default {
   align-items: center;
   gap: 8px;
   font-size: 0.85rem;
-  color: #495057;
+  color: var(--op-text);
 }
 
 .temp {
+  position: relative;
   font-weight: bold;
   padding: 2px 6px;
   border-radius: 4px;
   font-size: 0.8rem;
 }
 
-.temp-normal { color: var(--op-success); background: rgba(40, 167, 69, 0.1); }
-.temp-warning { color: #ffc107; background: rgba(255, 193, 7, 0.1); }
-.temp-critical { color: var(--op-danger); background: rgba(220, 53, 69, 0.1); }
+.temp-normal { color: var(--op-success-text); background: var(--op-success-soft); }
+.temp-warning { color: var(--op-warn-text); background: var(--op-warn-soft); }
+.temp-critical { color: var(--op-danger-text); background: var(--op-danger-soft); }
 
 .map-container {
   flex: 1;
@@ -555,9 +567,9 @@ export default {
   display: flex;
   gap: 8px;
   padding: 16px 20px;
-  background: white;
+  background: var(--op-surface);
   overflow-x: auto;
-  border-top: 1px solid #dee2e6;
+  border-top: 1px solid var(--op-border);
 }
 
 .equipment-item {
@@ -574,27 +586,22 @@ export default {
 }
 
 .equipment-item:hover {
-  background: #e9ecef;
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--op-clay-2);
 }
 
 .equipment-item.active {
-  background: rgba(33, 150, 243, 0.1);
-  border-color: #2196F3;
+  background: var(--op-clay-tint);
+  border-color: var(--op-brand);
 }
 
-.equipment-item.status-warning {
-  border-left: 4px solid #ffc107;
-}
-
-.equipment-item.status-critical {
-  border-left: 4px solid var(--op-danger);
-}
-
-.equipment-item.status-normal {
-  border-left: 4px solid var(--op-success);
-}
+/* status = icon + label inside the item (see .item-status-icon), tinted fill for warning/critical */
+.equipment-item.status-warning { background: var(--op-warn-soft); }
+.equipment-item.status-critical { background: var(--op-danger-soft); }
+.item-status-icon { font-size: 0.85rem; margin-right: 2px; }
+.status-warning .item-status-icon { color: var(--op-warn-text); }
+.status-critical .item-status-icon { color: var(--op-danger-text); }
+.status-normal .item-status-icon { color: var(--op-success); }
 
 .item-info {
   flex: 1;
@@ -603,7 +610,7 @@ export default {
 .item-name {
   font-size: 0.85rem;
   font-weight: 600;
-  color: #2c3e50;
+  color: var(--op-text);
   margin-bottom: 2px;
   white-space: nowrap;
   overflow: hidden;
@@ -613,7 +620,7 @@ export default {
 
 .item-location {
   font-size: 0.75rem;
-  color: #6c757d;
+  color: var(--op-text-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -621,9 +628,10 @@ export default {
 }
 
 .item-temp {
+  position: relative; /* keeps the sr-only label inside the scrolling strip */
   font-size: 0.9rem;
   font-weight: bold;
-  color: #2196F3;
+  color: var(--op-brand);
 }
 
 /* Animations */

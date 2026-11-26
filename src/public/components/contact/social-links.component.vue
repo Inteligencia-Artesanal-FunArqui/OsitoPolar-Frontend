@@ -40,13 +40,13 @@ export default {
   background: var(--op-surface-muted);
   padding: 2rem;
   border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  box-shadow: var(--op-clay-1);
 }
 
 h2 {
   margin-top: 0;
   margin-bottom: 1.5rem;
-  color: #333;
+  color: var(--op-text);
   font-size: 1.5rem;
   text-align: center;
 }
@@ -64,31 +64,25 @@ h2 {
   gap: 0.75rem;
   padding: 1rem;
   border-radius: 8px;
-  color: white;
+  color: var(--op-on-primary);
   text-decoration: none;
   transition: transform 0.2s, box-shadow 0.2s;
 }
 
 .social-item:hover {
   transform: translateY(-3px);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  box-shadow: var(--op-clay-2);
 }
 
-.facebook {
-  background: #1877F2;
-}
-
-.twitter {
-  background: #1DA1F2;
-}
-
-.linkedin {
-  background: #0A66C2;
-}
-
+/* one flat glacier fill for every network; the icon and the label tell them apart */
+.facebook,
+.twitter,
+.linkedin,
 .instagram {
-  background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+  background: var(--op-brand);
 }
+
+.social-item:hover { background: var(--op-brand-hover); }
 
 .social-item i {
   font-size: 1.5rem;
@@ -108,12 +102,12 @@ h2 {
   border: 1px solid var(--op-border);
   border-radius: 8px;
   padding: 0.5rem;
-  background: white;
+  background: var(--op-surface);
   margin-bottom: 1rem;
 }
 
 .qr-code p {
-  color: #666;
+  color: var(--op-text-muted);
   margin: 0;
 }
 

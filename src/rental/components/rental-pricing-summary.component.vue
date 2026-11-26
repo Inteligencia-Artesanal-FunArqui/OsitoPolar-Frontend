@@ -246,18 +246,18 @@ export default {
 </template>
 
 <style scoped>
-.demo-note { margin-top: 0.75rem; font-size: 0.85rem; color: var(--op-text-muted, #5f6b76); display: flex; gap: 0.5rem; align-items: flex-start; }
+.demo-note { margin-top: 0.75rem; font-size: 0.85rem; color: var(--op-text-muted); display: flex; gap: 0.5rem; align-items: flex-start; }
 .summary-card {
-  background: white;
+  background: var(--op-surface);
   border-radius: 16px;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-  border: 1px solid var(--op-border);
+  box-shadow: var(--op-clay-2);
+  border: 1px solid var(--op-border-strong);
   overflow: hidden;
 }
 
 .card-header {
-  background: linear-gradient(135deg, var(--op-brand) 0%, #005a94 100%);
-  color: white;
+  background: var(--op-brand);
+  color: var(--op-on-primary);
   padding: 1.5rem 2rem;
 }
 
@@ -276,7 +276,7 @@ export default {
   justify-content: space-between;
   align-items: center;
   padding: 1rem 0;
-  border-bottom: 1px solid #f1f3f4;
+  border-bottom: 1px solid var(--op-border);
 }
 
 .price-item:last-child {
@@ -292,20 +292,20 @@ export default {
 
 .original-price {
   font-size: 0.85rem;
-  color: #999;
+  color: var(--op-text-muted);
   text-decoration: line-through;
 }
 
 .current-price {
   font-weight: 600;
-  color: #333;
+  color: var(--op-text);
 }
 
 .discount-applied {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  color: #27ae60;
+  color: var(--op-success);
   font-size: 0.9rem;
   font-weight: 500;
   padding: 0.75rem 0;
@@ -333,8 +333,8 @@ export default {
 }
 
 .info-badge {
-  background: #f0f8ff;
-  border: 1px solid #cce7ff;
+  background: var(--op-clay-tint);
+  border: 1px solid var(--op-info-border);
   border-radius: 12px;
   padding: 1rem;
   display: flex;
@@ -350,14 +350,14 @@ export default {
 
 .info-badge span {
   font-size: 0.9rem;
-  color: #333;
+  color: var(--op-text);
   line-height: 1.4;
 }
 
 .proceed-button {
   width: 100%;
-  background: linear-gradient(135deg, #27ae60 0%, #219a52 100%);
-  color: white;
+  background: var(--op-success);
+  color: var(--op-on-primary);
   border: none;
   padding: 1rem 2rem;
   border-radius: 12px;
@@ -370,12 +370,12 @@ export default {
   justify-content: center;
   gap: 0.75rem;
   margin: 0 2rem 2rem;
-  box-shadow: 0 4px 12px rgba(39, 174, 96, 0.3);
+  box-shadow: var(--op-clay-primary);
 }
 
 .proceed-button:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(39, 174, 96, 0.4);
+  box-shadow: var(--op-clay-2);
 }
 
 .proceed-button:active {
@@ -386,14 +386,14 @@ export default {
   opacity: 0.7;
   cursor: not-allowed;
   transform: none;
-  background: #ccc;
+  background: var(--op-border-strong);
 }
 
 .button-spinner {
   width: 16px;
   height: 16px;
   border: 2px solid transparent;
-  border-top: 2px solid white;
+  border-top: 2px solid var(--op-surface);
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }

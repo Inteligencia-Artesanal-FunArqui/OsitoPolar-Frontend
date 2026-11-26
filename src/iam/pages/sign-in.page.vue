@@ -194,7 +194,7 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, var(--op-bg) 0%, #c3cfe2 100%);
+  background: var(--op-hero-surface);
 }
 
 .sign-in-container {
@@ -204,7 +204,7 @@ export default {
 }
 
 .sign-in-card {
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--op-clay-3);
   border-radius: 12px;
 }
 

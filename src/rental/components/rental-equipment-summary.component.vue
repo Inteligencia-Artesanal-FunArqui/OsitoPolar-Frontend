@@ -91,16 +91,16 @@ export default {
 
 <style scoped>
 .equipment-card {
-  background: white;
+  background: var(--op-surface);
   border-radius: 16px;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-  border: 1px solid var(--op-border);
+  box-shadow: var(--op-clay-2);
+  border: 1px solid var(--op-border-strong);
   overflow: hidden;
 }
 
 .card-header {
-  background: linear-gradient(135deg, var(--op-brand) 0%, #005a94 100%);
-  color: white;
+  background: var(--op-brand);
+  color: var(--op-on-primary);
   padding: 1.5rem 2rem;
 }
 
@@ -116,7 +116,7 @@ export default {
   align-items: center;
   justify-content: center;
   padding: 3rem;
-  color: #666;
+  color: var(--op-text-muted);
 }
 
 .loading-spinner {
@@ -157,13 +157,13 @@ export default {
 
 .equipment-info h3 {
   margin: 0 0 0.5rem;
-  color: #333;
+  color: var(--op-text);
   font-size: 1.3rem;
   font-weight: 600;
 }
 
 .model {
-  color: #666;
+  color: var(--op-text-muted);
   margin: 0 0 1rem;
   font-size: 0.95rem;
 }
@@ -172,8 +172,9 @@ export default {
   display: inline-flex;
   align-items: baseline;
   gap: 0.25rem;
-  background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
-  color: white;
+  background: var(--op-clay-tint);
+  color: var(--op-brand-strong);
+  border: 1px solid var(--op-border-strong);
   padding: 0.5rem 1rem;
   border-radius: 25px;
   margin-bottom: 1rem;
@@ -193,14 +194,14 @@ export default {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  color: #27ae60;
+  color: var(--op-success);
   font-size: 0.9rem;
   font-weight: 500;
   margin-bottom: 1rem;
 }
 
 .description {
-  color: #666;
+  color: var(--op-text-muted);
   font-size: 0.9rem;
   line-height: 1.4;
   margin: 0;

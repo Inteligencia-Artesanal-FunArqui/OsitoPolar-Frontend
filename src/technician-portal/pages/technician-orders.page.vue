@@ -48,5 +48,5 @@ export default {
 <style scoped>
 .filters { display: flex; gap: var(--op-space-2); overflow-x: auto; padding-bottom: var(--op-space-2); margin-bottom: var(--op-space-3); }
 .filter { flex: 0 0 auto; min-height: 44px; padding: 0 var(--op-space-4); border-radius: var(--op-radius-pill); border: 1px solid var(--op-border-strong); background: var(--op-surface); color: var(--op-text); font: inherit; font-weight: 600; cursor: pointer; }
-.filter.is-on { background: var(--op-brand-strong); border-color: var(--op-brand-strong); color: #fff; }
+.filter.is-on { background: var(--op-brand-strong); border-color: var(--op-brand-strong); color: var(--op-on-primary); }
 </style>

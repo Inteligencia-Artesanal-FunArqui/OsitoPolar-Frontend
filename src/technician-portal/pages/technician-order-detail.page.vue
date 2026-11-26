@@ -112,7 +112,7 @@ export default {
 </template>
 
 <style scoped>
-.head { display: flex; flex-direction: column; gap: var(--op-space-3); border-top: 5px solid var(--tp-accent); }
+.head { display: flex; flex-direction: column; gap: var(--op-space-3); }
 .head h1 { font-size: 1.35rem; color: var(--op-text-strong); line-height: 1.25; }
 .num { font-size: 0.8rem; font-weight: 700; color: var(--op-text-muted); letter-spacing: 0.04em; }
 .text { white-space: pre-line; color: var(--op-text); }

@@ -160,6 +160,6 @@ export default {
 .technician-card__facts > div { display: flex; justify-content: space-between; gap: var(--op-space-3); font-size: 0.9rem; }
 .technician-card__facts dt { color: var(--op-text-muted); display: flex; gap: var(--op-space-2); align-items: center; white-space: nowrap; }
 .technician-card__facts dd { margin: 0; text-align: right; min-width: 0; }
-.technician-card__actions { display: flex; gap: var(--op-space-2); justify-content: flex-end; border-top: 1px solid var(--op-border, #e1e8ed); padding-top: var(--op-space-3); }
+.technician-card__actions { display: flex; gap: var(--op-space-2); justify-content: flex-end; border-top: 1px solid var(--op-border, var(--op-border)); padding-top: var(--op-space-3); }
 .technician-card__email { overflow-wrap: anywhere; }
 </style>
