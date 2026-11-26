@@ -1,4 +1,5 @@
 ﻿import { statusColor } from "../../shared/theme/palette.js";
+import { temperatureLevel } from "../fleet-status.js";
 
 /**
  * @class Equipment
@@ -113,19 +114,7 @@ export class Equipment {
      * @returns {string} Status: 'normal', 'warning', or 'critical'
      */
     getTemperatureStatus() {
-        if (this.currentTemperature < this.optimalTemperatureMin ||
-            this.currentTemperature > this.optimalTemperatureMax) {
-
-            const minDiff = Math.abs(this.currentTemperature - this.optimalTemperatureMin);
-            const maxDiff = Math.abs(this.currentTemperature - this.optimalTemperatureMax);
-            const threshold = Math.abs(this.optimalTemperatureMax - this.optimalTemperatureMin) * 0.2;
-
-            if (minDiff > threshold || maxDiff > threshold) {
-                return 'critical';
-            }
-            return 'warning';
-        }
-        return 'normal';
+        return temperatureLevel(this.currentTemperature, this.optimalTemperatureMin, this.optimalTemperatureMax);
     }
 
     /**

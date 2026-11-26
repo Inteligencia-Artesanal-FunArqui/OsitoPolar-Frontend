@@ -100,7 +100,10 @@
       "currentTemperature": "Current temperature",
       "temperatureOverTime": "Temperature over time",
       "viewFullAnalytics": "View full analytics",
-      "updateError": "Could not update the equipment. Please try again."
+      "updateError": "Could not update the equipment. Please try again.",
+      "tapToOff": "Tap to turn off",
+      "tapToOn": "Tap to turn on",
+      "offNote": "The unit is off: the target temperature cannot be changed."
     },
     "edit": "Edit",
     "delete": "Delete",
@@ -178,18 +181,18 @@
         "additional": "Additional information"
       },
       "labels": {
-        "name": "Name*",
-        "type": "Type*",
-        "model": "Model*",
-        "manufacturer": "Manufacturer*",
-        "serialNumber": "Serial number*",
-        "code": "Equipment code*",
+        "name": "Name",
+        "type": "Type",
+        "model": "Model",
+        "manufacturer": "Manufacturer",
+        "serialNumber": "Serial number",
+        "code": "Equipment code",
         "currentTemperature": "Current temperature (°C)",
         "setTemperature": "Set temperature (°C)",
         "optimalMin": "Optimal minimum (°C)",
         "optimalMax": "Optimal maximum (°C)",
-        "locationName": "Location name*",
-        "locationAddress": "Address*",
+        "locationName": "Location name",
+        "locationAddress": "Address",
         "latitude": "Latitude (optional)",
         "longitude": "Longitude (optional)",
         "energyCurrent": "Current consumption",
@@ -220,10 +223,39 @@
         "locationName": "Location name is required",
         "locationAddress": "Location address is required",
         "optimalRange": "Minimum must be less than maximum"
-      }
+      },
+      "saved": "Equipment saved"
     },
     "deleteAction": "Delete equipment",
-    "keep": "Keep equipment"
+    "keep": "Keep equipment",
+    "alert": {
+      "drift": "Temperature out of range",
+      "offline": "Unit out of service"
+    },
+    "list": {
+      "searchLabel": "Search equipment",
+      "searchPlaceholder": "Name, model, code or location",
+      "filterLabel": "Status",
+      "sortLabel": "Sort by",
+      "filter": {
+        "all": "All",
+        "attention": "Need attention",
+        "ok": "In range",
+        "maintenance": "In maintenance",
+        "offline": "Out of service"
+      },
+      "sort": {
+        "attention": "Critical first",
+        "name": "Name",
+        "temp": "Temperature (high to low)",
+        "location": "Location"
+      },
+      "results": "{n} of {total} units",
+      "noResultsTitle": "No unit matches",
+      "noResultsText": "Try another search or clear the filters.",
+      "clearFilters": "Clear filters",
+      "range": "Range {range}"
+    }
   },
   "service": {
     "title": "Service Requests",
@@ -1019,7 +1051,51 @@
     "temperatureByLocation": "Temperature by location",
     "temperatureHistory": "Temperature history",
     "averageTemperature": "Average temperature",
-    "temperature": "Temperature"
+    "temperature": "Temperature",
+    "summary": "{ok} of {total} units in range",
+    "allEquipment": "View all equipment",
+    "detailTitle": "Unit detail",
+    "pickUnit": "Unit shown in the charts",
+    "byLocation": "Units by location",
+    "state": {
+      "normal": "In range",
+      "warning": "Warning",
+      "critical": "Critical",
+      "maintenance": "In maintenance",
+      "offline": "Out of service"
+    },
+    "noReadings": "No readings for this unit yet.",
+    "noHistory": "No daily averages for this unit yet.",
+    "chartSummary": "{count} readings between {min} and {max} °C, {out} outside the range.",
+    "historySummary": "Daily average over {count} days, {out} outside the range.",
+    "gaugeLabel": "Current temperature {value} °C. Optimal range {min} to {max} °C.",
+    "target": "Target",
+    "optimalRange": "Range",
+    "legendRange": "Optimal range {min} to {max} °C",
+    "legendOut": "Readings outside the range: {n}",
+    "legendBarIn": "Average in range",
+    "legendBarOut": "Average outside the range: {n}",
+    "attention": {
+      "title": "Needs attention",
+      "offline": "Out of service at {place}. It is not cooling or reporting.",
+      "high": "Reads {value} °C, above the optimal range ({range}).",
+      "low": "Reads {value} °C, below the optimal range ({range}).",
+      "to": "to",
+      "createOrder": "Create work order",
+      "view": "View unit",
+      "more": "Show {n} more",
+      "less": "Show less",
+      "allGood": "All in range",
+      "allGoodText": "No unit needs attention right now."
+    },
+    "kpi": {
+      "inRange": "Units in range",
+      "inRangeHint": "of {n} monitored units",
+      "attention": "Critical",
+      "attentionHint": "{critical} out of range, {offline} out of service, {warning} warning",
+      "maintenance": "In maintenance",
+      "openRequests": "Open requests"
+    }
   },
   "auth": {
     "signInTitle": "Sign in",

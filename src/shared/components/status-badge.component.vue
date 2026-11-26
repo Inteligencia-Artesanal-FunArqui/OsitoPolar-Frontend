@@ -1,6 +1,12 @@
 <script>
 import { badgeMeta } from '../badge-tokens.js';
 
+// icon + label together, so a status is never carried by colour alone
+const ICONS = {
+  success: 'pi pi-check-circle', info: 'pi pi-info-circle', warn: 'pi pi-exclamation-triangle',
+  danger: 'pi pi-times-circle', neutral: 'pi pi-minus-circle'
+};
+
 /**
  * @component OpStatusBadge
  * @description Readable, translated badge for status / priority / urgency / serviceType / etc.
@@ -15,22 +21,26 @@ export default {
   computed: {
     meta() {
       return badgeMeta(this.kind, this.value);
+    },
+    icon() {
+      return ICONS[this.meta.severity];
     }
   }
 };
 </script>
 
 <template>
-  <span :class="['op-badge', `op-badge--${meta.severity}`]">{{ $t(meta.key) }}</span>
+  <span :class="['op-badge', `op-badge--${meta.severity}`]"><i :class="icon" aria-hidden="true"></i>{{ $t(meta.key) }}</span>
 </template>
 
 <style scoped>
 .op-badge {
-  display: inline-flex; align-items: center; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap;
   padding: 0.2rem 0.65rem; border-radius: var(--op-radius-pill);
   font-size: 0.78rem; font-weight: 600; line-height: 1.3;
   border: 1px solid transparent;
 }
+.op-badge i { font-size: 0.8em; }
 .op-badge--success { background: var(--op-success-soft); color: var(--op-success-text); border-color: var(--op-success-border); }
 .op-badge--info { background: var(--op-info-soft); color: var(--op-info-text); border-color: var(--op-info-border); }
 .op-badge--warn { background: var(--op-warn-soft); color: var(--op-warn-text); border-color: var(--op-warn-border); }

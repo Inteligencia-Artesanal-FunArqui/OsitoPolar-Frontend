@@ -59,6 +59,12 @@ export default {
     };
   },
   computed: {
+    // summary at the top of the form, one link per problem; order follows the page
+    errorList() {
+      const order = [['name', 'name'], ['type', 'type'], ['model', 'model'], ['manufacturer', 'manufacturer'], ['serialNumber', 'serialNumber'], ['code', 'code'],
+        ['optimalTemperature', 'optimalMin'], ['locationName', 'locationName'], ['locationAddress', 'locationAddress']];
+      return order.filter(([k]) => this.errors[k]).map(([k, field]) => ({ key: k, field, message: this.errors[k] }));
+    },
     pageTitle() {
       return this.isEditMode ? this.$t('equipment.form.editTitle') : this.$t('equipment.form.addTitle');
     }
@@ -156,6 +162,31 @@ export default {
       };
     },
 
+    // sync, per-field rule used on blur; the submit path adds the async serial-number check
+    fieldError(key) {
+      const f = this.formData;
+      const t = (k) => this.$t(`equipment.form.errors.${k}`);
+      if (key === 'type') return f.type ? '' : t('type');
+      if (key === 'optimalTemperature') return f.optimalTemperatureMin >= f.optimalTemperatureMax ? t('optimalRange') : '';
+      return String(f[key] ?? '').trim() ? '' : t(key);
+    },
+
+    validateField(key) {
+      const message = this.fieldError(key);
+      if (message) {
+        this.errors = { ...this.errors, [key]: message };
+      } else {
+        const { [key]: _gone, ...rest } = this.errors;
+        this.errors = rest;
+      }
+    },
+
+    focusField(id) {
+      const el = document.getElementById(id);
+      el?.scrollIntoView?.({ block: 'center', behavior: 'auto' });
+      (el?.matches?.('input, select, textarea') ? el : el?.querySelector?.('input'))?.focus();
+    },
+
     async validateForm() {
       this.errors = {};
 
@@ -213,12 +244,9 @@ export default {
 
       const isValid = await this.validateForm();
       if (!isValid) {
-        this.$toast.add({
-          severity: 'error',
-          summary: this.$t('common.validationError'),
-          detail: this.$t('equipment.form.fixErrors'),
-          life: 3000
-        });
+        // the summary at the top of the form is the feedback; jump to the first problem
+        await this.$nextTick();
+        if (this.errorList[0]) this.focusField(this.errorList[0].field);
         return;
       }
 
@@ -263,9 +291,11 @@ export default {
 
 <template>
   <div class="equipment-form p-fluid">
-    <pv-message v-if="Object.keys(errors).length > 0" severity="error">
-      {{ $t('equipment.form.fixErrors') }}
-    </pv-message>
+    <op-inline-alert v-if="errorList.length" severity="warning" :title="$t('equipment.form.fixErrors')" class="form-summary">
+      <ul class="form-summary__list">
+        <li v-for="e in errorList" :key="e.key"><a :href="`#${e.field}`" @click.prevent="focusField(e.field)">{{ e.message }}</a></li>
+      </ul>
+    </op-inline-alert>
 
     <div class="form-grid">
       <!-- Basic Information -->
@@ -273,22 +303,24 @@ export default {
         <div class="form-row">
           <div class="form-col">
             <div class="p-field">
-              <label for="name">{{ $t('equipment.form.labels.name') }}</label>
+              <label for="name">{{ $t('equipment.form.labels.name') }}<span class="req" aria-hidden="true"> *</span></label>
               <pv-input-text
                   id="name"
+                  aria-required="true" :aria-invalid="!!errors.name" aria-describedby="err-name" @blur="validateField('name')"
                   v-model="formData.name"
                   :class="{'p-invalid': errors.name}"
                   :placeholder="$t('equipment.form.placeholders.name')"
               />
-              <small v-if="errors.name" class="p-error">{{ errors.name }}</small>
+              <small v-if="errors.name" id="err-name" class="p-error"><i class="pi pi-exclamation-circle" aria-hidden="true"></i> {{ errors.name }}</small>
             </div>
           </div>
 
           <div class="form-col">
             <div class="p-field">
-              <label for="type">{{ $t('equipment.form.labels.type') }}</label>
+              <label for="type">{{ $t('equipment.form.labels.type') }}<span class="req" aria-hidden="true"> *</span></label>
               <select
                   id="type"
+                  aria-required="true" :aria-invalid="!!errors.type" aria-describedby="err-type" @blur="validateField('type')"
                   v-model="formData.type"
                   :class="['custom-select', {'is-invalid': errors.type}]"
                   required
@@ -298,20 +330,21 @@ export default {
                 <option value="ColdRoom">{{ $t('equipment.types.cold_room') }}</option>
                 <option value="Refrigerator">{{ $t('equipment.types.refrigerator') }}</option>
               </select>
-              <small v-if="errors.type" class="p-error">{{ errors.type }}</small>
+              <small v-if="errors.type" id="err-type" class="p-error"><i class="pi pi-exclamation-circle" aria-hidden="true"></i> {{ errors.type }}</small>
             </div>
           </div>
 
           <div class="form-col">
             <div class="p-field">
-              <label for="model">{{ $t('equipment.form.labels.model') }}</label>
+              <label for="model">{{ $t('equipment.form.labels.model') }}<span class="req" aria-hidden="true"> *</span></label>
               <pv-input-text
                   id="model"
+                  aria-required="true" :aria-invalid="!!errors.model" aria-describedby="err-model" @blur="validateField('model')"
                   v-model="formData.model"
                   :class="{'p-invalid': errors.model}"
                   :placeholder="$t('equipment.form.placeholders.model')"
               />
-              <small v-if="errors.model" class="p-error">{{ errors.model }}</small>
+              <small v-if="errors.model" id="err-model" class="p-error"><i class="pi pi-exclamation-circle" aria-hidden="true"></i> {{ errors.model }}</small>
             </div>
           </div>
         </div>
@@ -319,40 +352,43 @@ export default {
         <div class="form-row">
           <div class="form-col">
             <div class="p-field">
-              <label for="manufacturer">{{ $t('equipment.form.labels.manufacturer') }}</label>
+              <label for="manufacturer">{{ $t('equipment.form.labels.manufacturer') }}<span class="req" aria-hidden="true"> *</span></label>
               <pv-input-text
                   id="manufacturer"
+                  aria-required="true" :aria-invalid="!!errors.manufacturer" aria-describedby="err-manufacturer" @blur="validateField('manufacturer')"
                   v-model="formData.manufacturer"
                   :class="{'p-invalid': errors.manufacturer}"
                   :placeholder="$t('equipment.form.placeholders.manufacturer')"
               />
-              <small v-if="errors.manufacturer" class="p-error">{{ errors.manufacturer }}</small>
+              <small v-if="errors.manufacturer" id="err-manufacturer" class="p-error"><i class="pi pi-exclamation-circle" aria-hidden="true"></i> {{ errors.manufacturer }}</small>
             </div>
           </div>
 
           <div class="form-col">
             <div class="p-field">
-              <label for="serialNumber">{{ $t('equipment.form.labels.serialNumber') }}</label>
+              <label for="serialNumber">{{ $t('equipment.form.labels.serialNumber') }}<span class="req" aria-hidden="true"> *</span></label>
               <pv-input-text
                   id="serialNumber"
+                  aria-required="true" :aria-invalid="!!errors.serialNumber" aria-describedby="err-serialNumber" @blur="validateField('serialNumber')"
                   v-model="formData.serialNumber"
                   :class="{'p-invalid': errors.serialNumber}"
                   :placeholder="$t('equipment.form.placeholders.serialNumber')"
               />
-              <small v-if="errors.serialNumber" class="p-error">{{ errors.serialNumber }}</small>
+              <small v-if="errors.serialNumber" id="err-serialNumber" class="p-error"><i class="pi pi-exclamation-circle" aria-hidden="true"></i> {{ errors.serialNumber }}</small>
             </div>
           </div>
 
           <div class="form-col">
             <div class="p-field">
-              <label for="code">{{ $t('equipment.form.labels.code') }}</label>
+              <label for="code">{{ $t('equipment.form.labels.code') }}<span class="req" aria-hidden="true"> *</span></label>
               <pv-input-text
                   id="code"
+                  aria-required="true" :aria-invalid="!!errors.code" aria-describedby="err-code" @blur="validateField('code')"
                   v-model="formData.code"
                   :class="{'p-invalid': errors.code}"
                   :placeholder="$t('equipment.form.placeholders.code')"
               />
-              <small v-if="errors.code" class="p-error">{{ errors.code }}</small>
+              <small v-if="errors.code" id="err-code" class="p-error"><i class="pi pi-exclamation-circle" aria-hidden="true"></i> {{ errors.code }}</small>
             </div>
           </div>
         </div>
@@ -394,6 +430,7 @@ export default {
               <label for="optimalMin">{{ $t('equipment.form.labels.optimalMin') }}</label>
               <pv-input-number
                   id="optimalMin"
+                  :aria-invalid="!!errors.optimalTemperature" aria-describedby="err-optimalTemperature" @blur="validateField('optimalTemperature')"
                   v-model="formData.optimalTemperatureMin"
                   :min-fraction-digits="1"
                   :max-fraction-digits="1"
@@ -408,13 +445,14 @@ export default {
               <label for="optimalMax">{{ $t('equipment.form.labels.optimalMax') }}</label>
               <pv-input-number
                   id="optimalMax"
+                  :aria-invalid="!!errors.optimalTemperature" aria-describedby="err-optimalTemperature" @blur="validateField('optimalTemperature')"
                   v-model="formData.optimalTemperatureMax"
                   :min-fraction-digits="1"
                   :max-fraction-digits="1"
                   :class="{'p-invalid': errors.optimalTemperature}"
                   placeholder="25.0"
               />
-              <small v-if="errors.optimalTemperature" class="p-error">{{ errors.optimalTemperature }}</small>
+              <small v-if="errors.optimalTemperature" id="err-optimalTemperature" class="p-error"><i class="pi pi-exclamation-circle" aria-hidden="true"></i> {{ errors.optimalTemperature }}</small>
             </div>
           </div>
         </div>
@@ -425,27 +463,29 @@ export default {
         <div class="form-row">
           <div class="form-col">
             <div class="p-field">
-              <label for="locationName">{{ $t('equipment.form.labels.locationName') }}</label>
+              <label for="locationName">{{ $t('equipment.form.labels.locationName') }}<span class="req" aria-hidden="true"> *</span></label>
               <pv-input-text
                   id="locationName"
+                  aria-required="true" :aria-invalid="!!errors.locationName" aria-describedby="err-locationName" @blur="validateField('locationName')"
                   v-model="formData.locationName"
                   :class="{'p-invalid': errors.locationName}"
                   :placeholder="$t('equipment.form.placeholders.locationName')"
               />
-              <small v-if="errors.locationName" class="p-error">{{ errors.locationName }}</small>
+              <small v-if="errors.locationName" id="err-locationName" class="p-error"><i class="pi pi-exclamation-circle" aria-hidden="true"></i> {{ errors.locationName }}</small>
             </div>
           </div>
 
           <div class="form-col">
             <div class="p-field">
-              <label for="locationAddress">{{ $t('equipment.form.labels.locationAddress') }}</label>
+              <label for="locationAddress">{{ $t('equipment.form.labels.locationAddress') }}<span class="req" aria-hidden="true"> *</span></label>
               <pv-input-text
                   id="locationAddress"
+                  aria-required="true" :aria-invalid="!!errors.locationAddress" aria-describedby="err-locationAddress" @blur="validateField('locationAddress')"
                   v-model="formData.locationAddress"
                   :class="{'p-invalid': errors.locationAddress}"
                   :placeholder="$t('equipment.form.placeholders.locationAddress')"
               />
-              <small v-if="errors.locationAddress" class="p-error">{{ errors.locationAddress }}</small>
+              <small v-if="errors.locationAddress" id="err-locationAddress" class="p-error"><i class="pi pi-exclamation-circle" aria-hidden="true"></i> {{ errors.locationAddress }}</small>
             </div>
           </div>
         </div>
@@ -566,8 +606,7 @@ export default {
       <pv-button
           :label="submitting ? $t('equipment.form.saving') : (isEditMode ? $t('equipment.form.update') : $t('equipment.form.create'))"
           icon="pi pi-check"
-          class="p-button-success"
-          @click="submitForm"
+                    @click="submitForm"
           :loading="submitting"
           :disabled="submitting"
       />
@@ -680,6 +719,7 @@ export default {
 
 /* inputs fill their column; border/focus colours come from the preset */
 :deep(.p-inputtext),
+:deep(textarea),
 :deep(.p-inputnumber-input),
 :deep(.p-inputtextarea) {
   width: 100%;
@@ -689,17 +729,11 @@ export default {
   width: 100%;
 }
 
-/* "success" CTA (the form's save button) with status tokens */
-:deep(.p-button-success) {
-  background-color: var(--op-success);
-  border-color: var(--op-success);
-  color: var(--op-on-primary);
-}
-
-:deep(.p-button-success:hover) {
-  background-color: var(--op-success-text);
-  border-color: var(--op-success-text);
-}
+.req { color: var(--op-danger-text); font-weight: 800; }
+.form-summary { margin-bottom: var(--op-space-5); }
+.form-summary__list { margin: var(--op-space-1) 0 0; padding-left: 1.1rem; }
+.form-summary__list a { color: inherit; text-decoration: underline; text-underline-offset: 2px; font-weight: 700; }
+.p-field small.p-error i { font-size: 0.85em; }
 
 :deep(.p-button:disabled) {
   cursor: not-allowed;
@@ -720,9 +754,17 @@ export default {
     min-width: unset;
   }
 
+  /* action bar stays reachable while a long form scrolls */
   .form-footer {
-    flex-direction: column;
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    flex-direction: column-reverse;
     gap: 0.5rem;
+    margin: 1.5rem -1rem -1rem;
+    border-radius: 0;
+    border-width: 1px 0 0;
+    padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
   }
 
   :deep(.p-button) {

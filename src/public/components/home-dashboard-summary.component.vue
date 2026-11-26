@@ -109,7 +109,7 @@ export default {
                   :alt="equipment.name"
               />
               <i v-else class="pi pi-box card-image__placeholder" aria-hidden="true"></i>
-              <div class="status-indicator" :class="equipment.getTemperatureStatus()"></div>
+              <op-status-badge class="status-indicator" kind="temperature" :value="equipment.getTemperatureStatus()" />
             </div>
             <div class="card-content">
               <h3 class="equipment-name">{{ equipment.name }}</h3>
@@ -264,27 +264,11 @@ export default {
   padding: 1rem;
 }
 
+/* icon + label chip instead of a colour-only dot */
 .status-indicator {
   position: absolute;
   top: 12px;
   right: 12px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  border: 2px solid var(--op-surface);
-  box-shadow: var(--op-clay-1);
-}
-
-.status-indicator.normal {
-  background-color: var(--op-success);
-}
-
-.status-indicator.warning {
-  background-color: var(--op-warn);
-}
-
-.status-indicator.critical {
-  background-color: var(--op-danger);
 }
 
 .availability-badge {

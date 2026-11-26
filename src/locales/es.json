@@ -100,7 +100,10 @@
       "currentTemperature": "Temperatura actual",
       "temperatureOverTime": "Temperatura en el tiempo",
       "viewFullAnalytics": "Ver analítica completa",
-      "updateError": "No se pudo actualizar el equipo. Inténtalo de nuevo."
+      "updateError": "No se pudo actualizar el equipo. Inténtalo de nuevo.",
+      "tapToOff": "Toca para apagar",
+      "tapToOn": "Toca para encender",
+      "offNote": "El equipo está apagado: la temperatura objetivo no se puede cambiar."
     },
     "edit": "Editar",
     "delete": "Eliminar",
@@ -178,18 +181,18 @@
         "additional": "Información adicional"
       },
       "labels": {
-        "name": "Nombre*",
-        "type": "Tipo*",
-        "model": "Modelo*",
-        "manufacturer": "Fabricante*",
-        "serialNumber": "Número de serie*",
-        "code": "Código del equipo*",
+        "name": "Nombre",
+        "type": "Tipo",
+        "model": "Modelo",
+        "manufacturer": "Fabricante",
+        "serialNumber": "Número de serie",
+        "code": "Código del equipo",
         "currentTemperature": "Temperatura actual (°C)",
         "setTemperature": "Temperatura objetivo (°C)",
         "optimalMin": "Mínimo óptimo (°C)",
         "optimalMax": "Máximo óptimo (°C)",
-        "locationName": "Nombre del local*",
-        "locationAddress": "Dirección*",
+        "locationName": "Nombre del local",
+        "locationAddress": "Dirección",
         "latitude": "Latitud (opcional)",
         "longitude": "Longitud (opcional)",
         "energyCurrent": "Consumo actual",
@@ -220,10 +223,39 @@
         "locationName": "El nombre del local es obligatorio",
         "locationAddress": "La dirección es obligatoria",
         "optimalRange": "El mínimo debe ser menor que el máximo"
-      }
+      },
+      "saved": "Equipo guardado"
     },
     "deleteAction": "Eliminar equipo",
-    "keep": "Conservar"
+    "keep": "Conservar",
+    "alert": {
+      "drift": "Temperatura fuera de rango",
+      "offline": "Equipo fuera de servicio"
+    },
+    "list": {
+      "searchLabel": "Buscar equipo",
+      "searchPlaceholder": "Nombre, modelo, código o ubicación",
+      "filterLabel": "Estado",
+      "sortLabel": "Ordenar por",
+      "filter": {
+        "all": "Todos",
+        "attention": "Necesitan atención",
+        "ok": "En rango",
+        "maintenance": "En mantenimiento",
+        "offline": "Fuera de servicio"
+      },
+      "sort": {
+        "attention": "Primero los críticos",
+        "name": "Nombre",
+        "temp": "Temperatura (mayor a menor)",
+        "location": "Ubicación"
+      },
+      "results": "{n} de {total} equipos",
+      "noResultsTitle": "Ningún equipo coincide",
+      "noResultsText": "Prueba con otra búsqueda o quita los filtros.",
+      "clearFilters": "Quitar filtros",
+      "range": "Rango {range}"
+    }
   },
   "service": {
     "title": "Solicitudes de Servicio",
@@ -1019,7 +1051,51 @@
     "temperatureByLocation": "Temperatura por ubicación",
     "temperatureHistory": "Historial de temperatura",
     "averageTemperature": "Temperatura promedio",
-    "temperature": "Temperatura"
+    "temperature": "Temperatura",
+    "summary": "{ok} de {total} equipos en rango",
+    "allEquipment": "Ver todos los equipos",
+    "detailTitle": "Detalle por equipo",
+    "pickUnit": "Equipo en los gráficos",
+    "byLocation": "Equipos por ubicación",
+    "state": {
+      "normal": "En rango",
+      "warning": "Alerta",
+      "critical": "Crítica",
+      "maintenance": "En mantenimiento",
+      "offline": "Fuera de servicio"
+    },
+    "noReadings": "Todavía no hay lecturas de este equipo.",
+    "noHistory": "Todavía no hay promedios diarios de este equipo.",
+    "chartSummary": "{count} lecturas entre {min} y {max} °C, {out} fuera del rango.",
+    "historySummary": "Promedio diario de {count} días, {out} fuera del rango.",
+    "gaugeLabel": "Temperatura actual {value} °C. Rango óptimo de {min} a {max} °C.",
+    "target": "Objetivo",
+    "optimalRange": "Rango",
+    "legendRange": "Rango óptimo {min} a {max} °C",
+    "legendOut": "Lecturas fuera del rango: {n}",
+    "legendBarIn": "Promedio en rango",
+    "legendBarOut": "Promedio fuera del rango: {n}",
+    "attention": {
+      "title": "Necesita atención",
+      "offline": "Fuera de servicio en {place}. No está enfriando ni midiendo.",
+      "high": "Marca {value} °C, por encima del rango óptimo ({range}).",
+      "low": "Marca {value} °C, por debajo del rango óptimo ({range}).",
+      "to": "a",
+      "createOrder": "Crear orden de trabajo",
+      "view": "Ver equipo",
+      "more": "Ver {n} más",
+      "less": "Ver menos",
+      "allGood": "Todo en rango",
+      "allGoodText": "Ningún equipo necesita atención por ahora."
+    },
+    "kpi": {
+      "inRange": "Equipos en rango",
+      "inRangeHint": "de {n} equipos monitoreados",
+      "attention": "Críticos",
+      "attentionHint": "{critical} fuera de rango, {offline} fuera de servicio, {warning} en alerta",
+      "maintenance": "En mantenimiento",
+      "openRequests": "Solicitudes abiertas"
+    }
   },
   "auth": {
     "signInTitle": "Iniciar sesión",

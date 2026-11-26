@@ -26,7 +26,7 @@ Screenshots: scratchpad `audit/` (d-*/m-* 24 files).
   element animation truly needs it. Mascot = inline SVG + CSS states (Rive needs an artist-made .riv; out of reach).
 - Fonts: Nunito (UI + data, tabular nums) + Fredoka (display only), self-hosted via @fontsource
   (verify OFL at install).
-- Testing: no test runner in package.json (`scripts`: dev/build/preview). TDD mode = enabled by config but
+- Testing: node:test exists for src/demo/*.test.mjs (`node --test src/demo/*.test.mjs`); no runner in package.json (`scripts`: dev/build/preview). TDD mode = enabled by config but
   NO RUNNER → disclosed gap. Checks per task: `npm run build`, impeccable `detect`, Playwright screenshot
   pass desktop 1440 + mobile 390 (scratchpad script `audit/shots.mjs`).
 
@@ -87,7 +87,7 @@ Inline SVG component `<osito-mascot :state>`; reduced-motion → static pose, no
 - [x] **T2 Clay token system** — fonts, tokens above, clay shadow levels, OsitoPreset mapping, `prefers-contrast` flat variant, migrate 215 hex → tokens, remove side-stripe/top-stripe borders, kill 85 `!important` where possible. Skill: iredesign-existing-projects + impeccable `colorize`/`typeset`. Route: delegated writer.
 - [x] **T3 Osito mascot + feedback kit** — `<osito-mascot>` SVG with 8 states; rebuild shared empty/loading/error states; toast position config; confirm-dialog clay style with labelled buttons; inline alert component. Route: delegated writer.
 - [x] **T4 Public surfaces** — landing rewrite (no icon-circle grid, real product story + live fleet card), about, contact, sign-in, sign-out flow, new 404 page. Skill: impeccable new-work (Persuade). Route: delegated writer.
-- [ ] **T5 Owner core** — dashboard fleet-first ("Necesita atención", KPIs, thresholds on charts, real map placeholder or remove), equipment list/detail/form/analytics. Skill: impeccable `layout`/`distill` (Operate). Route: delegated writer.
+- [x] **T5 Owner core** — dashboard fleet-first ("Necesita atención", KPIs, thresholds on charts, real map placeholder or remove), equipment list/detail/form/analytics. Skill: impeccable `layout`/`distill` (Operate). Route: delegated writer.
 - [ ] **T6 Requests, work orders, technicians, notifications** — compact scannable cards/table, date formatting, status crossfade. Route: delegated writer.
 - [ ] **T7 Rental, checkout, plans** — fix plan badge overlap + current-plan action, price colour (not red), checkout steps + success. Route: delegated writer.
 - [ ] **T8 Technician portal** — keep structure, apply clay, bottom-nav padding fix, checklist motion. Route: delegated writer.
@@ -112,6 +112,7 @@ RDD/native review: assess per commit when available; record outcome per task.
 - Review T3 (base d8ef65b..f92f1bc, medium, granted, reliability): APPROVED + acknowledged. Boundary = f92f1bc. Advisory → fix in T4: error/warn toasts must not clamp nor auto-dismiss (sticky or expandable), guard $toast.add wrapper for missing message; inline-alert label fallback for invalid severity + reset dismissed on content change.
 - T4 done (delegated writer; 21 files). Evidence: build OK (parent re-ran); detect []; landing/sign-in/signed-out/404/about/contact/navbar redesigned; real sign-out flow verified login→confirm→/signed-out→/home; no overflow; reduced-motion reveal OK; T3 review advisories fixed. Contact page had no form: added mailto-based form (no backend). Screenshots scratchpad t4/ (parent reviewed landing, sign-in peek, 404).
 - Review T4 (base f92f1bc..7f7c271, medium, granted): APPROVED + acknowledged. Boundary = 7f7c271. Fixed inline by parent: sign-in shake re-keyed card and wiped typed credentials → WAAPI shake on ref; contact mailto success now hedged + 'Editar mensaje' keeps text. Deferred: sticky warn toast pile-up cap (T9), /signed-out direct visit while authed (T9).
+- T5 done (delegated writer; 28 files). Evidence: build OK + `node --test src/demo/*.test.mjs` 45/45 (parent re-ran; a node:test runner exists for demo/helpers, correcting the 'no runner' note); detect []; fleet-first dashboard (attention alerts, KPIs from EquipmentService/ServiceRequestService, unit selector, banded charts, grouped locations); detail mini chart verified rendered after 4s (parent). Fixed bug: getTemperatureStatus measured both bounds → nearest bound (DR-220 critical→warning). Leftovers: /service-request/new?equipmentId prefill (T6); location-map.component.vue unused (delete in T10 with user OK).
 
 ## Next step
-T5 owner core (dashboard fleet-first, equipment).
+T6 requests, work orders, technicians, notifications.
