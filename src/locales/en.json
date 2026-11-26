@@ -539,7 +539,8 @@
       "title": "Configure rental",
       "loadError": "We couldn't load the equipment. Please try again.",
       "notFound": "We couldn't find the requested equipment.",
-      "simulated": "This purchase is simulated: the request is stored only in this browser and nothing is charged."
+      "simulated": "This purchase is simulated: the request is stored only in this browser and nothing is charged.",
+      "signInRequired": "Sign in to send the request."
     },
     "steps": {
       "label": "Rental steps",
@@ -629,7 +630,8 @@
       "predictive_maintenance_alerts": "Predictive maintenance alerts",
       "historical_data_exports": "Historical data exports",
       "custom_reporting_branding": "Custom reporting & branding"
-    }
+    },
+    "signInRequired": "Sign in to continue with the payment."
   },
   "technicians": {
     "title": "Our Technicians",
@@ -957,7 +959,21 @@
       "rating": "Rating",
       "completedMonth": "Completed this month",
       "byStatus": "My orders by status",
-      "total": "Total"
+      "total": "Total",
+      "tileToday": "Due today",
+      "tileProgress": "In progress",
+      "tileDone": "Done this month",
+      "nextTitle": "Your next order",
+      "moreToday": "More for today",
+      "emptyDay": "No orders for today",
+      "emptyDayMessage": "Your day is clear. New visits will show up here once they are assigned.",
+      "refresh": "Refresh",
+      "action": {
+        "start": "Start",
+        "continue": "Continue",
+        "resume": "Resume",
+        "view": "View order"
+      }
     },
     "orders": {
       "title": "My orders",
@@ -990,7 +1006,16 @@
       "resumed": "Work resumed.",
       "notesSaved": "Notes saved.",
       "updateFailed": "Could not update the order",
-      "notFound": "We could not find this order among your assignments."
+      "notFound": "We could not find this order among your assignments.",
+      "confirmHeader": "Finish order",
+      "confirmMessage": "You are about to close order {number}. The checklist and notes can no longer be edited afterwards.",
+      "keepWorking": "Keep working",
+      "doneTitle": "Order finished",
+      "doneMessage": "Nice work. The customer can now see the visit result.",
+      "backToday": "Back to My day",
+      "criticalTitle": "Unit in critical state",
+      "criticalMessage": "{name} is at {temp} °C, outside its range. Check it before you start.",
+      "pendingHint": "{n} checklist step left before you can finish. | {n} checklist steps left before you can finish."
     },
     "equipment": {
       "title": "Assigned equipment",
@@ -1003,7 +1028,8 @@
       "serial": "Serial",
       "openOrders": "Open orders",
       "lastService": "Last service",
-      "never": "No closed services"
+      "never": "No closed services",
+      "searchPlaceholder": "Name, model, serial or location"
     },
     "inventory": {
       "title": "Inventory and tools",
@@ -1014,7 +1040,8 @@
       "quantity": "Quantity",
       "minimum": "Minimum",
       "emptyTitle": "No inventory",
-      "emptyMessage": "You have no tools or parts on record."
+      "emptyMessage": "You have no tools or parts on record.",
+      "searchPlaceholder": "Name or SKU"
     },
     "profile": {
       "title": "My profile",
@@ -1032,6 +1059,14 @@
       "history": "Work history",
       "historyEmpty": "You have no closed jobs yet.",
       "cost": "Cost"
+    },
+    "header": {
+      "hello": "Hi, {name}"
+    },
+    "search": {
+      "label": "Search",
+      "noneTitle": "No results",
+      "noneMessage": "Try another word or clear the search."
     }
   },
   "routeTitle": {

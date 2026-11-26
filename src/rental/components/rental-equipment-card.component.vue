@@ -1,4 +1,6 @@
 <script>
+import { isInStock } from '../stock.js';
+
 export default {
   name: 'rental-equipment-card',
   props: {
@@ -12,7 +14,7 @@ export default {
       return this.equipment.imageUrl || '';
     },
     inStock() {
-      return this.equipment.stock > 0;
+      return isInStock(this.equipment.stock);
     }
   },
   emits: ['request-rental'],

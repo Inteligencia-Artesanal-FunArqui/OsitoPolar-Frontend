@@ -103,6 +103,7 @@ export default {
 @media (prefers-reduced-motion: reduce) { .dot.on { animation: none; } }
 @media (max-width: 520px) {
   .notification-item { flex-wrap: wrap; padding: var(--op-space-4); }
+  .content { flex: 1 1 calc(100% - 3.5rem); }
   .notification-item > :last-child:not(.content) { margin-left: 1.9rem; }
 }
 </style>

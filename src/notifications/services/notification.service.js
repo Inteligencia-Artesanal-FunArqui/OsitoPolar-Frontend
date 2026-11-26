@@ -1,4 +1,5 @@
 ﻿import httpInstance from "../../shared/http.instance.js";
+import { settleMarkAll } from "../inbox.js";
 import { Notification } from "../models/notification.entity.js";
 
 /**
@@ -36,8 +37,7 @@ export class NotificationService {
      * @param {Array<string|number>} ids
      */
     async markAllAsRead(ids) {
-        // allSettled: one failed id must not hide the others; caller reads `failed`
-        const results = await Promise.allSettled(ids.map(id => this.markAsRead(id)));
-        return { failed: results.filter(r => r.status === 'rejected').length };
+        // one failed id must not hide the others; caller reads `failed`
+        return settleMarkAll(ids, id => this.markAsRead(id));
     }
 }

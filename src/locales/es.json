@@ -539,7 +539,8 @@
       "title": "Configurar alquiler",
       "loadError": "No pudimos cargar el equipo. Inténtalo de nuevo.",
       "notFound": "No encontramos el equipo solicitado.",
-      "simulated": "Esta compra es simulada: la solicitud se guarda solo en este navegador y no se cobra nada."
+      "simulated": "Esta compra es simulada: la solicitud se guarda solo en este navegador y no se cobra nada.",
+      "signInRequired": "Inicia sesión para enviar la solicitud."
     },
     "steps": {
       "label": "Pasos del alquiler",
@@ -629,7 +630,8 @@
       "predictive_maintenance_alerts": "Alertas de mantenimiento predictivo",
       "historical_data_exports": "Exportación de datos históricos",
       "custom_reporting_branding": "Reportes y marca personalizados"
-    }
+    },
+    "signInRequired": "Inicia sesión para continuar con el pago."
   },
   "technicians": {
     "title": "Nuestros Técnicos",
@@ -957,7 +959,21 @@
       "rating": "Calificación",
       "completedMonth": "Completadas este mes",
       "byStatus": "Mis órdenes por estado",
-      "total": "Total"
+      "total": "Total",
+      "tileToday": "Para hoy",
+      "tileProgress": "En curso",
+      "tileDone": "Completadas este mes",
+      "nextTitle": "Tu siguiente orden",
+      "moreToday": "Más para hoy",
+      "emptyDay": "No tienes órdenes para hoy",
+      "emptyDayMessage": "Tu día está libre. Cuando te asignen una visita aparecerá aquí.",
+      "refresh": "Actualizar",
+      "action": {
+        "start": "Iniciar",
+        "continue": "Continuar",
+        "resume": "Reanudar",
+        "view": "Ver orden"
+      }
     },
     "orders": {
       "title": "Mis órdenes",
@@ -990,7 +1006,16 @@
       "resumed": "Trabajo reanudado.",
       "notesSaved": "Notas guardadas.",
       "updateFailed": "No se pudo actualizar la orden",
-      "notFound": "No encontramos esta orden entre tus asignaciones."
+      "notFound": "No encontramos esta orden entre tus asignaciones.",
+      "confirmHeader": "Finalizar orden",
+      "confirmMessage": "Vas a cerrar la orden {number}. Después ya no podrás editar el checklist ni las notas.",
+      "keepWorking": "Seguir trabajando",
+      "doneTitle": "Orden finalizada",
+      "doneMessage": "Buen trabajo. El cliente ya puede ver el resultado de la visita.",
+      "backToday": "Volver a Mi jornada",
+      "criticalTitle": "Equipo en estado crítico",
+      "criticalMessage": "{name} está a {temp} °C, fuera de su rango. Revísalo antes de intervenir.",
+      "pendingHint": "Te falta {n} paso del checklist para finalizar. | Te faltan {n} pasos del checklist para finalizar."
     },
     "equipment": {
       "title": "Equipos asignados",
@@ -1003,7 +1028,8 @@
       "serial": "Serie",
       "openOrders": "Órdenes abiertas",
       "lastService": "Último servicio",
-      "never": "Sin servicios cerrados"
+      "never": "Sin servicios cerrados",
+      "searchPlaceholder": "Nombre, modelo, serie o ubicación"
     },
     "inventory": {
       "title": "Inventario y herramientas",
@@ -1014,7 +1040,8 @@
       "quantity": "Cantidad",
       "minimum": "Mínimo",
       "emptyTitle": "Sin inventario",
-      "emptyMessage": "No tienes herramientas ni repuestos registrados."
+      "emptyMessage": "No tienes herramientas ni repuestos registrados.",
+      "searchPlaceholder": "Nombre o código"
     },
     "profile": {
       "title": "Mi perfil",
@@ -1032,6 +1059,14 @@
       "history": "Historial de trabajos",
       "historyEmpty": "Aún no tienes trabajos cerrados.",
       "cost": "Costo"
+    },
+    "header": {
+      "hello": "Hola, {name}"
+    },
+    "search": {
+      "label": "Buscar",
+      "noneTitle": "Sin resultados",
+      "noneMessage": "Prueba con otra palabra o borra la búsqueda."
     }
   },
   "routeTitle": {

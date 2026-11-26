@@ -3,6 +3,7 @@ import { RentalPricingService } from '../services/rental-pricing.service.js';
 import { RentalRequestService } from '../services/rental-request.service.js';
 import { RentalPaymentService } from '../services/rental-payment.service.js';
 import { useAuthStore } from '../../iam/store/auth.store.js';
+import { resolveUserId } from '../../shared/user-id.js';
 import { animateNumber } from '../../shared/animate-number.js';
 
 export default {
@@ -121,11 +122,18 @@ export default {
         return;
       }
 
+      // pinia store (there is no Vuex $store here); never submit as another account
+      const userId = resolveUserId(useAuthStore().user);
+      if (userId === null) {
+        this.$toast.add({ severity: 'error', summary: this.$t('common.error'), detail: this.$t('rental.checkout.signInRequired'), life: 5000 });
+        return;
+      }
+
       try {
         this.isSubmitting = true;
 
         const requestData = {
-          userId: useAuthStore().user?.id ?? 1, // pinia store (there is no Vuex $store here)
+          userId,
           rentalEquipmentId: this.equipment.id,
           quantity: this.configuration.quantity,
           rentalPeriodMonths: this.configuration.rentalMonths,

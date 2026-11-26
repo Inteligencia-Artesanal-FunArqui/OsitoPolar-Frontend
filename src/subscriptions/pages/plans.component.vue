@@ -2,6 +2,7 @@
 import { subscriptionService } from '../services/subscription.service.js';
 import PlanCard from '../components/plan-card.component.vue';
 import authService from '../../iam/services/auth.service.js';
+import { resolveUserId } from '../../shared/user-id.js';
 
 export default {
   name: 'Plans',
@@ -54,14 +55,17 @@ export default {
     },
 
     async handleUpgrade(plan) {
+      const userId = resolveUserId(authService.getCurrentUser());
+      if (userId === null) {
+        this.$toast.add({ severity: 'error', summary: this.$t('common.error'), detail: this.$t('plans.signInRequired'), life: 5000 });
+        return;
+      }
       this.selectedPlanId = plan.id;
       this.upgrading = true;
       this.error = null;
       this.blockedPlanId = null;
 
       try {
-        const userId = authService.getCurrentUser()?.id ?? 1;
-
         // Create Stripe checkout session
         const baseUrl = window.location.origin;
         const successUrl = `${baseUrl}/plans?payment=success`;

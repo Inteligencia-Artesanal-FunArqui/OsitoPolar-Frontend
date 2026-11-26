@@ -90,7 +90,7 @@ Inline SVG component `<osito-mascot :state>`; reduced-motion → static pose, no
 - [x] **T5 Owner core** — dashboard fleet-first ("Necesita atención", KPIs, thresholds on charts, real map placeholder or remove), equipment list/detail/form/analytics. Skill: impeccable `layout`/`distill` (Operate). Route: delegated writer.
 - [x] **T6 Requests, work orders, technicians, notifications** — compact scannable cards/table, date formatting, status crossfade. Route: delegated writer.
 - [x] **T7 Rental, checkout, plans** — fix plan badge overlap + current-plan action, price colour (not red), checkout steps + success. Route: delegated writer.
-- [ ] **T8 Technician portal** — keep structure, apply clay, bottom-nav padding fix, checklist motion. Route: delegated writer.
+- [x] **T8 Technician portal** — keep structure, apply clay, bottom-nav padding fix, checklist motion. Route: delegated writer.
 - [ ] **T9 Motion polish** — iemil-design-eng pass over all interactions (timing, easing, press states, reduced-motion verification). Route: delegated writer.
 - [ ] **T10 Re-audit + polish** — impeccable `audit` re-run (target ≥ 17/20), `detect` clean, screenshot pass, impeccable `polish`. Route: delegated verifier.
 
@@ -118,6 +118,7 @@ RDD/native review: assess per commit when available; record outcome per task.
 - Review T6 (base 7df8ad4..be7e689, medium, granted): APPROVED + acknowledged. Boundary = be7e689. Advisory → fix first in T7 (TDD): navbar unread `currentUser?.id || 1` fallback queries another account; markAllAsRead partial failure leaves list stale + no double-click guard; WO timeline maps cancelled/on_hold to step 0 with no flag; formatWhen hour12→hourCycle h23; split OR assertion in fleet-status test; unit tests for unread store.
 - T7 done (delegated writer; 28 files). Evidence: RED 53/2 + module-not-found → GREEN 59/59 + build OK (parent re-ran); detect []; T6 advisories fixed; plans (no overlap, current plan pressed, direction-aware CTAs, demo-blocked inline), catalog (flat native selects, neutral clay images), checkout 3 steps + celebrate success, profile meters; screenshots t7/ (parent reviewed plans + success). Parent notes for T9: success page shows redundant toast over navbar (drop toast when inline success shown); confetti overlaps body text; no 'my rentals' route exists; rental-loading-state + location-map unused files (delete with user OK).
 - Review T7 (base 15f4dd9..2a45cc4, medium, granted): APPROVED + acknowledged. Boundary = 2a45cc4. Advisory → fix first in T8 (TDD): plans 403 early return may leave buttons disabled (use finally); rental inStock `stock > 0` blocks items with missing stock; checkout `submitted` not reset on equipmentId change; markAllAsRead failed-count untested; notifications page still uses `getCurrentUser()?.id || 1`.
+- T8 done (delegated writer; ~26 files). Evidence: RED (module-not-found) → GREEN 69/69 + build OK (parent re-ran); detect []; T7 advisories fixed (isInStock, freshCheckoutState, settleMarkAll, resolveUserId replaced 4 user-id fallbacks; plans finally was already correct, verified in browser); technician portal clay (sliding nav pill, next-order card, checklist 64px + pop, finalize confirm + celebrate). Parent note T9: technician cards still show '25/11/2026, 10:06 p. m.' (use formatWhen); fixed header appears mid-page only in full-page captures (artifact).
 
 ## Next step
-T8 technician portal.
+T9 motion polish (iemil) + collected polish notes.

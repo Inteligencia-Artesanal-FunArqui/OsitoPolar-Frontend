@@ -3,6 +3,8 @@ import { NotificationService } from '../services/notification.service.js';
 import NotificationList from '../components/notification-list.component.vue';
 import { setUnread, refreshUnread } from '../unread.js';
 import authService from '../../iam/services/auth.service.js';
+import { resolveUserId } from '../../shared/user-id.js';
+import { markAllFeedback } from '../inbox.js';
 
 /**
  * @component notifications-page
@@ -14,8 +16,8 @@ export default {
   data() {
     return {
       notifications: [],
-      // signed-in user, falling back to the first account while auth payloads have no id
-      userId: authService.getCurrentUser()?.id || 1,
+      // no id means no inbox: never query another account
+      userId: resolveUserId(authService.getCurrentUser()),
       service: null,
       loading: false,
       hasError: false,
@@ -30,6 +32,11 @@ export default {
   },
   methods: {
     async loadNotifications() {
+      if (this.userId === null) {
+        this.notifications = [];
+        setUnread(0);
+        return;
+      }
       this.loading = true;
       this.hasError = false;
       try {
@@ -62,12 +69,9 @@ export default {
         console.error('Error reloading notifications:', error);
         refreshUnread(this.service, this.userId);
       }
-      if (failed) {
-        this.partialFail = true;
-        this.$toast.add({ severity: 'warn', summary: this.$t('notifications.markPartial', { count: failed }, failed), life: 6000 });
-      } else {
-        this.$toast.add({ severity: 'success', summary: this.$t('notifications.allMarked'), life: 3000 });
-      }
+      const fb = markAllFeedback(failed);
+      this.partialFail = fb.partial;
+      this.$toast.add({ severity: fb.severity, summary: fb.partial ? this.$t(fb.key, { count: fb.count }, fb.count) : this.$t(fb.key), life: fb.partial ? 6000 : 3000 });
       this.markingAll = false;
     },
     async markRead(id) {

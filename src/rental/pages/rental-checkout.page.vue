@@ -3,6 +3,7 @@ import RentalPageHeader from '../components/rental-page-header.component.vue';
 import RentalEquipmentSummary from '../components/rental-equipment-summary.component.vue';
 import RentalConfigurationForm from '../components/rental-configuration-form.component.vue';
 import RentalPricingSummary from '../components/rental-pricing-summary.component.vue';
+import { freshCheckoutState } from '../checkout-state.js';
 import { RentalCatalogService } from '../services/rental-catalog.service.js';
 
 export default {
@@ -15,12 +16,8 @@ export default {
   },
   data() {
     return {
-      equipmentData: null,
-      configurationData: null,
-      pricingData: null,
+      ...freshCheckoutState(),
       loading: false,
-      error: null,
-      submitted: null,
       rentalCatalogService: new RentalCatalogService()
     };
   },
@@ -55,6 +52,8 @@ export default {
       immediate: true,
       handler(newId) {
         if (newId) {
+          // a different unit starts a clean checkout (no stale success screen or step state)
+          Object.assign(this, freshCheckoutState());
           this.loadEquipmentData();
         }
       }

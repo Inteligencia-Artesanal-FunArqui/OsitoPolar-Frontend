@@ -1,6 +1,8 @@
 ﻿
 <script>
 import { EquipmentService } from "../services/equipment.service.js";
+import authService from "../../iam/services/auth.service.js";
+import { resolveUserId } from "../../shared/user-id.js";
 import { normalizeToken } from "../../shared/badge-tokens.js";
 
 /**
@@ -156,7 +158,7 @@ export default {
         energyConsumptionCurrent: equipment.energyConsumptionCurrent || 0,
         energyConsumptionUnit: equipment.energyConsumptionUnit || 'watts',
         energyConsumptionAverage: equipment.energyConsumptionAverage || 0,
-        ownerId: equipment.ownerId || 1,
+        ownerId: equipment.ownerId || resolveUserId(authService.getCurrentUser()),
         ownerType: equipment.ownerType || 'Owner',
         ownershipType: equipment.ownershipType || 'Owned',
         notes: equipment.notes || ''
