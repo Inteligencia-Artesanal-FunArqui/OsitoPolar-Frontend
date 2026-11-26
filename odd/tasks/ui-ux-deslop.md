@@ -109,6 +109,7 @@ RDD/native review: assess per commit when available; record outcome per task.
 - T2 done (delegated writer; 50 files). Evidence: build OK (parent re-ran); detect `[]` (was 6); .vue hex 225→0; !important 85→9 (toast width + reduced-motion); all text pairs ≥4.5:1, UI borders ≥3:1 (scratchpad contrast.mjs); fonts OFL-1.1; screenshots scratchpad t2/. Leftovers: rental filter underline + plan badge (T7), dashboard status dots color-only (T5), Tag/Message/Fieldset full sweep (T10).
 - Review T1+T2 (base 35e872b..d8ef65b, medium, granted, lens reliability): APPROVED + acknowledged (authority burned). Reviewed boundary = d8ef65b. Advisory: badge i18n keys (verified present es/en line 706 → false positive); rental dropdown max-height transition snaps (→ fix in T3); palette.js untested (no runner).
 - T3 done (delegated writer; 31 files). Evidence: build OK (parent re-ran); detect []; mascot 9 states, 13.3KB, reduced-motion static verified; 7 confirm dialogs relabelled; 49 icons aria-hidden; rental dropdown reveal fixed; screenshots scratchpad t3/ (gallery reviewed by parent). Leftover: inline-alert not yet used in pages; page empty states don't pass mascot=search yet (→ T4-T8).
+- Review T3 (base d8ef65b..f92f1bc, medium, granted, reliability): APPROVED + acknowledged. Boundary = f92f1bc. Advisory → fix in T4: error/warn toasts must not clamp nor auto-dismiss (sticky or expandable), guard $toast.add wrapper for missing message; inline-alert label fallback for invalid severity + reset dismissed on content change.
 
 ## Next step
 T4 public surfaces.
