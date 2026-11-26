@@ -107,6 +107,7 @@ RDD/native review: assess per commit when available; record outcome per task.
 - 2026-11-26: audit + research done; plan approved by user (review consents: user pre-answered "granted").
 - T1 done (delegated writer; trigger: 18 files). Evidence: `npm run build` OK (parent re-ran); detect 6 left (side-tab/border-accent → T2); `transition: all` 0; outline:none 2 kept on tabindex=-1 <main>. Open: ~55 decorative `pi` icons not aria-hidden (→ T3), broad reduced-motion hover selectors (→ visual check T2).
 - T2 done (delegated writer; 50 files). Evidence: build OK (parent re-ran); detect `[]` (was 6); .vue hex 225→0; !important 85→9 (toast width + reduced-motion); all text pairs ≥4.5:1, UI borders ≥3:1 (scratchpad contrast.mjs); fonts OFL-1.1; screenshots scratchpad t2/. Leftovers: rental filter underline + plan badge (T7), dashboard status dots color-only (T5), Tag/Message/Fieldset full sweep (T10).
+- Review T1+T2 (base 35e872b..d8ef65b, medium, granted, lens reliability): APPROVED + acknowledged (authority burned). Reviewed boundary = d8ef65b. Advisory: badge i18n keys (verified present es/en line 706 → false positive); rental dropdown max-height transition snaps (→ fix in T3); palette.js untested (no runner).
 
 ## Next step
 T3 mascot + feedback kit.
