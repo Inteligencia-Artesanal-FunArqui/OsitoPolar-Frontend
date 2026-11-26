@@ -5,6 +5,14 @@ import { TechnicianService } from '../../field-operations/services/technician.se
 import CompanyServiceRequestCardComponent from '../components/service-request/company-service-request-card.component.vue';
 import ServiceRequestDetailModal from '../../service/components/service-request/service-request-detail.component.vue';
 
+const GROUPS = {
+  all: null,
+  pending: ['pending'],
+  active: ['accepted', 'in_progress'],
+  done: ['resolved', 'completed'],
+  closed: ['rejected', 'cancelled']
+};
+
 export default {
   name: 'CompanyServiceRequestsList',
   components: {
@@ -25,8 +33,21 @@ export default {
       showDetailModal: false,
       selectedEquipmentDisplay: '',
       selectedLocationDisplay: '',
-      selectedRequest: null
+      selectedRequest: null,
+      filter: 'all'
     };
+  },
+  computed: {
+    groupKeys() { return Object.keys(GROUPS); },
+    counts() {
+      const c = {};
+      for (const k of this.groupKeys) c[k] = GROUPS[k] ? this.serviceRequests.filter(r => GROUPS[k].includes(r.status)).length : this.serviceRequests.length;
+      return c;
+    },
+    visible() {
+      const g = GROUPS[this.filter];
+      return g ? this.serviceRequests.filter(r => g.includes(r.status)) : this.serviceRequests;
+    }
   },
   methods: {
     async loadRequestsAndTechnicians() {
@@ -81,22 +102,38 @@ export default {
     <op-error-state v-else-if="hasError" :message="errorMessage" @retry="loadRequestsAndTechnicians" />
     <op-empty-state
         v-else-if="serviceRequests.length === 0"
+        mascot="sleep"
         icon="pi pi-inbox"
         :title="$t('serviceRequests.noRequests')"
         :message="$t('company.serviceRequests.emptyMessage')" />
 
-    <div class="request-grid" v-else>
-      <CompanyServiceRequestCard
-          v-for="req in serviceRequests"
-          :key="req.id"
-          :request="req"
-          :equipmentDisplay="getEquipmentDisplay(req.equipmentId)"
-          :locationDisplay="equipmentList.find(e => String(e.id) === String(req.equipmentId))?.location?.name || $t('common.notSpecified')"
-          :allTechnicians="technicians"
-          @request-updated="loadRequestsAndTechnicians"
-          @view-detail="viewRequestDetail"
-      />
-    </div>
+    <template v-else>
+      <div class="op-seg" role="group" :aria-label="$t('service.filters.label')">
+        <button v-for="k in groupKeys" :key="k" type="button" :aria-pressed="filter === k" @click="filter = k">
+          {{ $t(`service.filters.${k}`) }} <span class="op-seg__n">{{ counts[k] }}</span>
+        </button>
+      </div>
+      <op-empty-state
+          v-if="visible.length === 0"
+          mascot="search"
+          icon="pi pi-search"
+          :title="$t('service.filters.noneTitle')"
+          :message="$t('service.filters.noneText')">
+        <pv-button :label="$t('service.filters.showAll')" icon="pi pi-filter-slash" severity="secondary" outlined @click="filter = 'all'" />
+      </op-empty-state>
+      <ul v-else class="op-rows">
+        <CompanyServiceRequestCard
+            v-for="req in visible"
+            :key="req.id"
+            :request="req"
+            :equipmentDisplay="getEquipmentDisplay(req.equipmentId)"
+            :locationDisplay="equipmentList.find(e => String(e.id) === String(req.equipmentId))?.location?.name || $t('common.notSpecified')"
+            :allTechnicians="technicians"
+            @request-updated="loadRequestsAndTechnicians"
+            @view-detail="viewRequestDetail"
+        />
+      </ul>
+    </template>
 
     <ServiceRequestDetailModal
         :visible="showDetailModal"
@@ -107,12 +144,3 @@ export default {
     />
   </div>
 </template>
-
-<style scoped>
-.request-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
-  gap: var(--op-space-5);
-  align-items: start;
-}
-</style>

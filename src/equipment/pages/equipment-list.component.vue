@@ -4,7 +4,7 @@ import { equipmentTypeKey } from "../../shared/badge-tokens.js";
 import { formatTemp, formatTempRange } from "../../shared/format.js";
 import { STATE_WEIGHT, unitState } from "../fleet-status.js";
 
-// filter buckets map to unitState(): "attention" = critical + warning + offline
+// filter buckets map to unitState(): "attention" = critical + warning + offline (idle is not an alert)
 const FILTERS = {
   all: () => true,
   attention: (s) => s === 'critical' || s === 'warning' || s === 'offline',
@@ -285,7 +285,7 @@ export default {
 /* out of range / out of service: subtle tint, the chip carries the meaning (no side stripes) */
 .eq-card.is-warning { background: var(--op-warn-soft); }
 .eq-card.is-critical, .eq-card.is-offline { background: var(--op-danger-soft); }
-.eq-card.is-maintenance { background: var(--op-surface-muted); }
+.eq-card.is-maintenance, .eq-card.is-idle { background: var(--op-surface-muted); }
 
 .eq-card__head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--op-space-3); }
 .eq-card__titles { min-width: 0; }

@@ -3,7 +3,15 @@ import { ServiceRequestService } from "../services/service-request.service.js";
 import { EquipmentService } from "../../equipment/services/equipment.service.js";
 import ServiceRequestDetailComponent from "../components/service-request/service-request-detail.component.vue";
 import RatingDialog from "../components/rating/rating-dialog.component.vue";
-import { formatDateTime } from "../../shared/format.js";
+import { formatDateTime, formatWhen } from "../../shared/format.js";
+
+const GROUPS = {
+  all: null,
+  pending: ['pending'],
+  active: ['accepted', 'in_progress'],
+  done: ['resolved', 'completed'],
+  closed: ['rejected', 'cancelled']
+};
 
 export default {
   name: "service-request-list",
@@ -25,10 +33,25 @@ export default {
       selectedEquipmentDisplay: '',
       selectedLocationDisplay: '',
       selectedRequest: null,
-      ratingValue: 0
+      ratingValue: 0,
+      filter: 'all'
     };
   },
+  computed: {
+    groupKeys() { return Object.keys(GROUPS); },
+    counts() {
+      const c = {};
+      for (const k of this.groupKeys) c[k] = GROUPS[k] ? this.serviceRequests.filter(r => GROUPS[k].includes(r.status)).length : this.serviceRequests.length;
+      return c;
+    },
+    visible() {
+      const g = GROUPS[this.filter];
+      return g ? this.serviceRequests.filter(r => g.includes(r.status)) : this.serviceRequests;
+    }
+  },
   methods: {
+    when(date) { return formatWhen(date, this.$i18n.locale); },
+    full(date) { return formatDateTime(date, this.$i18n.locale); },
     async loadRequests() {
       this.loading = true;
       this.hasError = false;
@@ -87,7 +110,19 @@ export default {
       this.showRatingDialog = true;
     },
 
-    async cancelRequest(request) {
+    cancelRequest(request) {
+      this.$confirm.require({
+        header: this.$t('service.cancelConfirmHeader'),
+        message: this.$t('service.cancelConfirmMessage', { title: request.title }),
+        icon: 'pi pi-exclamation-triangle',
+        acceptLabel: this.$t('service.cancelConfirmAction'),
+        rejectLabel: this.$t('service.cancelConfirmKeep'),
+        acceptProps: { severity: 'danger' },
+        accept: () => this.doCancel(request)
+      });
+    },
+
+    async doCancel(request) {
       try {
         await this.serviceRequestService.cancelRequest(request.id);
         this.$toast.add({
@@ -149,56 +184,53 @@ export default {
     <op-error-state v-else-if="hasError" :message="errorMessage" @retry="loadRequests" />
     <op-empty-state
         v-else-if="serviceRequests.length === 0"
+        mascot="sleep"
         icon="pi pi-wrench"
         :title="$t('service.emptyTitle')"
         :message="$t('service.emptyMessage')">
       <pv-button :label="$t('service.newRequest')" icon="pi pi-plus" @click="openNewRequestForm" />
     </op-empty-state>
 
-    <div class="op-grid" v-else>
-      <article v-for="req in serviceRequests" :key="req.id" class="op-card request-card">
-        <header class="request-card__head">
-          <div class="request-card__equipment">
-            <i class="pi pi-box" aria-hidden="true"></i>
-            <strong>{{ getEquipmentDisplay(req.equipmentId) }}</strong>
+    <template v-else>
+      <div class="op-seg" role="group" :aria-label="$t('service.filters.label')">
+        <button v-for="k in groupKeys" :key="k" type="button" :aria-pressed="filter === k" @click="filter = k">
+          {{ $t(`service.filters.${k}`) }} <span class="op-seg__n">{{ counts[k] }}</span>
+        </button>
+      </div>
+
+      <op-empty-state
+          v-if="visible.length === 0"
+          mascot="search"
+          icon="pi pi-search"
+          :title="$t('service.filters.noneTitle')"
+          :message="$t('service.filters.noneText')">
+        <pv-button :label="$t('service.filters.showAll')" icon="pi pi-filter-slash" severity="secondary" outlined @click="filter = 'all'" />
+      </op-empty-state>
+
+      <transition-group v-else name="op-row" tag="ul" class="op-rows">
+        <li v-for="req in visible" :key="req.id" class="op-row">
+          <div class="op-row__main">
+            <span class="op-row__title">{{ req.title }}</span>
+            <span class="op-row__sub"><i class="pi pi-box" aria-hidden="true"></i> {{ getEquipmentDisplay(req.equipmentId) }}</span>
+            <div class="op-row__chips">
+              <op-status-badge kind="requestStatus" :value="req.status" />
+              <op-status-badge kind="priority" :value="req.priority" />
+              <span v-if="req.customerFeedbackRating" class="op-row__when"><i class="pi pi-star-fill" aria-hidden="true"></i> {{ req.customerFeedbackRating }} / 5</span>
+            </div>
           </div>
-          <op-status-badge kind="requestStatus" :value="req.status" />
-        </header>
-
-        <p class="request-card__title">{{ req.title }}</p>
-
-        <dl class="request-card__facts">
-          <div><dt><i class="pi pi-map-marker" aria-hidden="true"></i> {{ $t('service.location') }}</dt><dd>{{ getLocationDisplay(req.equipmentId) }}</dd></div>
-          <div><dt><i class="pi pi-clock" aria-hidden="true"></i> {{ $t('service.requestedOn') }}</dt><dd>{{ formatDate(req.requestTime) }}</dd></div>
-          <div><dt><i class="pi pi-calendar" aria-hidden="true"></i> {{ $t('service.scheduledFor') }}</dt><dd>{{ formatDate(req.scheduledDate) }}</dd></div>
-          <div><dt><i class="pi pi-cog" aria-hidden="true"></i> {{ $t('service.serviceType') }}</dt><dd><op-status-badge kind="serviceType" :value="req.serviceType" /></dd></div>
-          <div><dt><i class="pi pi-tag" aria-hidden="true"></i> {{ $t('service.priority') }}</dt><dd><op-status-badge kind="priority" :value="req.priority" /></dd></div>
-          <div v-if="req.customerFeedbackRating">
-            <dt><i class="pi pi-star-fill" aria-hidden="true"></i> {{ $t('client.rating.yourRating') }}</dt>
-            <dd>{{ req.customerFeedbackRating }} / 5</dd>
+          <div class="op-row__side">
+            <time class="op-row__when" :datetime="req.requestTime" :title="full(req.requestTime)">{{ when(req.requestTime) }}</time>
+            <pv-button
+                v-if="req.status === 'resolved' && !req.customerFeedbackRating"
+                :label="$t('client.rating.rateService')" icon="pi pi-star" size="small" @click="openRatingForm(req)" />
+            <pv-button :label="$t('common.viewDetails')" size="small" severity="secondary" outlined @click="viewRequestDetail(req)" />
+            <pv-button
+                v-if="req.status === 'pending' || req.status === 'accepted'"
+                :label="$t('service.cancel')" size="small" severity="danger" text @click="cancelRequest(req)" />
           </div>
-        </dl>
-
-        <footer class="request-card__actions">
-          <pv-button :label="$t('common.viewDetails')" icon="pi pi-eye" size="small" outlined @click="viewRequestDetail(req)" />
-          <pv-button
-              v-if="req.status === 'resolved' && !req.customerFeedbackRating"
-              :label="$t('client.rating.rateService')"
-              icon="pi pi-star"
-              size="small"
-              severity="warn"
-              @click="openRatingForm(req)" />
-          <pv-button
-              v-if="req.status === 'pending' || req.status === 'accepted'"
-              :label="$t('service.cancel')"
-              icon="pi pi-times"
-              size="small"
-              severity="danger"
-              text
-              @click="cancelRequest(req)" />
-        </footer>
-      </article>
-    </div>
+        </li>
+      </transition-group>
+    </template>
 
     <ServiceRequestDetailModal
         :visible="showDetailModal"
@@ -216,17 +248,3 @@ export default {
     />
   </div>
 </template>
-
-<style scoped>
-.request-card { display: flex; flex-direction: column; gap: var(--op-space-3); transition: box-shadow 0.2s ease, transform 0.2s ease; }
-.request-card:hover { box-shadow: var(--op-shadow-md); transform: translateY(-2px); }
-.request-card__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--op-space-3); }
-.request-card__equipment { display: flex; gap: var(--op-space-2); align-items: flex-start; color: var(--op-text-strong); min-width: 0; }
-.request-card__equipment i { color: var(--op-brand); margin-top: 0.2rem; }
-.request-card__title { color: var(--op-text-muted); font-size: 0.92rem; }
-.request-card__facts { display: grid; gap: var(--op-space-2); margin: 0; }
-.request-card__facts > div { display: flex; justify-content: space-between; align-items: center; gap: var(--op-space-3); font-size: 0.9rem; }
-.request-card__facts dt { color: var(--op-text-muted); display: flex; gap: var(--op-space-2); align-items: center; }
-.request-card__facts dd { margin: 0; text-align: right; color: var(--op-text-strong); }
-.request-card__actions { margin-top: auto; padding-top: var(--op-space-3); border-top: 1px solid var(--op-border); display: flex; flex-wrap: wrap; gap: var(--op-space-2); }
-</style>

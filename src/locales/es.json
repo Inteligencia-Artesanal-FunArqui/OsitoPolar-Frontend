@@ -339,7 +339,17 @@
       "validationErrors": "Hay errores de validación:",
       "validationTitle": "Error de validación",
       "confirmSend": "Enviar solicitud",
-      "keepEditing": "Seguir editando"
+      "keepEditing": "Seguir editando",
+      "equipmentRequired": "Elige un equipo.",
+      "typeRequired": "Elige el tipo de servicio.",
+      "descriptionRequired": "Cuéntanos qué pasa con el equipo.",
+      "errorSummary": "Revisa los campos marcados para continuar.",
+      "dateRequired": "Elige una fecha.",
+      "slotRequired": "Elige una franja horaria.",
+      "doneTitle": "Solicitud enviada",
+      "doneText": "El proveedor la revisará pronto. Te avisaremos cuando la acepte.",
+      "viewRequests": "Ver mis solicitudes",
+      "another": "Crear otra"
     },
     "status": {
       "pending": "pendiente",
@@ -355,7 +365,23 @@
     "emptyMessage": "Crea una solicitud cuando un equipo necesite mantenimiento o revisión.",
     "priority": "Prioridad",
     "requestId": "ID de la solicitud",
-    "statusLabel": "Estado"
+    "statusLabel": "Estado",
+    "filters": {
+      "label": "Filtrar por estado",
+      "all": "Todas",
+      "pending": "Pendientes",
+      "active": "En curso",
+      "done": "Resueltas",
+      "closed": "Cerradas",
+      "noneTitle": "Ninguna solicitud en este estado",
+      "noneText": "Prueba con otro filtro para ver el resto.",
+      "showAll": "Ver todas"
+    },
+    "cancelConfirmHeader": "Cancelar solicitud",
+    "cancelConfirmMessage": "Se cancelará \"{title}\" y el proveedor dejará de verla.",
+    "cancelConfirmAction": "Cancelar solicitud",
+    "cancelConfirmKeep": "Conservar",
+    "prefillNotice": "Equipo elegido desde la alerta. Puedes cambiarlo."
   },
   "company": {
     "serviceRequests": {
@@ -639,7 +665,8 @@
     "saveError": "No se pudo guardar el técnico.",
     "deleteError": "No se pudo eliminar el técnico.",
     "deleteAction": "Eliminar técnico",
-    "keep": "Conservar"
+    "keep": "Conservar",
+    "detailsAction": "Ver detalle"
   },
   "workOrders": {
     "workOrderDetails": "Detalles de la Orden de Trabajo",
@@ -738,7 +765,8 @@
       "selectRatingPrompt": "Por favor, seleccione una calificación.",
       "required": "La calificación es obligatoria.",
       "yourRating": "Tu Calificación",
-      "viewRating": "Ver Calificación"
+      "viewRating": "Ver Calificación",
+      "starsLabel": "{n} de 5 estrellas"
     }
   },
   "common": {
@@ -861,7 +889,8 @@
     "temperature": {
       "normal": "Normal",
       "warning": "Alerta",
-      "critical": "Crítica"
+      "critical": "Crítica",
+      "idle": "Apagado"
     }
   },
   "technician": {
@@ -1062,7 +1091,8 @@
       "warning": "Alerta",
       "critical": "Crítica",
       "maintenance": "En mantenimiento",
-      "offline": "Fuera de servicio"
+      "offline": "Fuera de servicio",
+      "idle": "Apagado"
     },
     "noReadings": "Todavía no hay lecturas de este equipo.",
     "noHistory": "Todavía no hay promedios diarios de este equipo.",
@@ -1138,11 +1168,25 @@
     "unread": "No tienes avisos sin leer | Tienes {count} aviso sin leer | Tienes {count} avisos sin leer",
     "loading": "Cargando notificaciones...",
     "errorLoading": "No pudimos cargar tus notificaciones.",
-    "emptyTitle": "Sin notificaciones",
+    "emptyTitle": "Sin notificaciones nuevas",
     "emptyMessage": "Cuando haya alertas de tus equipos o novedades de servicio, las verás aquí.",
     "markRead": "Marcar como leída",
     "read": "Leída",
-    "markError": "No se pudo marcar la notificación como leída."
+    "markError": "No se pudo marcar la notificación como leída.",
+    "markAll": "Marcar todas como leídas",
+    "allMarked": "Todo al día",
+    "groups": {
+      "today": "Hoy",
+      "week": "Esta semana",
+      "older": "Anteriores"
+    },
+    "severity": {
+      "critical": "Crítica",
+      "warning": "Alerta"
+    },
+    "viewUnit": "Ver equipo",
+    "unreadLabel": "Sin leer",
+    "bell": "Notificaciones, {count} sin leer"
   },
   "profile": {
     "title": "Mi perfil",

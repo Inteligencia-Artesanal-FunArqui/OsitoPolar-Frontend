@@ -97,40 +97,34 @@ export default {
     <op-error-state v-else-if="hasError" :message="errorMessage" @retry="loadTechnicians" />
     <op-empty-state
         v-else-if="technicians.length === 0"
+        mascot="sleep"
         icon="pi pi-users"
         :title="$t('technicians.noTechnicians')"
         :message="$t('technicians.emptyMessage')">
       <pv-button :label="$t('technicians.newTechnician')" icon="pi pi-plus" @click="openCreate" />
     </op-empty-state>
 
-    <div class="op-grid" v-else>
-      <article
-          v-for="tech in technicians"
-          :key="tech.id"
-          class="op-card technician-card"
-          tabindex="0"
-          role="button"
-          @click="viewTechnicianDetail(tech)"
-          @keydown.enter="viewTechnicianDetail(tech)">
-        <header class="technician-card__head">
-          <span class="technician-card__avatar" aria-hidden="true"><i class="pi pi-user" aria-hidden="true"></i></span>
-          <div class="technician-card__who">
-            <h3>{{ tech.name }}</h3>
-            <p>{{ tech.specialization }}</p>
+    <transition-group v-else name="op-row" tag="ul" class="op-rows">
+      <li v-for="tech in technicians" :key="tech.id" class="op-row">
+        <div class="op-row__main">
+          <span class="op-row__title">{{ tech.name }}</span>
+          <span class="op-row__sub">{{ tech.specialization }}</span>
+          <span class="op-row__sub tech-contact">
+            <span><i class="pi pi-phone" aria-hidden="true"></i> {{ tech.phone }}</span>
+            <span class="tech-email"><i class="pi pi-at" aria-hidden="true"></i> {{ tech.email }}</span>
+          </span>
+          <div class="op-row__chips">
+            <op-status-badge kind="availability" :value="tech.availability" />
+            <span class="op-row__when"><i class="pi pi-star-fill" aria-hidden="true"></i> {{ tech.getAverageRating() }}</span>
           </div>
-          <op-status-badge kind="availability" :value="tech.availability" />
-        </header>
-        <dl class="technician-card__facts">
-          <div><dt><i class="pi pi-phone" aria-hidden="true"></i> {{ $t('technicians.phone') }}</dt><dd>{{ tech.phone }}</dd></div>
-          <div><dt><i class="pi pi-at" aria-hidden="true"></i> {{ $t('technicians.email') }}</dt><dd class="technician-card__email">{{ tech.email }}</dd></div>
-          <div><dt><i class="pi pi-star" aria-hidden="true"></i> {{ $t('technicians.averageRating') }}</dt><dd>{{ tech.getAverageRating() }}</dd></div>
-        </dl>
-        <footer class="technician-card__actions" @click.stop @keydown.enter.stop>
-          <pv-button icon="pi pi-pencil" :label="$t('technicians.edit')" size="small" severity="secondary" outlined @click="openEdit(tech)" />
-          <pv-button icon="pi pi-trash" :label="$t('technicians.delete')" size="small" severity="danger" outlined @click="confirmDelete(tech)" />
-        </footer>
-      </article>
-    </div>
+        </div>
+        <div class="op-row__side">
+          <pv-button :label="$t('technicians.detailsAction')" size="small" severity="secondary" outlined @click="viewTechnicianDetail(tech)" />
+          <pv-button icon="pi pi-pencil" :label="$t('technicians.edit')" size="small" severity="secondary" text @click="openEdit(tech)" />
+          <pv-button icon="pi pi-trash" :label="$t('technicians.delete')" size="small" severity="danger" text @click="confirmDelete(tech)" />
+        </div>
+      </li>
+    </transition-group>
 
     <TechnicianFormDialog
         v-model:visible="showFormDialog"
@@ -147,20 +141,6 @@ export default {
 </template>
 
 <style scoped>
-.technician-card { cursor: pointer; display: flex; flex-direction: column; gap: var(--op-space-4); transition: box-shadow 0.2s ease, transform 0.2s ease; }
-.technician-card:hover { box-shadow: var(--op-shadow-md); transform: translateY(-2px); }
-.technician-card__head { display: flex; align-items: center; gap: var(--op-space-3); }
-.technician-card__avatar {
-  width: 2.75rem; height: 2.75rem; flex-shrink: 0; border-radius: 50%;
-  display: grid; place-items: center; background: var(--op-brand-soft); color: var(--op-brand); font-size: 1.2rem;
-}
-.technician-card__who { flex: 1; min-width: 0; }
-.technician-card__who h3 { font-size: 1.05rem; color: var(--op-text-strong); }
-.technician-card__who p { color: var(--op-text-muted); font-size: 0.88rem; }
-.technician-card__facts { display: grid; gap: var(--op-space-2); margin: 0; }
-.technician-card__facts > div { display: flex; justify-content: space-between; gap: var(--op-space-3); font-size: 0.9rem; }
-.technician-card__facts dt { color: var(--op-text-muted); display: flex; gap: var(--op-space-2); align-items: center; white-space: nowrap; }
-.technician-card__facts dd { margin: 0; text-align: right; min-width: 0; }
-.technician-card__actions { display: flex; gap: var(--op-space-2); justify-content: flex-end; border-top: 1px solid var(--op-border, var(--op-border)); padding-top: var(--op-space-3); }
-.technician-card__email { overflow-wrap: anywhere; }
+.tech-contact { display: flex; flex-wrap: wrap; gap: var(--op-space-1) var(--op-space-4); }
+.tech-email { overflow-wrap: anywhere; }
 </style>

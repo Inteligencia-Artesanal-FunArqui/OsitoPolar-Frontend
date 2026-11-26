@@ -31,6 +31,16 @@ export default {
    */
   emits: ["update:visible"],
 
+  computed: {
+    // happy path only; on_hold / cancelled show as a flag next to the track
+    steps() {
+      const order = ['created', 'assigned', 'in_progress', 'completed'];
+      const raw = String(this.workOrder?.status ?? '').replace(/([a-z])([A-Z])/g, '$1_$2').toLowerCase();
+      const cur = raw === 'resolved' ? 'completed' : raw;
+      const idx = Math.max(order.indexOf(cur), cur === 'on_hold' ? 2 : 0);
+      return order.map((k, i) => ({ key: k, done: i < idx || (cur === 'completed' && i === idx), current: i === idx && cur !== 'completed' }));
+    }
+  },
   methods: {
     /**
      * @method formatDate
@@ -65,6 +75,12 @@ export default {
       class="work-order-detail-dialog"
       @update:visible="$emit('update:visible', $event)"
   >
+    <ol v-if="workOrder" class="wo-timeline" :aria-label="$t('workOrders.statusLabel')">
+      <li v-for="st in steps" :key="st.key" :class="{ 'is-done': st.done, 'is-current': st.current }" :aria-current="st.current ? 'step' : undefined">
+        <span class="wo-timeline__dot"><i v-if="st.done" class="pi pi-check" aria-hidden="true"></i></span>
+        <span class="wo-timeline__label">{{ $t(`badge.workOrderStatus.${st.key}`) }}</span>
+      </li>
+    </ol>
     <div v-if="workOrder" class="dialog-content">
       <div class="field"><strong>{{ $t('workOrders.workOrderNumber') }}</strong><span>{{ workOrder.workOrderNumber }}</span></div>
       <div class="field"><strong>{{ $t('workOrders.statusLabel') }}</strong><op-status-badge kind="workOrderStatus" :value="workOrder.status" /></div>
@@ -118,4 +134,22 @@ export default {
 }
 
 .work-order-detail-dialog .field--wide { grid-column: 1 / -1; }
+
+.wo-timeline { list-style: none; display: flex; margin-bottom: var(--op-space-5); }
+.wo-timeline li { flex: 1; display: grid; justify-items: center; gap: var(--op-space-1); position: relative; text-align: center; }
+.wo-timeline li:not(:last-child)::after {
+  content: ''; position: absolute; top: 13px; left: calc(50% + 16px); width: calc(100% - 32px); height: 3px;
+  background: var(--op-border-strong); transform-origin: left; border-radius: 2px;
+}
+.wo-timeline li.is-done:not(:last-child)::after { background: var(--op-primary); animation: wo-fill 0.4s ease-out both; }
+.wo-timeline__dot {
+  width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 0.75rem;
+  border: 2px solid var(--op-border-strong); background: var(--op-surface); color: var(--op-on-primary);
+}
+.wo-timeline li.is-done .wo-timeline__dot { background: var(--op-primary); border-color: var(--op-primary); }
+.wo-timeline li.is-current .wo-timeline__dot { border-color: var(--op-primary); box-shadow: 0 0 0 3px var(--op-primary-200); }
+.wo-timeline__label { font-size: var(--op-text-sm); color: var(--op-text-muted); }
+.wo-timeline li.is-done .wo-timeline__label, .wo-timeline li.is-current .wo-timeline__label { color: var(--op-text-strong); font-weight: 700; }
+@keyframes wo-fill { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .wo-timeline li.is-done:not(:last-child)::after { animation: none; } }
 </style>

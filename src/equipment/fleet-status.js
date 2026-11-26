@@ -8,16 +8,21 @@
  * (Measured from the nearest bound: the old check compared against both bounds, so any excursion read as critical.)
  */
 export function temperatureLevel(value, min, max) {
+  // unknown reading or range is not a problem we can prove
+  if ([value, min, max].some((v) => v === null || v === undefined || v === '' || !Number.isFinite(Number(v)))) return 'normal';
+  value = Number(value); min = Number(min); max = Number(max);
   if (value >= min && value <= max) return 'normal';
   const outside = value < min ? min - value : value - max;
   return outside > Math.abs(max - min) * 0.2 ? 'critical' : 'warning';
 }
 
-/** 'critical' | 'warning' | 'normal' | 'maintenance' | 'offline' - what a unit is doing right now. */
+/** 'critical' | 'warning' | 'normal' | 'maintenance' | 'offline' | 'idle' - what a unit is doing right now. */
 export function unitState(eq) {
   const token = eq.statusToken;
   if (token === 'error') return 'offline';
   if (token === 'maintenance') return 'maintenance';
+  // inactive or powered off: the reading is not meaningful, so never an alert (matches unitIssue)
+  if (token !== 'active' || !eq.isPoweredOn) return 'idle';
   return eq.getTemperatureStatus();
 }
 
@@ -50,17 +55,18 @@ export function attentionList(list) {
 
 /** Counts behind the dashboard KPI row. */
 export function fleetCounts(list) {
-  const counts = { total: list.length, inRange: 0, critical: 0, warning: 0, maintenance: 0, offline: 0 };
+  const counts = { total: list.length, inRange: 0, critical: 0, warning: 0, maintenance: 0, offline: 0, idle: 0 };
   for (const eq of list) {
     const s = unitState(eq);
     if (s === 'normal') counts.inRange++;
     else if (s === 'critical') counts.critical++;
     else if (s === 'warning') counts.warning++;
     else if (s === 'maintenance') counts.maintenance++;
+    else if (s === 'idle') counts.idle++;
     else counts.offline++;
   }
   return counts;
 }
 
 /** Sort weight: problems first. */
-export const STATE_WEIGHT = { critical: 0, offline: 1, warning: 2, maintenance: 3, normal: 4 };
+export const STATE_WEIGHT = { critical: 0, offline: 1, warning: 2, maintenance: 3, idle: 4, normal: 5 };

@@ -30,4 +30,12 @@ export class NotificationService {
         );
         return new Notification(res.data);
     }
+
+    /**
+     * Mark every given notification as read (one PATCH each, the contract both backends share).
+     * @param {Array<string|number>} ids
+     */
+    async markAllAsRead(ids) {
+        await Promise.all(ids.map(id => this.markAsRead(id)));
+    }
 }

@@ -339,7 +339,17 @@
       "validationErrors": "Validation errors occurred:",
       "validationTitle": "Validation error",
       "confirmSend": "Send request",
-      "keepEditing": "Keep editing"
+      "keepEditing": "Keep editing",
+      "equipmentRequired": "Pick a unit.",
+      "typeRequired": "Pick the service type.",
+      "descriptionRequired": "Tell us what is wrong with the unit.",
+      "errorSummary": "Check the marked fields to continue.",
+      "dateRequired": "Pick a date.",
+      "slotRequired": "Pick a time slot.",
+      "doneTitle": "Request sent",
+      "doneText": "The provider will review it soon. We will let you know when they accept.",
+      "viewRequests": "View my requests",
+      "another": "Create another"
     },
     "status": {
       "pending": "Pending",
@@ -355,7 +365,23 @@
     "emptyMessage": "Create a request when a unit needs maintenance or a check-up.",
     "priority": "Priority",
     "requestId": "Request ID",
-    "statusLabel": "Status"
+    "statusLabel": "Status",
+    "filters": {
+      "label": "Filter by status",
+      "all": "All",
+      "pending": "Pending",
+      "active": "In progress",
+      "done": "Resolved",
+      "closed": "Closed",
+      "noneTitle": "No requests in this status",
+      "noneText": "Try another filter to see the rest.",
+      "showAll": "Show all"
+    },
+    "cancelConfirmHeader": "Cancel request",
+    "cancelConfirmMessage": "\"{title}\" will be cancelled and the provider will stop seeing it.",
+    "cancelConfirmAction": "Cancel request",
+    "cancelConfirmKeep": "Keep it",
+    "prefillNotice": "Equipment picked from the alert. You can change it."
   },
   "company": {
     "serviceRequests": {
@@ -639,7 +665,8 @@
     "saveError": "The technician could not be saved.",
     "deleteError": "The technician could not be deleted.",
     "deleteAction": "Delete technician",
-    "keep": "Keep technician"
+    "keep": "Keep technician",
+    "detailsAction": "View details"
   },
   "workOrders": {
     "workOrderDetails": "Work Order Details",
@@ -738,7 +765,8 @@
       "selectRatingPrompt": "Please select a rating.",
       "required": "Rating is required.",
       "yourRating": "Your Rating",
-      "viewRating": "View Rating"
+      "viewRating": "View Rating",
+      "starsLabel": "{n} of 5 stars"
     }
   },
   "common": {
@@ -861,7 +889,8 @@
     "temperature": {
       "normal": "Normal",
       "warning": "Warning",
-      "critical": "Critical"
+      "critical": "Critical",
+      "idle": "Powered off"
     }
   },
   "technician": {
@@ -1062,7 +1091,8 @@
       "warning": "Warning",
       "critical": "Critical",
       "maintenance": "In maintenance",
-      "offline": "Out of service"
+      "offline": "Out of service",
+      "idle": "Powered off"
     },
     "noReadings": "No readings for this unit yet.",
     "noHistory": "No daily averages for this unit yet.",
@@ -1138,11 +1168,25 @@
     "unread": "You have no unread notices | You have {count} unread notice | You have {count} unread notices",
     "loading": "Loading notifications...",
     "errorLoading": "We couldn't load your notifications.",
-    "emptyTitle": "No notifications",
+    "emptyTitle": "No new notifications",
     "emptyMessage": "When there are alerts from your equipment or service news, you'll see them here.",
     "markRead": "Mark as read",
     "read": "Read",
-    "markError": "Could not mark the notification as read."
+    "markError": "Could not mark the notification as read.",
+    "markAll": "Mark all as read",
+    "allMarked": "All caught up",
+    "groups": {
+      "today": "Today",
+      "week": "This week",
+      "older": "Earlier"
+    },
+    "severity": {
+      "critical": "Critical",
+      "warning": "Warning"
+    },
+    "viewUnit": "View unit",
+    "unreadLabel": "Unread",
+    "bell": "Notifications, {count} unread"
   },
   "profile": {
     "title": "My profile",

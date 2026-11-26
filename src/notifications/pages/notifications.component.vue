@@ -1,6 +1,7 @@
 <script>
 import { NotificationService } from '../services/notification.service.js';
 import NotificationList from '../components/notification-list.component.vue';
+import { setUnread, refreshUnread } from '../unread.js';
 import authService from '../../iam/services/auth.service.js';
 
 /**
@@ -31,6 +32,7 @@ export default {
       this.hasError = false;
       try {
         this.notifications = await this.service.getAllForUser(this.userId);
+        setUnread(this.unreadCount);
       } catch (error) {
         console.error('Error loading notifications:', error);
         this.hasError = true;
@@ -38,10 +40,25 @@ export default {
         this.loading = false;
       }
     },
+    async markAllRead() {
+      const ids = this.notifications.filter(n => n.isUnread()).map(n => n.id);
+      if (!ids.length) return;
+      try {
+        await this.service.markAllAsRead(ids);
+        this.notifications = await this.service.getAllForUser(this.userId);
+        setUnread(this.unreadCount);
+        this.$toast.add({ severity: 'success', summary: this.$t('notifications.allMarked'), life: 3000 });
+      } catch (error) {
+        console.error('Error marking all as read:', error);
+        refreshUnread(this.service, this.userId);
+        this.$toast.add({ severity: 'error', summary: this.$t('common.error'), detail: this.$t('notifications.markError'), life: 6000 });
+      }
+    },
     async markRead(id) {
       try {
         const updated = await this.service.markAsRead(id);
         this.notifications = this.notifications.map(n => (n.id === id ? updated : n));
+        setUnread(this.unreadCount);
       } catch (error) {
         console.error('Error marking notification as read:', error);
         this.$toast.add({ severity: 'error', summary: this.$t('common.error'), detail: this.$t('notifications.markError'), life: 4000 });
@@ -59,12 +76,15 @@ export default {
   <div class="notifications-page">
     <op-page-header
         :title="$t('notifications.title')"
-        :subtitle="unreadCount ? $t('notifications.unread', { count: unreadCount }, unreadCount) : $t('notifications.allRead')" />
+        :subtitle="unreadCount ? $t('notifications.unread', { count: unreadCount }, unreadCount) : $t('notifications.allRead')">
+      <pv-button v-if="unreadCount" :label="$t('notifications.markAll')" icon="pi pi-check-circle" severity="secondary" outlined @click="markAllRead" />
+    </op-page-header>
 
     <op-loading-state v-if="loading" :label="$t('notifications.loading')" />
     <op-error-state v-else-if="hasError" :message="$t('notifications.errorLoading')" @retry="loadNotifications" />
     <op-empty-state
         v-else-if="notifications.length === 0"
+        mascot="sleep"
         icon="pi pi-bell"
         :title="$t('notifications.emptyTitle')"
         :message="$t('notifications.emptyMessage')" />

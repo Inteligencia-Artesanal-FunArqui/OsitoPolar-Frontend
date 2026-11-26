@@ -30,7 +30,9 @@ export default {
 </script>
 
 <template>
-  <span :class="['op-badge', `op-badge--${meta.severity}`]"><i :class="icon" aria-hidden="true"></i>{{ $t(meta.key) }}</span>
+  <transition name="op-chipfade" mode="out-in">
+    <span :key="meta.key" :class="['op-badge', `op-badge--${meta.severity}`]"><i :class="icon" aria-hidden="true"></i>{{ $t(meta.key) }}</span>
+  </transition>
 </template>
 
 <style scoped>

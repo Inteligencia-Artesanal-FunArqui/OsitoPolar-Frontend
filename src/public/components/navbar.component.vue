@@ -7,6 +7,8 @@
  */
 import LanguageSwitcher from "./language-switcher.component.vue";
 import authService from "../../iam/services/auth.service.js";
+import { NotificationService } from "../../notifications/services/notification.service.js";
+import { unread, refreshUnread } from "../../notifications/unread.js";
 
 export default {
   name: "navbar",
@@ -35,10 +37,13 @@ export default {
       ],
       mobileMenuOpen: false,
       isAuthenticated: false,
-      currentUser: null
+      currentUser: null,
+      wiggle: false,
+      notificationService: null
     }
   },
   computed: {
+    unreadCount() { return unread.count; },
     visiblePrimary() {
       return this.primaryItems.filter(item => !item.auth || this.isAuthenticated);
     },
@@ -62,6 +67,13 @@ export default {
     }
   },
   watch: {
+    // bell wiggles once when the count goes up (CSS drops the animation under reduced motion)
+    unreadCount(now, before) {
+      if (now > before && before !== undefined) {
+        this.wiggle = false;
+        this.$nextTick(() => { this.wiggle = true; });
+      }
+    },
     // close the drawer whenever navigation happens (links, back button, programmatic pushes)
     '$route.fullPath'() {
       this.mobileMenuOpen = false;
@@ -91,6 +103,10 @@ export default {
     checkAuth() {
       this.isAuthenticated = authService.isAuthenticated();
       this.currentUser = authService.getCurrentUser();
+      if (this.isAuthenticated) {
+        this.notificationService ??= new NotificationService();
+        refreshUnread(this.notificationService, this.currentUser?.id || 1);
+      }
     },
 
     isActive(item) {
@@ -240,11 +256,14 @@ export default {
           </template>
 
           <template v-else>
-            <pv-button
-                icon="pi pi-bell"
-                class="p-button-text p-button-rounded notification-button"
-                :aria-label="$t('nav.notifications')"
-                @click="goNotifications" />
+            <span class="bell" :class="{ wiggle }" @animationend="wiggle = false">
+              <pv-button
+                  icon="pi pi-bell"
+                  class="p-button-text p-button-rounded notification-button"
+                  :aria-label="unreadCount ? $t('notifications.bell', { count: unreadCount }) : $t('nav.notifications')"
+                  @click="goNotifications" />
+              <span v-if="unreadCount" class="bell__badge" aria-hidden="true">{{ unreadCount > 9 ? '9+' : unreadCount }}</span>
+            </span>
 
             <pv-button
                 :label="currentUser?.username || $t('nav.user')"
@@ -329,7 +348,7 @@ export default {
             <template v-else>
               <pv-button
                   icon="pi pi-bell"
-                  :label="$t('mobile.notifications')"
+                  :label="$t('mobile.notifications') + (unreadCount ? ` (${unreadCount})` : '')"
                   class="p-button-text p-button-plain mobile-action-button"
                   @click="goNotifications" />
               <pv-button
@@ -557,4 +576,15 @@ export default {
 <style>
 /* body lock must be global (scoped styles can't reach <body>) */
 body.mobile-menu-open { overflow: hidden; }
+
+.bell { position: relative; display: inline-flex; transform-origin: 50% 20%; }
+.bell__badge {
+  position: absolute; top: 2px; right: 0; min-width: 1.15rem; height: 1.15rem; padding: 0 0.3rem;
+  border-radius: 999px; background: var(--op-danger); color: var(--op-on-primary);
+  font-size: 0.7rem; font-weight: 800; line-height: 1.15rem; text-align: center; font-variant-numeric: tabular-nums;
+  pointer-events: none; border: 2px solid var(--op-surface); box-sizing: content-box;
+}
+.bell.wiggle { animation: bell-wiggle 0.6s ease-in-out 1; }
+@keyframes bell-wiggle { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(14deg); } 40% { transform: rotate(-12deg); } 60% { transform: rotate(8deg); } 80% { transform: rotate(-4deg); } }
+@media (prefers-reduced-motion: reduce) { .bell.wiggle { animation: none; } }
 </style>

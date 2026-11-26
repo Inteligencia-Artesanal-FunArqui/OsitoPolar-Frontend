@@ -25,6 +25,7 @@ export default {
   },
   data() {
     return {
+      serialServerError: null,
 
       formData: {
         name: '',
@@ -173,6 +174,11 @@ export default {
 
     validateField(key) {
       const message = this.fieldError(key);
+      // keep the async duplicate/check error while the serial value is the one it was set for
+      if (key === 'serialNumber' && this.serialServerError && this.serialServerError.value === this.formData.serialNumber) {
+        this.errors = { ...this.errors, serialNumber: this.serialServerError.message };
+        return;
+      }
       if (message) {
         this.errors = { ...this.errors, [key]: message };
       } else {
@@ -189,6 +195,7 @@ export default {
 
     async validateForm() {
       this.errors = {};
+      this.serialServerError = null;
 
       if (!this.formData.name?.trim()) {
         this.errors.name = this.$t('equipment.form.errors.name');
@@ -203,10 +210,12 @@ export default {
           const existingEquipment = await this.equipmentService.getBySerialNumber(this.formData.serialNumber);
           if (existingEquipment && (!this.isEditMode || existingEquipment.id !== this.equipment?.id)) {
             this.errors.serialNumber = this.$t('equipment.form.errors.serialExists');
+            this.serialServerError = { value: this.formData.serialNumber, message: this.errors.serialNumber };
           }
         } catch (error) {
           console.error('Error checking serial number:', error);
           this.errors.serialNumber = this.$t('equipment.form.errors.serialCheck');
+          this.serialServerError = { value: this.formData.serialNumber, message: this.errors.serialNumber };
         }
       }
 

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Equipment } from '../equipment/models/equipment.entity.js';
-import { attentionList, fleetCounts, unitIssue, unitState } from '../equipment/fleet-status.js';
+import { STATE_WEIGHT, attentionList, fleetCounts, temperatureLevel, unitIssue, unitState } from '../equipment/fleet-status.js';
 import { formatTemp } from '../shared/format.js';
 
 const unit = (over) => new Equipment({ id: 1, status: 'Active', isPoweredOn: true, currentTemperature: -20, optimalTemperatureMin: -22, optimalTemperatureMax: -18, ...over });
@@ -34,4 +34,29 @@ test('formatTemp is locale aware and safe on junk', () => {
   assert.equal(formatTemp(-12, 'es'), '-12.0');
   assert.equal(formatTemp(-12.4, 'en'), '-12.4');
   assert.equal(formatTemp(undefined), '-');
+});
+
+test('temperatureLevel never warns on unknown inputs', () => {
+  assert.equal(temperatureLevel(undefined, -22, -18), 'normal');
+  assert.equal(temperatureLevel(NaN, -22, -18), 'normal');
+  assert.equal(temperatureLevel(-10, undefined, -18), 'normal');
+  assert.equal(temperatureLevel(-10, -22, null), 'normal');
+  assert.equal(temperatureLevel(-10, -22, -18), 'critical');
+  assert.equal(unit({ currentTemperature: undefined }).getTemperatureStatus() === 'normal' || unit({ currentTemperature: NaN }).getTemperatureStatus() === 'normal', true);
+});
+
+test('warm powered-off or inactive unit is idle, not an alert or a critical count', () => {
+  const off = unit({ id: 5, isPoweredOn: false, currentTemperature: 14 });
+  const inactive = unit({ id: 6, status: 'Inactive', currentTemperature: 14 });
+  assert.equal(unitState(off), 'idle');
+  assert.equal(unitState(inactive), 'idle');
+  assert.equal(unitState(unit({ id: 7, status: 'Maintenance', isPoweredOn: false, currentTemperature: 14 })), 'maintenance');
+  assert.equal(unitState(unit({ id: 8, status: 'OutOfService', isPoweredOn: false })), 'offline');
+  const fleet = [unit({ id: 1 }), off, inactive];
+  assert.deepEqual(attentionList(fleet), []);
+  const c = fleetCounts(fleet);
+  assert.equal(c.critical, 0);
+  assert.equal(c.idle, 2);
+  assert.equal(c.inRange + c.critical + c.warning + c.maintenance + c.offline + c.idle, c.total);
+  assert.ok(STATE_WEIGHT.idle > STATE_WEIGHT.maintenance && STATE_WEIGHT.idle < STATE_WEIGHT.normal);
 });
