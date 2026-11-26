@@ -30,8 +30,10 @@ export default {
   </template>
 
   <!-- one shared instance: pages just call this.$toast / this.$confirm -->
+  <!-- top-right on desktop; style.css moves it to bottom-centre on phones. Messages default to a 5s life (main.js) -->
   <pv-toast position="top-right" />
-  <pv-confirm-dialog />
+  <!-- Cancel renders first as a secondary button, the confirming action second -->
+  <pv-confirm-dialog :pt="{ pcRejectButton: { root: { class: 'p-button-secondary' } } }" />
 </template>
 
 <style>

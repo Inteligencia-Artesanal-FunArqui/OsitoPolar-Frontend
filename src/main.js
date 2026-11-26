@@ -197,6 +197,11 @@ app.use(i18n)
     .component('pv-fieldset',       Fieldset)
     .component('pv-password',       Password)
     .use(router)
-    .mount('#app')
+    .mount('#app');
+
+// toasts default to a 5s life unless the call sets its own (or sticky: true)
+const toastApi = app.config.globalProperties.$toast;
+const addToast = toastApi.add.bind(toastApi);
+toastApi.add = (message) => addToast(message.sticky ? message : { ...message, life: message.life ?? 5000 });
 const authStore = useAuthStore();
 authStore.initializeAuth();

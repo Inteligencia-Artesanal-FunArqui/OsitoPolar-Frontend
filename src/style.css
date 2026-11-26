@@ -214,90 +214,43 @@ input, textarea { caret-color: var(--op-brand); }
 }
 
 /* ---- confirm / detail dialogs ---- */
-.p-dialog.custom-confirm-dialog {
-  background-color: var(--op-surface);
-  border-radius: var(--op-radius-xl);
-  padding: 1.5rem;
-  width: 100%;
-  max-width: 500px;
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-}
-
-.custom-confirm-dialog .custom-confirm-header {
-  font-weight: 700;
+/* clay dialog (radius 32 + clay-3 come from the preset); footer order is Cancel (secondary) / action */
+.p-dialog.p-confirmdialog { width: 480px; max-width: 96vw; }
+.p-confirmdialog .p-dialog-header { padding-bottom: var(--op-space-2); }
+.p-confirmdialog .p-dialog-title {
+  font-family: var(--op-font-display);
+  font-weight: 600;
   font-size: var(--op-text-xl);
-  color: var(--op-brand-strong);
-  margin-bottom: 0.5rem;
+  color: var(--op-text-strong);
+}
+.p-confirmdialog .p-dialog-content { display: flex; align-items: flex-start; gap: var(--op-space-3); padding-bottom: var(--op-space-4); }
+.p-confirmdialog .p-confirmdialog-icon { font-size: 1.75rem; color: var(--op-warn); flex: none; }
+.p-confirmdialog .p-confirmdialog-message { font-size: var(--op-text-base); color: var(--op-text); line-height: 1.55; text-wrap: pretty; }
+.p-confirmdialog .p-dialog-footer { display: flex; justify-content: flex-end; gap: var(--op-space-3); padding-top: var(--op-space-2); }
+.p-confirmdialog .p-dialog-footer .p-button { min-height: 44px; }
+@media (max-width: 640px) {
+  .p-confirmdialog .p-dialog-footer .p-button { flex: 1 1 0; }
 }
 
-.custom-confirm-dialog .custom-confirm-icon {
-  font-size: 2rem;
-  color: var(--op-warn);
-  margin-right: 0.75rem;
-  vertical-align: middle;
-}
-
-.custom-confirm-dialog .custom-confirm-message {
-  font-size: var(--op-text-lg);
-  color: var(--op-text);
-  line-height: 1.6;
-  margin-bottom: 1rem;
-}
-
-.custom-confirm-dialog .custom-confirm-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.75rem;
-  margin-top: 1rem;
-}
-
-.custom-confirm-dialog .custom-confirm-footer button:first-child {
-  background-color: var(--op-brand);
-  color: var(--op-on-primary);
-  border: none;
-  padding: 0.5rem 1.25rem;
-  border-radius: var(--op-radius-md);
-  font-weight: 700;
-  transition: background-color 0.15s ease-out;
-}
-
-.custom-confirm-dialog .custom-confirm-footer button:first-child:hover {
-  background-color: var(--op-brand-hover);
-}
-
-.custom-confirm-dialog .custom-confirm-footer button:last-child {
-  background-color: var(--op-clay-tint);
-  color: var(--op-text);
-  border: 1px solid var(--op-border-strong);
-  padding: 0.5rem 1.25rem;
-  border-radius: var(--op-radius-md);
-  font-weight: 700;
-  transition: background-color 0.15s ease-out;
-}
-
-.custom-confirm-dialog .custom-confirm-footer button:last-child:hover {
-  background-color: var(--op-surface-200);
-}
-
-/* toast: dark text on a tinted fill with a 1px border; icon + text carry the status */
-/* !important kept on width only: PrimeVue injects .p-toast width after this file loads */
+/* toast: clay surface, tinted fill + 1px border; icon + left-aligned text carry the status */
+/* !important kept on width and the mobile top/right reset: PrimeVue injects its .p-toast rules after this file loads */
 .p-toast {
-  width: 300px !important;
+  width: 380px !important;
   max-width: 100% !important;
 }
 
 .p-toast .p-toast-message {
   background-clip: padding-box;
-  margin: 0;
-  padding: 12px;
+  margin: 0 0 var(--op-space-2);
+  padding: 12px 14px;
   border-radius: var(--op-radius-md);
   font-size: var(--op-text-base);
-  font-weight: 600;
   overflow: hidden;
-  box-shadow: var(--op-shadow-pop);
+  box-shadow: var(--op-clay-2);
 }
+.p-toast .p-toast-message-content { align-items: flex-start; text-align: left; }
+.p-toast .p-toast-summary { font-weight: 800; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.p-toast .p-toast-detail { font-weight: 600; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
 .p-toast .p-toast-message-success { background-color: var(--op-success-soft); color: var(--op-success-text); border: 1px solid var(--op-success-border); }
 .p-toast .p-toast-message-error   { background-color: var(--op-danger-soft);  color: var(--op-danger-text);  border: 1px solid var(--op-danger-border); }
@@ -308,6 +261,11 @@ input, textarea { caret-color: var(--op-brand); }
   font-size: 1.5rem;
   margin-right: 10px;
 }
+
+/* enter: slide + fade 200ms (PrimeVue toast transition hooks) */
+.p-toast-message-enter-active { transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s ease-out; }
+.p-toast-message-leave-active { transition: opacity 0.15s ease-in; }
+.p-toast-message-enter-from { transform: translateX(24px); opacity: 0; }
 
 .technician-detail-dialog .p-dialog,
 .work-order-detail-dialog .p-dialog,
@@ -482,7 +440,15 @@ input, textarea { caret-color: var(--op-brand); }
 .p-dialog { max-width: 96vw; }
 
 @media (max-width: 640px) {
+  /* bottom-centre on phones, lifted above the technician bottom nav when it is present */
   .p-toast { width: calc(100vw - 2rem) !important; }
+  .p-toast.p-toast-top-right { top: auto !important; right: 1rem !important; left: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom)); }
+  body:has(.tp-nav) .p-toast.p-toast-top-right { bottom: calc(70px + 0.75rem + env(safe-area-inset-bottom)); }
+  .p-toast-message-enter-from { transform: translateY(16px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .p-toast-message-enter-active, .p-toast-message-leave-active { transition: opacity 0.01s; }
+  .p-toast-message-enter-from { transform: none; }
 }
 
 /* ---- wizard pages (new service request / new work order) ---- */

@@ -83,8 +83,8 @@ export default {
         message: this.$t('workOrders.form.confirmMessage'),
         header: this.$t('workOrders.form.confirmSubmission'),
         icon: 'pi pi-exclamation-triangle',
-        acceptLabel: this.$t('common.yes'),
-        rejectLabel: this.$t('common.no'),
+        acceptLabel: this.$t('workOrders.form.confirmCreate'),
+        rejectLabel: this.$t('workOrders.form.keepEditing'),
         accept: async () => {
           try {
             const payload = {

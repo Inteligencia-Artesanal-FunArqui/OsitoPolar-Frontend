@@ -53,7 +53,7 @@ export default {
           :aria-pressed="isPoweredOn"
           @click="togglePower"
       >
-        <i class="pi pi-power-off"></i>
+        <i class="pi pi-power-off" aria-hidden="true"></i>
       </button>
       <span class="button-label">{{ $t('equipment.control.power') }}</span>
     </div>

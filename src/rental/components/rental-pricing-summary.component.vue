@@ -213,7 +213,7 @@ export default {
       </div>
 
       <div v-if="discountPercentage > 0" class="discount-applied">
-        <i class="pi pi-tag"></i>
+        <i class="pi pi-tag" aria-hidden="true"></i>
         <span>{{ $t('rental.summary.discount') }} {{ discountPercentage }}%</span>
       </div>
 
@@ -227,7 +227,7 @@ export default {
 
     <div class="payment-info">
       <div class="info-badge">
-        <i class="pi pi-info-circle"></i>
+        <i class="pi pi-info-circle" aria-hidden="true"></i>
         <span>{{ $t('rental.summary.monthlyCharge', { amount: monthlyTotal.toFixed(2) }) }}</span>
       </div>
     </div>
@@ -239,7 +239,7 @@ export default {
     >
       <span v-if="isSubmitting">{{ $t('rental.summary.processing') }}</span>
       <span v-else>{{ $t('rental.summary.proceedToPayment') }}</span>
-      <i v-if="!isSubmitting" class="pi pi-arrow-right"></i>
+      <i v-if="!isSubmitting" class="pi pi-arrow-right" aria-hidden="true"></i>
       <div v-else class="button-spinner"></div>
     </button>
   </div>

@@ -164,7 +164,9 @@
         "locationAddress": "Location address is required",
         "optimalRange": "Minimum must be less than maximum"
       }
-    }
+    },
+    "deleteAction": "Delete equipment",
+    "keep": "Keep equipment"
   },
   "service": {
     "title": "Service Requests",
@@ -246,7 +248,9 @@
       "urgent": "Urgent",
       "emergency": "Emergency",
       "validationErrors": "Validation errors occurred:",
-      "validationTitle": "Validation error"
+      "validationTitle": "Validation error",
+      "confirmSend": "Send request",
+      "keepEditing": "Keep editing"
     },
     "status": {
       "pending": "Pending",
@@ -287,7 +291,10 @@
       "waitingForRating": "Waiting for customer rating",
       "rated": "Rated",
       "subtitle": "Service requests received from your clients.",
-      "emptyMessage": "When a client sends a request it will show up here so you can accept or reject it."
+      "emptyMessage": "When a client sends a request it will show up here so you can accept or reject it.",
+      "rejectAction": "Reject request",
+      "resolveAction": "Mark as resolved",
+      "keepRequest": "Go back"
     }
   },
   "serviceRequests": {
@@ -541,7 +548,9 @@
     "confirmDelete": "Delete {name}? This cannot be undone.",
     "confirmDeleteHeader": "Delete technician",
     "saveError": "The technician could not be saved.",
-    "deleteError": "The technician could not be deleted."
+    "deleteError": "The technician could not be deleted.",
+    "deleteAction": "Delete technician",
+    "keep": "Keep technician"
   },
   "workOrders": {
     "workOrderDetails": "Work Order Details",
@@ -612,7 +621,9 @@
       "success": "Order sent",
       "successMessage": "The work order was created successfully.",
       "cancelledMessage": "Submission cancelled.",
-      "errorMessageGeneric": "An error occurred while sending the work order."
+      "errorMessageGeneric": "An error occurred while sending the work order.",
+      "confirmCreate": "Create work order",
+      "keepEditing": "Keep editing"
     },
     "subtitle": "Follow up on field jobs.",
     "emptyTitle": "No work orders yet",
@@ -666,7 +677,8 @@
     "networkErrorDetail": "We couldn't reach the server. Please check your connection.",
     "noCode": "no code",
     "validationError": "Validation error",
-    "save": "Save"
+    "save": "Save",
+    "dismiss": "Dismiss"
   },
   "nav": {
     "home": "Home",
@@ -1022,7 +1034,9 @@
     "equipmentUsage": "Equipment used",
     "clientUsage": "Clients served",
     "balance": "Balance",
-    "unlimited": "Unlimited"
+    "unlimited": "Unlimited",
+    "signOutAction": "Sign out",
+    "staySignedIn": "Stay signed in"
   },
   "map": {
     "title": "Equipment locations",
@@ -1042,5 +1056,11 @@
     "demoNote": "Map of your equipment locations.",
     "iframeTitle": "Map showing {count} equipment locations",
     "demoLocation": "Lima, Peru"
+  },
+  "alert": {
+    "info": "Info",
+    "success": "Done",
+    "warning": "Warning",
+    "danger": "Critical"
   }
 }

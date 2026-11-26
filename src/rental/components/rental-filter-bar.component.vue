@@ -89,7 +89,7 @@ export default {
     <!-- Mobile Filter Toggle -->
     <div class="mobile-filter-toggle">
       <button @click="toggleMobileFilters" class="filter-toggle-btn">
-        <i class="pi pi-filter"></i>
+        <i class="pi pi-filter" aria-hidden="true"></i>
         {{ $t('rental.filter.title') }}
         <i :class="['pi', showMobileFilters ? 'pi-chevron-up' : 'pi-chevron-down']"></i>
       </button>
@@ -103,7 +103,7 @@ export default {
         <div class="custom-dropdown">
           <div class="dropdown-selected" @click="$refs.typeDropdown.classList.toggle('open')">
             <span>{{ selectedTypeLabel }}</span>
-            <i class="pi pi-chevron-down"></i>
+            <i class="pi pi-chevron-down" aria-hidden="true"></i>
           </div>
           <div ref="typeDropdown" class="dropdown-options">
             <div
@@ -180,7 +180,7 @@ export default {
         <div class="custom-dropdown">
           <div class="dropdown-selected" @click="$refs.sortDropdown.classList.toggle('open')">
             <span>{{ selectedSortLabel }}</span>
-            <i class="pi pi-chevron-down"></i>
+            <i class="pi pi-chevron-down" aria-hidden="true"></i>
           </div>
           <div ref="sortDropdown" class="dropdown-options">
             <div
@@ -198,7 +198,7 @@ export default {
       <!-- Clear Filters -->
       <div class="filter-section filter-actions">
         <button @click="clearFilters" class="clear-filters-btn">
-          <i class="pi pi-refresh"></i>
+          <i class="pi pi-refresh" aria-hidden="true"></i>
           {{ $t('rental.filter.clean') }}
         </button>
       </div>
@@ -307,15 +307,26 @@ export default {
   border-radius: 8px;
   margin-top: 4px;
   z-index: 1000;
-  max-height: 0;
-  overflow: hidden;
-  transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out, box-shadow 0.18s ease-out, transform 0.18s ease-out, opacity 0.18s ease-out;
+  max-height: 300px;
+  overflow: auto;
+  /* closed: hidden + nudged up; visibility flips after the fade so it is also out of the tab order */
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  transition: opacity 0.18s ease-out, transform 0.18s ease-out, visibility 0s linear 0.18s;
   box-shadow: var(--op-clay-2);
 }
 
 .dropdown-options.open {
-  max-height: 300px;
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  transition-delay: 0s;
   border-color: var(--op-brand);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dropdown-options { transform: none; transition: none; }
 }
 
 .dropdown-option {

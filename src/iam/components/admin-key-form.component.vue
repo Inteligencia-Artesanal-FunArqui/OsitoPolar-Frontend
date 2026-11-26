@@ -34,7 +34,7 @@ export default {
 <template>
   <form @submit.prevent="handleSubmit" class="admin-key-form">
     <div class="text-center mb-3">
-      <i class="pi pi-shield" style="font-size: 3rem; color: var(--op-brand);"></i>
+      <i class="pi pi-shield" style="font-size: 3rem; color: var(--op-brand);" aria-hidden="true"></i>
       <h3>{{ $t('auth.adminTitle') }}</h3>
       <p class="text-secondary">{{ $t('auth.adminSubtitle') }}</p>
     </div>

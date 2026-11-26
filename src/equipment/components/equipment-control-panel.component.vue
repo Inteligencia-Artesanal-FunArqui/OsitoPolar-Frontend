@@ -255,7 +255,7 @@ export default {
             :to="{ name: 'equipment-analytics', params: { id: equipment.id } }"
             class="view-analytics-button"
         >
-          <i class="pi pi-chart-line"></i>
+          <i class="pi pi-chart-line" aria-hidden="true"></i>
           {{ $t('equipment.control.viewFullAnalytics') }}
         </router-link>
       </div>

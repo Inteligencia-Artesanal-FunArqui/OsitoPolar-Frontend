@@ -115,8 +115,9 @@ export default {
         message: this.$t('profile.confirmSignOut'),
         header: this.$t('profile.confirmSignOutHeader'),
         icon: 'pi pi-exclamation-triangle',
-        acceptLabel: this.$t('common.yes'),
-        rejectLabel: this.$t('common.no'),
+        acceptLabel: this.$t('profile.signOutAction'),
+        rejectLabel: this.$t('profile.staySignedIn'),
+        acceptProps: { severity: 'danger' },
         accept: () => {
           this.authStore.signOut();
           this.$toast.add({
@@ -137,7 +138,7 @@ export default {
   <section class="user-info-card op-card">
     <header class="user-header">
       <div class="user-avatar" aria-hidden="true">
-        <i class="pi pi-user"></i>
+        <i class="pi pi-user" aria-hidden="true"></i>
       </div>
       <div class="user-title">
         <h2>{{ user.username }}</h2>

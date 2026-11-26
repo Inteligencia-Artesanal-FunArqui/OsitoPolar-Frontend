@@ -7,7 +7,7 @@ export default {
   <div class="contact-info">
     <div class="info-item">
       <div class="icon">
-        <i class="pi pi-map-marker"></i>
+        <i class="pi pi-map-marker" aria-hidden="true"></i>
       </div>
       <div class="content">
         <h3>{{ $t('contact.address') }}</h3>
@@ -17,7 +17,7 @@ export default {
 
     <div class="info-item">
       <div class="icon">
-        <i class="pi pi-phone"></i>
+        <i class="pi pi-phone" aria-hidden="true"></i>
       </div>
       <div class="content">
         <h3>{{ $t('contact.phone') }}</h3>
@@ -29,7 +29,7 @@ export default {
 
     <div class="info-item">
       <div class="icon">
-        <i class="pi pi-envelope"></i>
+        <i class="pi pi-envelope" aria-hidden="true"></i>
       </div>
       <div class="content">
         <h3>{{ $t('contact.email') }}</h3>
@@ -41,7 +41,7 @@ export default {
 
     <div class="info-item">
       <div class="icon">
-        <i class="pi pi-clock"></i>
+        <i class="pi pi-clock" aria-hidden="true"></i>
       </div>
       <div class="content">
         <h3>{{ $t('contact.businessHours') }}</h3>

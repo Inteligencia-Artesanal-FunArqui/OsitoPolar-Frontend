@@ -4,22 +4,22 @@
 
     <div class="social-grid">
       <a href="https://facebook.com/coolfreeze" target="_blank" rel="noopener noreferrer" class="social-item facebook">
-        <i class="pi pi-facebook"></i>
+        <i class="pi pi-facebook" aria-hidden="true"></i>
         <span>Facebook</span>
       </a>
 
       <a href="https://twitter.com/coolfreeze" target="_blank" rel="noopener noreferrer" class="social-item twitter">
-        <i class="pi pi-twitter"></i>
+        <i class="pi pi-twitter" aria-hidden="true"></i>
         <span>Twitter</span>
       </a>
 
       <a href="https://linkedin.com/company/coolfreeze" target="_blank" rel="noopener noreferrer" class="social-item linkedin">
-        <i class="pi pi-linkedin"></i>
+        <i class="pi pi-linkedin" aria-hidden="true"></i>
         <span>LinkedIn</span>
       </a>
 
       <a href="https://instagram.com/coolfreeze" target="_blank" rel="noopener noreferrer" class="social-item instagram">
-        <i class="pi pi-instagram"></i>
+        <i class="pi pi-instagram" aria-hidden="true"></i>
         <span>Instagram</span>
       </a>
     </div>

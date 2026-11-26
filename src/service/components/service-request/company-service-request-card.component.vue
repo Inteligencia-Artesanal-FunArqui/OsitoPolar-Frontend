@@ -41,8 +41,9 @@ export default {
         message: this.$t('company.serviceRequests.confirmReject'),
         header: this.$t('company.serviceRequests.rejectRequest'),
         icon: 'pi pi-times-circle',
-        acceptLabel: this.$t('common.yes'),
-        rejectLabel: this.$t('common.no'),
+        acceptLabel: this.$t('company.serviceRequests.rejectAction'),
+        rejectLabel: this.$t('company.serviceRequests.keepRequest'),
+        acceptProps: { severity: 'danger' },
         accept: async () => {
           try {
             await this.serviceRequestService.rejectRequest(this.request.id);
@@ -106,8 +107,8 @@ export default {
         message: this.$t('company.serviceRequests.confirmResolve'),
         header: this.$t('company.serviceRequests.resolveRequest'),
         icon: 'pi pi-check-circle',
-        acceptLabel: this.$t('common.yes'),
-        rejectLabel: this.$t('common.no'),
+        acceptLabel: this.$t('company.serviceRequests.resolveAction'),
+        rejectLabel: this.$t('company.serviceRequests.keepRequest'),
         accept: async () => {
           try {
             await this.serviceRequestService.updateStatus(this.request.id, 'resolved');
@@ -152,14 +153,14 @@ export default {
 
     <template #title>
       <div class="equipment-info">
-        <i class="pi pi-wrench"></i>
+        <i class="pi pi-wrench" aria-hidden="true"></i>
         <span>{{ equipmentDisplay }}</span>
       </div>
     </template>
 
     <template #subtitle>
       <div class="location-info">
-        <i class="pi pi-map-marker"></i>
+        <i class="pi pi-map-marker" aria-hidden="true"></i>
         <span>{{ locationDisplay || $t('service.notSpecified') }}</span>
       </div>
     </template>
@@ -167,42 +168,42 @@ export default {
     <template #content>
       <div class="details-grid">
         <div class="detail-item">
-          <i class="pi pi-calendar"></i>
+          <i class="pi pi-calendar" aria-hidden="true"></i>
           <strong>{{ $t('service.requestedOn') }}:</strong>
           <span>{{ formatDate(request.requestTime) }}</span>
         </div>
         <div class="detail-item">
-          <i class="pi pi-list"></i>
+          <i class="pi pi-list" aria-hidden="true"></i>
           <strong>{{ $t('service.serviceType') }}:</strong>
           <op-status-badge kind="serviceType" :value="request.serviceType" />
         </div>
         <div class="detail-item">
-          <i class="pi pi-tag"></i>
+          <i class="pi pi-tag" aria-hidden="true"></i>
           <strong>{{ $t('service.priority') }}:</strong>
           <op-status-badge kind="priority" :value="request.priority" />
         </div>
         <div class="detail-item">
-          <i class="pi pi-exclamation-circle"></i>
+          <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
           <strong>{{ $t('service.urgency') }}:</strong>
           <op-status-badge kind="urgency" :value="request.urgency" />
         </div>
         <div class="detail-item full-width">
-          <i class="pi pi-comment"></i>
+          <i class="pi pi-comment" aria-hidden="true"></i>
           <strong>{{ $t('service.description') }}:</strong>
           <span>{{ request.description }}</span>
         </div>
         <div class="detail-item full-width" v-if="request.scheduledDate && !request.isEmergency">
-          <i class="pi pi-hourglass"></i>
+          <i class="pi pi-hourglass" aria-hidden="true"></i>
           <strong>{{ $t('service.scheduledFor') }}:</strong>
           <span>{{ formatDate(request.scheduledDate) }} ({{ request.timeSlot || '-' }})</span>
         </div>
         <div class="detail-item full-width" v-if="request.assignedTechnicianId">
-          <i class="pi pi-user"></i>
+          <i class="pi pi-user" aria-hidden="true"></i>
           <strong>{{ $t('service.technician') }}:</strong>
           <span>{{ getTechnicianName(request.assignedTechnicianId) }}</span>
         </div>
         <div class="detail-item full-width" v-if="request.customerFeedbackRating">
-          <i class="pi pi-star-fill" style="color: gold;"></i>
+          <i class="pi pi-star-fill" style="color: gold;" aria-hidden="true"></i>
           <strong>{{ $t('client.rating.yourRating') }}:</strong>
           <span>{{ request.customerFeedbackRating }} / 5</span>
         </div>

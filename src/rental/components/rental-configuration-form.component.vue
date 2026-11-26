@@ -154,7 +154,7 @@ export default {
         <div class="custom-select" @click.stop="showMonthsDropdown = !showMonthsDropdown">
           <div class="select-value">
             <span>{{ rentalMonths }} {{ $t('rental.configuration.month', rentalMonths) }}</span>
-            <i class="pi pi-chevron-down"></i>
+            <i class="pi pi-chevron-down" aria-hidden="true"></i>
           </div>
           <div v-if="showMonthsDropdown" class="select-dropdown">
             <div
@@ -176,7 +176,7 @@ export default {
         <div class="custom-select" @click.stop="showQuantityDropdown = !showQuantityDropdown">
           <div class="select-value">
             <span>{{ quantity }} {{ $t('rental.configuration.unit', quantity) }}</span>
-            <i class="pi pi-chevron-down"></i>
+            <i class="pi pi-chevron-down" aria-hidden="true"></i>
           </div>
           <div v-if="showQuantityDropdown" class="select-dropdown">
             <div

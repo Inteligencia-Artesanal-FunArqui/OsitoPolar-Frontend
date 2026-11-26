@@ -85,7 +85,7 @@ Inline SVG component `<osito-mascot :state>`; reduced-motion → static pose, no
 ## Tasks
 - [x] **T1 Foundations fixes (P0/P1 a11y)** — global `:focus-visible` ring, reduced-motion block, replace all `transition: all`, 44px targets (equipment edit/delete separated + labelled), language switcher visibility, remove width/height ripple. Skill: impeccable `harden`/`adapt`. Route: delegated writer (many files).
 - [x] **T2 Clay token system** — fonts, tokens above, clay shadow levels, OsitoPreset mapping, `prefers-contrast` flat variant, migrate 215 hex → tokens, remove side-stripe/top-stripe borders, kill 85 `!important` where possible. Skill: iredesign-existing-projects + impeccable `colorize`/`typeset`. Route: delegated writer.
-- [ ] **T3 Osito mascot + feedback kit** — `<osito-mascot>` SVG with 8 states; rebuild shared empty/loading/error states; toast position config; confirm-dialog clay style with labelled buttons; inline alert component. Route: delegated writer.
+- [x] **T3 Osito mascot + feedback kit** — `<osito-mascot>` SVG with 8 states; rebuild shared empty/loading/error states; toast position config; confirm-dialog clay style with labelled buttons; inline alert component. Route: delegated writer.
 - [ ] **T4 Public surfaces** — landing rewrite (no icon-circle grid, real product story + live fleet card), about, contact, sign-in, sign-out flow, new 404 page. Skill: impeccable new-work (Persuade). Route: delegated writer.
 - [ ] **T5 Owner core** — dashboard fleet-first ("Necesita atención", KPIs, thresholds on charts, real map placeholder or remove), equipment list/detail/form/analytics. Skill: impeccable `layout`/`distill` (Operate). Route: delegated writer.
 - [ ] **T6 Requests, work orders, technicians, notifications** — compact scannable cards/table, date formatting, status crossfade. Route: delegated writer.
@@ -108,6 +108,7 @@ RDD/native review: assess per commit when available; record outcome per task.
 - T1 done (delegated writer; trigger: 18 files). Evidence: `npm run build` OK (parent re-ran); detect 6 left (side-tab/border-accent → T2); `transition: all` 0; outline:none 2 kept on tabindex=-1 <main>. Open: ~55 decorative `pi` icons not aria-hidden (→ T3), broad reduced-motion hover selectors (→ visual check T2).
 - T2 done (delegated writer; 50 files). Evidence: build OK (parent re-ran); detect `[]` (was 6); .vue hex 225→0; !important 85→9 (toast width + reduced-motion); all text pairs ≥4.5:1, UI borders ≥3:1 (scratchpad contrast.mjs); fonts OFL-1.1; screenshots scratchpad t2/. Leftovers: rental filter underline + plan badge (T7), dashboard status dots color-only (T5), Tag/Message/Fieldset full sweep (T10).
 - Review T1+T2 (base 35e872b..d8ef65b, medium, granted, lens reliability): APPROVED + acknowledged (authority burned). Reviewed boundary = d8ef65b. Advisory: badge i18n keys (verified present es/en line 706 → false positive); rental dropdown max-height transition snaps (→ fix in T3); palette.js untested (no runner).
+- T3 done (delegated writer; 31 files). Evidence: build OK (parent re-ran); detect []; mascot 9 states, 13.3KB, reduced-motion static verified; 7 confirm dialogs relabelled; 49 icons aria-hidden; rental dropdown reveal fixed; screenshots scratchpad t3/ (gallery reviewed by parent). Leftover: inline-alert not yet used in pages; page empty states don't pass mascot=search yet (→ T4-T8).
 
 ## Next step
-T3 mascot + feedback kit.
+T4 public surfaces.

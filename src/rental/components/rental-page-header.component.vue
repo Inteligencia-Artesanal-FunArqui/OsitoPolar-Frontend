@@ -31,7 +31,7 @@ export default {
           @click="handleBack"
           class="back-link"
       >
-        <i class="pi pi-arrow-left"></i>
+        <i class="pi pi-arrow-left" aria-hidden="true"></i>
         <span>{{ backText || $t('rental.header.backToCatalog') }}</span>
       </button>
       <h1>{{ title }}</h1>

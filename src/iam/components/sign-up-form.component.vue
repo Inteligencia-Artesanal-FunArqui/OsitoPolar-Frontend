@@ -67,7 +67,7 @@ export default {
 <template>
   <form @submit.prevent="handleSubmit" class="sign-up-form">
     <div class="text-center mb-3">
-      <i class="pi pi-user-plus" style="font-size: 3rem; color: var(--op-brand);"></i>
+      <i class="pi pi-user-plus" style="font-size: 3rem; color: var(--op-brand);" aria-hidden="true"></i>
       <h3>{{ $t('auth.createTitle') }}</h3>
     </div>
 

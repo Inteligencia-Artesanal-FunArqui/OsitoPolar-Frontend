@@ -80,7 +80,7 @@ export default {
           <span class="period">/ {{ $t('rental.perMonth') }}</span>
         </div>
         <div class="availability">
-          <i class="pi pi-check-circle"></i>
+          <i class="pi pi-check-circle" aria-hidden="true"></i>
           <span>{{ $t('rental.unitsAvailable', { count: equipment.stock }, equipment.stock) }}</span>
         </div>
         <p class="description">{{ equipment.description }}</p>

@@ -268,8 +268,8 @@ export default {
         <span v-if="deletingEquipment" v-html="$t('equipment.deleteConfirmation', { name: deletingEquipment.name })"></span>
       </div>
       <template #footer>
-        <pv-button :label="$t('equipment.no')" icon="pi pi-times" severity="secondary" text @click="showDeleteDialog = false" />
-        <pv-button :label="$t('equipment.yes')" icon="pi pi-check" severity="danger" @click="confirmDelete" />
+        <pv-button :label="$t('equipment.keep')" severity="secondary" @click="showDeleteDialog = false" />
+        <pv-button :label="$t('equipment.deleteAction')" icon="pi pi-trash" severity="danger" @click="confirmDelete" />
       </template>
     </pv-dialog>
   </div>

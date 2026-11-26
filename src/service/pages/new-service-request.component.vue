@@ -86,8 +86,8 @@ export default {
         message: this.$t('service.form.confirmMessage'),
         header: this.$t('service.form.confirmSubmission'),
         icon: 'pi pi-exclamation-triangle',
-        acceptLabel: this.$t('service.yes'),
-        rejectLabel: this.$t('service.no'),
+        acceptLabel: this.$t('service.form.confirmSend'),
+        rejectLabel: this.$t('service.form.keepEditing'),
         accept: async () => {
           try {
 

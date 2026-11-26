@@ -55,8 +55,9 @@ export default {
         message: this.$t('technicians.confirmDelete', { name: technician.name }),
         header: this.$t('technicians.confirmDeleteHeader'),
         icon: 'pi pi-exclamation-triangle',
-        acceptLabel: this.$t('common.yes'),
-        rejectLabel: this.$t('common.no'),
+        acceptLabel: this.$t('technicians.deleteAction'),
+        rejectLabel: this.$t('technicians.keep'),
+        acceptProps: { severity: 'danger' },
         accept: async () => {
           try {
             await this.technicianService.deleteTechnician(technician.id);
@@ -112,7 +113,7 @@ export default {
           @click="viewTechnicianDetail(tech)"
           @keydown.enter="viewTechnicianDetail(tech)">
         <header class="technician-card__head">
-          <span class="technician-card__avatar" aria-hidden="true"><i class="pi pi-user"></i></span>
+          <span class="technician-card__avatar" aria-hidden="true"><i class="pi pi-user" aria-hidden="true"></i></span>
           <div class="technician-card__who">
             <h3>{{ tech.name }}</h3>
             <p>{{ tech.specialization }}</p>

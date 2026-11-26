@@ -55,7 +55,7 @@ export default {
         <div class="features-grid">
           <div class="feature-card">
             <div class="feature-icon">
-              <i class="pi pi-chart-line"></i>
+              <i class="pi pi-chart-line" aria-hidden="true"></i>
             </div>
             <h3>{{ $t('home.features.monitoring') }}</h3>
             <p>{{ $t('home.features.monitoringDesc') }}</p>
@@ -63,7 +63,7 @@ export default {
 
           <div class="feature-card">
             <div class="feature-icon">
-              <i class="pi pi-bell"></i>
+              <i class="pi pi-bell" aria-hidden="true"></i>
             </div>
             <h3>{{ $t('home.features.alerts') }}</h3>
             <p>{{ $t('home.features.alertsDesc') }}</p>
@@ -71,7 +71,7 @@ export default {
 
           <div class="feature-card">
             <div class="feature-icon">
-              <i class="pi pi-cog"></i>
+              <i class="pi pi-cog" aria-hidden="true"></i>
             </div>
             <h3>{{ $t('home.features.management') }}</h3>
             <p>{{ $t('home.features.managementDesc') }}</p>

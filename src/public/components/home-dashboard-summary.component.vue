@@ -79,7 +79,7 @@ export default {
     <div class="equipment-section">
       <div class="section-header" role="link" tabindex="0" @click="goToMyEquipment" @keydown.enter="goToMyEquipment">
         <h2 class="section-title">{{ $t('home.dashboard.myEquipment') }}</h2>
-        <i class="pi pi-arrow-right"></i>
+        <i class="pi pi-arrow-right" aria-hidden="true"></i>
       </div>
 
       <div class="equipment-grid">
@@ -88,7 +88,7 @@ export default {
         </div>
 
         <div v-else-if="featuredUserEquipment.length === 0" class="empty-state">
-          <i class="pi pi-inbox"></i>
+          <i class="pi pi-inbox" aria-hidden="true"></i>
           <p>{{ $t('home.dashboard.noEquipment') }}</p>
           <button @click="$router.push('/equipment/new')" class="add-equipment-btn">
             {{ $t('home.dashboard.addEquipment') }}
@@ -127,7 +127,7 @@ export default {
     <div class="equipment-section">
       <div class="section-header" role="link" tabindex="0" @click="goToRentalCatalog" @keydown.enter="goToRentalCatalog">
         <h2 class="section-title">{{ $t('home.dashboard.rentEquipment') }}</h2>
-        <i class="pi pi-arrow-right"></i>
+        <i class="pi pi-arrow-right" aria-hidden="true"></i>
       </div>
 
       <div class="equipment-grid">
@@ -136,7 +136,7 @@ export default {
         </div>
 
         <div v-else-if="featuredRentalEquipment.length === 0" class="empty-state">
-          <i class="pi pi-inbox"></i>
+          <i class="pi pi-inbox" aria-hidden="true"></i>
           <p>{{ $t('home.dashboard.noRentalEquipment') }}</p>
         </div>
 
