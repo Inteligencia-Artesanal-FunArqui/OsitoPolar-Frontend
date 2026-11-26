@@ -18,6 +18,63 @@
       "addEquipment": "Agregar equipo",
       "noRentalEquipment": "No hay equipos disponibles para alquiler",
       "available": "Disponible"
+    },
+    "hero": {
+      "title": "Tus cámaras de frío bajo control, antes de que se pierda la mercadería",
+      "lead": "OsitoPolar vigila la temperatura de tus equipos de refrigeración, te avisa cuando algo se sale de rango y te conecta con un técnico para repararlo.",
+      "sales": "Hablar con ventas",
+      "demoNote": "Esta es una demostración con datos de ejemplo.",
+      "ositoLabel": "Osito, la mascota de OsitoPolar, saludando"
+    },
+    "fleet": {
+      "title": "Así se ve tu flota",
+      "sample": "Ejemplo ilustrativo",
+      "ok": "En rango",
+      "warm": "Sobre el máximo",
+      "units": {
+        "frozen": "Cámara de congelados",
+        "dairy": "Vitrina de lácteos",
+        "meat": "Cámara de carnes"
+      },
+      "alertTitle": "Cámara de carnes sobre el máximo",
+      "alertText": "Marca más de 4 °C. Revisa la puerta y crea una orden de trabajo si sigue subiendo."
+    },
+    "how": {
+      "title": "De la alerta al técnico, sin llamadas de por medio",
+      "register": {
+        "title": "Registra tus equipos",
+        "text": "Agrega cada cámara o vitrina y define el rango de temperatura que debe mantener."
+      },
+      "alert": {
+        "title": "Recibe el aviso a tiempo",
+        "text": "Si un equipo se sale de rango, la alerta aparece en tu panel con el nombre del equipo."
+      },
+      "service": {
+        "title": "Pide el servicio",
+        "text": "Crea la solicitud y la empresa de servicio asigna un técnico con su orden de trabajo."
+      }
+    },
+    "roles": {
+      "title": "Cada rol ve lo que necesita para trabajar",
+      "owner": {
+        "title": "Dueños de equipos",
+        "text": "Tu negocio depende del frío. Mira el estado de cada equipo y actúa antes de que falle.",
+        "p1": "Estado y temperatura de todos tus equipos en un panel.",
+        "p2": "Solicitudes de servicio y su avance.",
+        "p3": "Alquiler de equipos y planes de suscripción."
+      },
+      "provider": {
+        "title": "Empresas de servicio",
+        "text": "Recibe solicitudes, asigna técnicos y sigue cada orden de trabajo hasta cerrarla."
+      },
+      "technician": {
+        "title": "Técnicos",
+        "text": "Un portal pensado para el celular, con tu jornada, tus órdenes y los equipos asignados."
+      }
+    },
+    "closing": {
+      "title": "¿Quieres ver tus equipos en un solo lugar?",
+      "text": "Inicia sesión o escríbenos y te contamos cómo empezar."
     }
   },
   "equipment": {
@@ -915,7 +972,8 @@
     "work-orders-list": "Órdenes de trabajo",
     "new-work-order": "Nueva orden de trabajo",
     "technician-list": "Técnicos",
-    "not-found": "Página no encontrada"
+    "not-found": "Página no encontrada",
+    "signed-out": "Hasta pronto"
   },
   "about": {
     "title": "Sobre OsitoPolar",
@@ -926,9 +984,12 @@
     "vision": "Ser la empresa líder en gestión y mantenimiento de equipos de refrigeración, empezando en Lima y llegando pronto a más lugares del Perú."
   },
   "notFound": {
-    "title": "Página no encontrada",
-    "message": "La ruta {path} no existe o ya no está disponible.",
-    "goHome": "Ir al inicio"
+    "title": "Esta página se derritió",
+    "message": "No encontramos {path}. Puede que el enlace haya cambiado o ya no exista.",
+    "goHome": "Ir al inicio",
+    "goDashboard": "Ir al panel",
+    "goTechnician": "Ir a mi jornada",
+    "ositoLabel": "Osito perdido con un mapa"
   },
   "analytics": {
     "title": "Analítica de {name}",
@@ -1062,5 +1123,41 @@
     "success": "Listo",
     "warning": "Atención",
     "danger": "Crítico"
+  },
+  "signedOut": {
+    "title": "¡Hasta pronto, {name}!",
+    "titleAnon": "¡Hasta pronto!",
+    "text": "Cerraste sesión. Te llevamos al inicio.",
+    "skip": "Ir al inicio ahora",
+    "ositoLabel": "Osito despidiéndose"
+  },
+  "signIn": {
+    "failedInline": "No pudimos iniciar sesión. Revisa tu usuario y contraseña e inténtalo de nuevo.",
+    "ositoLabel": "Osito, la mascota de OsitoPolar"
+  },
+  "contactForm": {
+    "title": "Escríbenos",
+    "intro": "Cuéntanos qué necesitas. Se abrirá tu app de correo con el mensaje listo para enviar.",
+    "name": "Nombre",
+    "email": "Correo electrónico",
+    "message": "Mensaje",
+    "send": "Preparar mensaje",
+    "required": "Este campo es obligatorio.",
+    "emailInvalid": "Escribe un correo válido, por ejemplo nombre@empresa.com.",
+    "summary": "Revisa {count} campo(s) antes de continuar.",
+    "subject": "Consulta desde OsitoPolar",
+    "successTitle": "Mensaje listo",
+    "successText": "Abrimos tu app de correo con el mensaje para contacto@coolfreeze.com. Solo falta enviarlo.",
+    "again": "Escribir otro mensaje"
+  },
+  "nav2": {
+    "confirmHeader": "Cerrar sesión",
+    "confirmMessage": "¿Quieres cerrar sesión? Tendrás que iniciar sesión de nuevo para ver tus equipos.",
+    "menuClose": "Cerrar menú"
+  },
+  "about2": {
+    "who": "Qué hacemos",
+    "whoText": "Reunimos en un solo lugar el monitoreo de equipos, las solicitudes de servicio y el trabajo de los técnicos.",
+    "cta": "¿Hablamos?"
   }
 }

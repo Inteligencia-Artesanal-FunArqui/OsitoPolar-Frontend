@@ -199,9 +199,13 @@ app.use(i18n)
     .use(router)
     .mount('#app');
 
-// toasts default to a 5s life unless the call sets its own (or sticky: true)
+// toasts: success/info default to a 5s life; error/warn stay until dismissed so they are never missed
 const toastApi = app.config.globalProperties.$toast;
 const addToast = toastApi.add.bind(toastApi);
-toastApi.add = (message) => addToast(message.sticky ? message : { ...message, life: message.life ?? 5000 });
+toastApi.add = (message) => {
+    if (!message || typeof message !== 'object') return;
+    if (message.severity === 'error' || message.severity === 'warn') return addToast({ ...message, life: undefined, sticky: true });
+    return addToast(message.sticky ? message : { ...message, life: message.life ?? 5000 });
+};
 const authStore = useAuthStore();
 authStore.initializeAuth();

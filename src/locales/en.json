@@ -18,6 +18,63 @@
       "addEquipment": "Add Equipment",
       "noRentalEquipment": "No equipment available for rent",
       "available": "Available"
+    },
+    "hero": {
+      "title": "Keep your cold rooms under control before stock is lost",
+      "lead": "OsitoPolar watches the temperature of your refrigeration equipment, warns you when something drifts out of range and connects you with a technician to fix it.",
+      "sales": "Talk to sales",
+      "demoNote": "This is a demo with sample data.",
+      "ositoLabel": "Osito, the OsitoPolar mascot, waving"
+    },
+    "fleet": {
+      "title": "This is your fleet",
+      "sample": "Illustrative example",
+      "ok": "In range",
+      "warm": "Above maximum",
+      "units": {
+        "frozen": "Freezer room",
+        "dairy": "Dairy display case",
+        "meat": "Meat cold room"
+      },
+      "alertTitle": "Meat cold room above maximum",
+      "alertText": "It reads over 4 °C. Check the door and create a work order if it keeps rising."
+    },
+    "how": {
+      "title": "From alert to technician, no phone calls in between",
+      "register": {
+        "title": "Register your equipment",
+        "text": "Add each cold room or display case and set the temperature range it must hold."
+      },
+      "alert": {
+        "title": "Get the warning in time",
+        "text": "If a unit drifts out of range, the alert shows up on your dashboard with the unit name."
+      },
+      "service": {
+        "title": "Request service",
+        "text": "Create the request and the service company assigns a technician with a work order."
+      }
+    },
+    "roles": {
+      "title": "Each role sees what it needs to work",
+      "owner": {
+        "title": "Equipment owners",
+        "text": "Your business depends on cold. See the state of every unit and act before it fails.",
+        "p1": "Status and temperature of all your units on one dashboard.",
+        "p2": "Service requests and their progress.",
+        "p3": "Equipment rental and subscription plans."
+      },
+      "provider": {
+        "title": "Service companies",
+        "text": "Receive requests, assign technicians and follow each work order until it is closed."
+      },
+      "technician": {
+        "title": "Technicians",
+        "text": "A phone-first portal with your day, your orders and the equipment assigned to you."
+      }
+    },
+    "closing": {
+      "title": "Want to see your equipment in one place?",
+      "text": "Sign in or write to us and we will tell you how to get started."
     }
   },
   "equipment": {
@@ -915,7 +972,8 @@
     "work-orders-list": "Work orders",
     "new-work-order": "New work order",
     "technician-list": "Technicians",
-    "not-found": "Page not found"
+    "not-found": "Page not found",
+    "signed-out": "See you soon"
   },
   "about": {
     "title": "About OsitoPolar",
@@ -926,9 +984,12 @@
     "vision": "To be the leading company in refrigeration equipment management and maintenance, starting in Lima and soon expanding to more places in Peru."
   },
   "notFound": {
-    "title": "Page not found",
-    "message": "The path {path} does not exist or is no longer available.",
-    "goHome": "Go to home"
+    "title": "This page melted",
+    "message": "We could not find {path}. The link may have changed or no longer exists.",
+    "goHome": "Go to home",
+    "goDashboard": "Go to dashboard",
+    "goTechnician": "Go to my day",
+    "ositoLabel": "Osito lost with a map"
   },
   "analytics": {
     "title": "{name} analytics",
@@ -1062,5 +1123,41 @@
     "success": "Done",
     "warning": "Warning",
     "danger": "Critical"
+  },
+  "signedOut": {
+    "title": "See you soon, {name}!",
+    "titleAnon": "See you soon!",
+    "text": "You are signed out. Taking you home.",
+    "skip": "Go home now",
+    "ositoLabel": "Osito saying goodbye"
+  },
+  "signIn": {
+    "failedInline": "We could not sign you in. Check your username and password and try again.",
+    "ositoLabel": "Osito, the OsitoPolar mascot"
+  },
+  "contactForm": {
+    "title": "Write to us",
+    "intro": "Tell us what you need. Your email app will open with the message ready to send.",
+    "name": "Name",
+    "email": "Email",
+    "message": "Message",
+    "send": "Prepare message",
+    "required": "This field is required.",
+    "emailInvalid": "Enter a valid email, for example name@company.com.",
+    "summary": "Check {count} field(s) before continuing.",
+    "subject": "Inquiry from OsitoPolar",
+    "successTitle": "Message ready",
+    "successText": "We opened your email app with the message for contacto@coolfreeze.com. It only needs to be sent.",
+    "again": "Write another message"
+  },
+  "nav2": {
+    "confirmHeader": "Sign out",
+    "confirmMessage": "Do you want to sign out? You will need to sign in again to see your equipment.",
+    "menuClose": "Close menu"
+  },
+  "about2": {
+    "who": "What we do",
+    "whoText": "We bring equipment monitoring, service requests and technician work together in one place.",
+    "cta": "Shall we talk?"
   }
 }

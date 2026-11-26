@@ -24,6 +24,7 @@ const EquipmentAnalyticsComponent = () => import('../analytics/pages/equipment-a
 const NewServiceRequestComponent = () => import('../service/pages/new-service-request.component.vue');
 const ServiceRequestListComponent = () => import('../service/pages/service-request-list.component.vue');
 const NotificationsComponent   = () => import('../notifications/pages/notifications.component.vue');
+const SignedOutPage            = () => import('../public/pages/signed-out.page.vue');
 const PageNotFoundComponent    = () => import('../public/pages/page-not-found.component.vue');
 const RentalCatalogComponent   = () => import('../rental/pages/rental-catalog.page.vue');
 const RentalCheckoutComponent  = () => import('../rental/pages/rental-checkout.page.vue');
@@ -69,6 +70,13 @@ const routes = [
         name: 'sign-in',
         component: SignInPage,
         meta: { title: 'Sign In', requiresAuth: false }
+    },
+    {
+        // goodbye screen after signing out (public, bare shell)
+        path: '/signed-out',
+        name: 'signed-out',
+        component: SignedOutPage,
+        meta: { title: 'Signed out', requiresAuth: false, bare: true }
     },
     {
         path: '/contact',

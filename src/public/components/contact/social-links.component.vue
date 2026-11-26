@@ -34,86 +34,42 @@ export default {
 </script>
 
 <style scoped>
-.social-links {
-  flex: 1;
-  min-width: 0;
-  background: var(--op-surface-muted);
-  padding: 2rem;
-  border-radius: 12px;
-  box-shadow: var(--op-clay-1);
-}
+.social-links { min-width: 0; }
 
 h2 {
-  margin-top: 0;
-  margin-bottom: 1.5rem;
-  color: var(--op-text);
-  font-size: 1.5rem;
-  text-align: center;
+  margin: 0 0 var(--op-space-3);
+  color: var(--op-text-strong);
+  font-family: var(--op-font-ui);
+  font-size: var(--op-text-base);
+  font-weight: 800;
 }
 
 .social-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 1rem;
-  margin-bottom: 2rem;
+  gap: var(--op-space-3);
 }
 
+/* flat outlined links: the icon and the label tell the networks apart */
 .social-item {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 1rem;
-  border-radius: 8px;
-  color: var(--op-on-primary);
+  gap: var(--op-space-3);
+  min-height: 48px;
+  padding: 0 var(--op-space-4);
+  border: 1px solid var(--op-border-strong);
+  border-radius: var(--op-radius-md);
+  background: var(--op-field);
+  color: var(--op-brand-strong);
+  font-weight: 700;
   text-decoration: none;
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition: background-color 0.15s ease-out, border-color 0.15s ease-out;
 }
 
-.social-item:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--op-clay-2);
-}
-
-/* one flat glacier fill for every network; the icon and the label tell them apart */
-.facebook,
-.twitter,
-.linkedin,
-.instagram {
-  background: var(--op-brand);
-}
-
-.social-item:hover { background: var(--op-brand-hover); }
-
-.social-item i {
-  font-size: 1.5rem;
-}
-
-.qr-code {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-top: 2rem;
-  text-align: center;
-}
-
-.qr-code img {
-  width: 150px;
-  height: 150px;
-  border: 1px solid var(--op-border);
-  border-radius: 8px;
-  padding: 0.5rem;
-  background: var(--op-surface);
-  margin-bottom: 1rem;
-}
-
-.qr-code p {
-  color: var(--op-text-muted);
-  margin: 0;
-}
+.social-item:hover { background: var(--op-clay-tint); border-color: var(--op-brand); }
+.social-item i { font-size: 1.2rem; }
 
 @media (max-width: 500px) {
-  .social-grid {
-    grid-template-columns: 1fr;
-  }
+  .social-grid { grid-template-columns: 1fr; }
 }
 </style>

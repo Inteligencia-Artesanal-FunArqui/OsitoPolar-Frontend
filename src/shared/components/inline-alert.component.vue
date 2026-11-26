@@ -19,9 +19,17 @@ export default {
   emits: ['action', 'dismiss'],
   data() { return { open: true }; },
   computed: {
-    icon() { return ICONS[this.severity] || ICONS.info; },
-    role() { return this.severity === 'danger' || this.severity === 'warning' ? 'alert' : 'status'; },
-    canDismiss() { return this.dismissible && this.severity !== 'danger'; }
+    // unknown severity falls back to info so the label, icon and colours stay consistent
+    sev() { return ICONS[this.severity] ? this.severity : 'info'; },
+    icon() { return ICONS[this.sev]; },
+    role() { return this.sev === 'danger' || this.sev === 'warning' ? 'alert' : 'status'; },
+    canDismiss() { return this.dismissible && this.sev !== 'danger'; }
+  },
+  watch: {
+    // new content deserves a fresh look: bring a dismissed alert back
+    title() { this.open = true; },
+    message() { this.open = true; },
+    severity() { this.open = true; }
   },
   methods: {
     dismiss() { this.open = false; this.$emit('dismiss'); }
@@ -31,12 +39,12 @@ export default {
 
 <template>
   <transition name="op-alert" appear>
-    <div v-if="open" :class="['op-alert', `op-alert--${severity}`]" :role="role">
+    <div v-if="open" :class="['op-alert', `op-alert--${sev}`]" :role="role">
       <op-osito-mascot v-if="mascot" state="alarm" :size="40" />
       <i v-else :class="['op-alert__icon', icon]" aria-hidden="true"></i>
       <div class="op-alert__body">
         <p class="op-alert__title">
-          <span class="op-alert__sev">{{ $t(`alert.${severity}`) }}</span>
+          <span class="op-alert__sev">{{ $t(`alert.${sev}`) }}</span>
           <template v-if="title"> · {{ title }}</template>
         </p>
         <p v-if="message || $slots.default" class="op-alert__text"><slot>{{ message }}</slot></p>

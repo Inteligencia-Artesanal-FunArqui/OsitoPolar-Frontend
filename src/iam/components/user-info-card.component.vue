@@ -119,14 +119,9 @@ export default {
         rejectLabel: this.$t('profile.staySignedIn'),
         acceptProps: { severity: 'danger' },
         accept: () => {
+          const name = this.authStore.user?.username;
           this.authStore.signOut();
-          this.$toast.add({
-            severity: 'success',
-            summary: this.$t('nav.signedOutTitle'),
-            detail: this.$t('nav.signedOutDetail'),
-            life: 3000
-          });
-          this.$router.push('/home');
+          this.$router.push({ name: 'signed-out', state: { name } });
         }
       });
     }

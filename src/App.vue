@@ -9,8 +9,8 @@ import FooterComponent from "./public/components/footer-content.component.vue";
 export default {
   name: 'App',
   components: { Navbar, FooterComponent },
-  // the technician portal ships its own shell, so the owner/provider chrome stays out of its way
-  computed: { ownShell() { return this.$route.meta?.role === 'technician'; } }
+  // the technician portal and the signed-out goodbye ship their own shell, so the owner/provider chrome stays out of its way
+  computed: { ownShell() { return this.$route.meta?.role === 'technician' || this.$route.meta?.bare === true; } }
 }
 </script>
 

@@ -69,6 +69,12 @@ export default {
     },
     mobileMenuOpen(open) {
       document.body.classList.toggle('mobile-menu-open', open);
+      if (open) {
+        this.$nextTick(() => this.focusables()[0]?.focus());
+      } else {
+        // hand focus back to the button that opened the sheet
+        this.$refs.hamburger?.$el?.focus();
+      }
     }
   },
   mounted() {
@@ -92,8 +98,23 @@ export default {
       return item.match.some(prefix => path === prefix || path.startsWith(prefix.endsWith('/') ? prefix : `${prefix}/`));
     },
 
+    focusables() {
+      const sheet = this.$refs.sheet;
+      return sheet ? [...sheet.querySelectorAll('a[href], button:not([disabled])')] : [];
+    },
+
     onKeydown(event) {
-      if (event.key === 'Escape') this.mobileMenuOpen = false;
+      if (!this.mobileMenuOpen) return;
+      if (event.key === 'Escape') { this.mobileMenuOpen = false; return; }
+      // keep Tab inside the sheet while it is open
+      if (event.key === 'Tab') {
+        const items = this.focusables();
+        if (!items.length) return;
+        const first = items[0], last = items[items.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+        else if (!this.$refs.sheet.contains(document.activeElement)) { event.preventDefault(); first.focus(); }
+      }
     },
 
     toggleMobileMenu() {
@@ -113,15 +134,21 @@ export default {
     },
 
     handleSignOut() {
-      authService.signOut();
-      this.checkAuth();
-      this.$toast.add({
-        severity: 'success',
-        summary: this.$t('nav.signedOutTitle'),
-        detail: this.$t('nav.signedOutDetail'),
-        life: 3000
+      this.mobileMenuOpen = false;
+      this.$confirm.require({
+        header: this.$t('nav2.confirmHeader'),
+        message: this.$t('nav2.confirmMessage'),
+        icon: 'pi pi-sign-out',
+        acceptLabel: this.$t('profile.signOutAction'),
+        rejectLabel: this.$t('profile.staySignedIn'),
+        acceptProps: { severity: 'danger' },
+        accept: () => {
+          const name = this.currentUser?.username;
+          authService.signOut();
+          this.checkAuth();
+          this.$router.push({ name: 'signed-out', state: { name } });
+        }
       });
-      this.$router.push('/home');
     },
 
     toggleUserMenu(event) {
@@ -140,8 +167,14 @@ export default {
     <a href="#main-content" class="skip-link">{{ $t('nav.skipToContent') }}</a>
     <div class="navbar">
       <router-link to="/home" class="navbar-brand" :aria-label="'OsitoPolar - ' + $t('nav.home')">
-        <svg class="logo-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
-          <path style="fill: var(--op-brand)" d="M14,15.25C14,15.11 13.89,15 13.75,15H13.5V10.37C13.5,10.23 13.39,10.12 13.25,10.12H10.75C10.61,10.12 10.5,10.23 10.5,10.37V15H10.25C10.11,15 10,15.11 10,15.25V18.5C10,18.64 10.11,18.75 10.25,18.75H13.75C13.89,18.75 14,18.64 14,18.5V15.25M12,9.25C12.83,9.25 13.5,8.58 13.5,7.75C13.5,6.92 12.83,6.25 12,6.25C11.17,6.25 10.5,6.92 10.5,7.75C10.5,8.58 11.17,9.25 12,9.25M16.08,16.22C15.8,15.94 15.36,15.94 15.08,16.22L12,19.29L8.92,16.22C8.64,15.94 8.2,15.94 7.92,16.22C7.65,16.5 7.65,16.93 7.92,17.21L11.5,20.79C11.7,21 12.3,21 12.5,20.79L16.07,17.22C16.35,16.94 16.35,16.5 16.08,16.22Z" />
+        <svg class="logo-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="38" height="38" aria-hidden="true" focusable="false">
+          <circle cx="9" cy="10" r="6" fill="#F6FAFD" stroke="#1F5F8B" stroke-width="2" /><circle cx="9" cy="10" r="2.6" fill="#A3C8DF" />
+          <circle cx="31" cy="10" r="6" fill="#F6FAFD" stroke="#1F5F8B" stroke-width="2" /><circle cx="31" cy="10" r="2.6" fill="#A3C8DF" />
+          <ellipse cx="20" cy="22" rx="16" ry="14.5" fill="#F6FAFD" stroke="#1F5F8B" stroke-width="2" />
+          <ellipse cx="20" cy="27" rx="7" ry="5" fill="#fff" stroke="#1F5F8B" stroke-width="1.6" />
+          <ellipse cx="20" cy="25" rx="2.6" ry="1.9" fill="#12303F" />
+          <circle cx="13.5" cy="19" r="2" fill="#12303F" /><circle cx="26.5" cy="19" r="2" fill="#12303F" />
+          <path d="M14 33 Q20 37 26 33 L25 36 Q20 39 15 36 Z" fill="#3F83AE" />
         </svg>
         <span class="logo-text">
           <span class="company-name">OsitoPolar</span>
@@ -150,6 +183,7 @@ export default {
       </router-link>
 
       <pv-button
+          ref="hamburger"
           icon="pi pi-bars"
           class="p-button-text hamburger-button"
           @click="toggleMobileMenu"
@@ -231,7 +265,7 @@ export default {
 
     <transition name="slide">
       <div v-if="mobileMenuOpen" class="mobile-menu-backdrop" @click="closeMobileMenu">
-        <div class="mobile-menu-drawer" role="dialog" aria-modal="true" :aria-label="$t('mobile.menu')" @click.stop>
+        <div class="mobile-menu-drawer" ref="sheet" role="dialog" aria-modal="true" :aria-label="$t('mobile.menu')" @click.stop>
           <div class="mobile-menu-header">
             <h3>{{ $t('mobile.menu') }}</h3>
             <pv-button icon="pi pi-times"
@@ -319,7 +353,8 @@ export default {
 <style scoped>
 .navbar-container {
   background-color: var(--op-surface);
-  box-shadow: var(--op-shadow-sm);
+  border-bottom: 1px solid var(--op-border);
+  box-shadow: var(--op-clay-1);
   position: sticky;
   top: 0;
   z-index: 100;
@@ -355,7 +390,7 @@ export default {
 }
 
 .logo-text { display: flex; flex-direction: column; }
-.company-name { font-size: 1.4rem; font-weight: 700; color: var(--op-brand); line-height: 1.1; }
+.company-name { font-family: var(--op-font-display); font-size: 1.35rem; font-weight: 600; color: var(--op-brand-strong); line-height: 1.1; }
 .company-slogan { font-size: 0.68rem; color: var(--op-text-muted); }
 
 .desktop-menu-container {
@@ -377,10 +412,14 @@ export default {
   text-decoration: none;
   font-weight: 500;
   font-size: 0.92rem;
-  padding: 0.5rem 0.55rem;
-  border-radius: var(--op-radius-sm);
+  padding: 0.4rem 0.8rem;
+  border-radius: var(--op-radius-pill);
   white-space: nowrap;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: background-color 0.15s ease-out, color 0.15s ease-out, box-shadow 0.15s ease-out;
 }
 .menu-item--button {
   background: none;
@@ -389,15 +428,7 @@ export default {
   font-family: inherit;
 }
 .menu-item:hover { color: var(--op-brand); background: var(--op-brand-soft); }
-.menu-item.is-active { color: var(--op-brand); background: var(--op-brand-soft); font-weight: 600; }
-.menu-item.is-active::after {
-  content: '';
-  position: absolute;
-  left: 0.55rem; right: 0.55rem; bottom: 0.15rem;
-  height: 2px;
-  background: var(--op-brand);
-  border-radius: 2px;
-}
+.menu-item.is-active { color: var(--op-brand-strong); background: var(--op-clay-tint); box-shadow: var(--op-clay-pressed); font-weight: 700; }
 
 .navbar-actions {
   display: flex;
@@ -426,7 +457,6 @@ export default {
   inset: 0;
   background-color: var(--op-scrim);
   z-index: 999;
-  backdrop-filter: blur(2px);
 }
 
 .mobile-menu-drawer {
@@ -437,10 +467,11 @@ export default {
   max-width: 88vw;
   height: 100dvh;
   background-color: var(--op-surface);
-  box-shadow: var(--op-clay-2);
+  box-shadow: var(--op-clay-3);
   overflow-y: auto;
   z-index: 1000;
   border: 1px solid var(--op-border-strong);
+  border-radius: var(--op-radius-xl) 0 0 var(--op-radius-xl);
 }
 
 .mobile-menu-header {
@@ -450,7 +481,7 @@ export default {
   padding: 1rem 1.25rem;
   border-bottom: 1px solid var(--op-border);
 }
-.mobile-menu-header h3 { margin: 0; color: var(--op-brand); font-size: 1.15rem; }
+.mobile-menu-header h3 { margin: 0; font-family: var(--op-font-display); color: var(--op-brand-strong); font-size: 1.15rem; }
 
 .mobile-nav { padding: 0.5rem 0; }
 
@@ -459,8 +490,6 @@ export default {
   padding: 0 1.5rem;
   color: var(--op-text-muted);
   font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
 }
 
 .mobile-menu-item {
@@ -468,6 +497,7 @@ export default {
   align-items: center;
   gap: var(--op-space-3);
   padding: 0.8rem 1.5rem;
+  min-height: 48px;
   color: var(--op-text);
   text-decoration: none;
   font-size: 1rem;
@@ -475,10 +505,13 @@ export default {
 }
 .mobile-menu-item:hover { background-color: var(--op-surface-muted); color: var(--op-brand); }
 .mobile-menu-item.is-active {
-  background-color: var(--op-brand-soft);
+  background-color: var(--op-clay-tint);
   color: var(--op-brand-strong);
   font-weight: 700;
   box-shadow: var(--op-clay-pressed);
+  border-radius: var(--op-radius-pill);
+  margin: 0 var(--op-space-3);
+  padding-left: var(--op-space-4);
 }
 .menu-icon { font-size: 1rem; width: 1.25rem; text-align: center; }
 
@@ -489,8 +522,6 @@ export default {
   margin: 0 0 0.75rem 0;
   color: var(--op-text-muted);
   font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
 }
 
 .mobile-action-button {

@@ -27,8 +27,9 @@ export default {
       return item.exact ? path === item.to : path === item.prefix || path.startsWith(item.prefix + '/');
     },
     signOut() {
+      const name = this.user?.username;
       authService.signOut();
-      this.$router.push('/sign-in');
+      this.$router.push({ name: 'signed-out', state: { name } });
     }
   }
 };
