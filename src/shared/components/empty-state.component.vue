@@ -8,7 +8,9 @@ export default {
     title: { type: String, default: '' },
     message: { type: String, default: '' },
     // sleep = nothing to show yet, search = no results for the current filter
-    mascot: { type: String, default: 'sleep' }
+    mascot: { type: String, default: 'sleep' },
+    // a not-found page has no other heading, so it can promote the title to h1
+    headingTag: { type: String, default: 'h2' }
   }
 };
 </script>
@@ -16,7 +18,7 @@ export default {
 <template>
   <div class="op-state op-state--empty">
     <op-osito-mascot :state="mascot" :size="132" />
-    <h2 class="op-state__title">{{ title || $t('state.emptyTitle') }}</h2>
+    <component :is="headingTag" class="op-state__title">{{ title || $t('state.emptyTitle') }}</component>
     <p v-if="message" class="op-state__text">{{ message }}</p>
     <div v-if="$slots.default" class="op-state__action"><slot /></div>
   </div>

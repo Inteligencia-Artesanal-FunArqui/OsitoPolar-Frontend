@@ -35,7 +35,7 @@ export default {
 <style scoped>
 .op-page-header { margin-bottom: var(--op-space-6); }
 .op-page-header__back {
-  display: inline-flex; align-items: center; gap: var(--op-space-2);
+  display: inline-flex; align-items: center; min-height: 44px; gap: var(--op-space-2);
   margin-bottom: var(--op-space-3);
   color: var(--op-brand); font-weight: 500; font-size: 0.9rem; text-decoration: none;
 }

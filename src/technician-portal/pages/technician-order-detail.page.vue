@@ -84,7 +84,7 @@ export default {
 
     <op-loading-state v-if="loading && !order" :label="$t('technician.common.loading')" />
     <op-error-state v-else-if="failed" :title="$t('technician.common.errorTitle')" :message="$t('technician.common.errorMessage')" @retry="load" />
-    <op-empty-state v-else-if="!order" mascot="search" :title="$t('technician.detail.title')" :message="$t('technician.detail.notFound')" />
+    <op-empty-state v-else-if="!order" heading-tag="h1" mascot="search" :title="$t('technician.detail.title')" :message="$t('technician.detail.notFound')" />
 
     <template v-else>
       <section v-if="celebrate" class="tp-card finished" aria-live="polite">

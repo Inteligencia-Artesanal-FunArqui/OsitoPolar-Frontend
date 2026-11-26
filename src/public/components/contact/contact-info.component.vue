@@ -93,6 +93,7 @@ export default {
 }
 
 .contact-link {
+  display: inline-flex; align-items: center; min-height: 44px;
   color: var(--op-brand);
   font-weight: 700;
   text-underline-offset: 3px;

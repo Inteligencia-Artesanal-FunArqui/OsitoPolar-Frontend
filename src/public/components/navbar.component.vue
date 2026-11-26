@@ -385,7 +385,8 @@ export default {
   top: 0;
   background: var(--op-brand);
   color: var(--op-on-primary);
-  padding: 0.5rem 1rem;
+  padding: 0.75rem 1rem;
+  min-height: 44px;
   z-index: 2000;
 }
 .skip-link:focus { left: 0; }
@@ -406,6 +407,7 @@ export default {
   gap: var(--op-space-2);
   text-decoration: none;
   flex-shrink: 0;
+  min-height: 44px;
 }
 
 .logo-text { display: flex; flex-direction: column; }

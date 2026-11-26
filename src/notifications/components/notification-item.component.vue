@@ -99,7 +99,7 @@ export default {
 .sev { font-weight: 700; }
 .sev.sev-critical { color: var(--op-danger-text); }
 .sev.sev-warning { color: var(--op-warn-text); }
-.unit-link { color: var(--op-primary); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; min-height: 24px; }
+.unit-link { display: inline-flex; align-items: center; color: var(--op-primary); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; }
 @media (prefers-reduced-motion: reduce) { .dot.on { animation: none; } }
 @media (max-width: 520px) {
   .notification-item { flex-wrap: wrap; padding: var(--op-space-4); }

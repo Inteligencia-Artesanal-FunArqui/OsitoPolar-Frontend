@@ -50,7 +50,7 @@ import {
 import Chart from 'primevue/chart';
 
 import pinia from "./pinia.js";
-import { shouldShowToast, toastHistory } from "./shared/toast-gate.js";
+import { shouldShowToast, clearToastHistory, toastHistory } from "./shared/toast-gate.js";
 import router, { updateDocumentTitle } from "./router/index.js";
 import App from "./App.vue";
 
@@ -213,5 +213,10 @@ toastApi.add = (message) => {
     if (message.severity === 'error' || message.severity === 'warn') return addToast({ ...message, data, life: undefined, sticky: true });
     return addToast(message.sticky ? { ...message, data } : { ...message, data, life: message.life ?? 5000 });
 };
+// removing toasts by group / all fires no close event: forget their sticky slots too
+for (const name of ['removeGroup', 'removeAllGroups']) {
+    const original = toastApi[name]?.bind(toastApi);
+    if (original) toastApi[name] = (...args) => { toastHistory.list = clearToastHistory(); return original(...args); };
+}
 const authStore = useAuthStore();
 authStore.initializeAuth();

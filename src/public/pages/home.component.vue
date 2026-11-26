@@ -207,7 +207,7 @@ export default {
 .hero h1 { font-size: clamp(2rem, 1.2rem + 3.2vw, 3.4rem); line-height: 1.1; color: var(--op-brand-strong); max-width: 18ch; }
 .hero__lead { margin-top: var(--op-space-4); font-size: var(--op-text-lg); color: var(--op-text); max-width: 52ch; line-height: 1.6; }
 .hero__demo { margin-top: var(--op-space-4); font-size: var(--op-text-sm); color: var(--op-text-muted); }
-.hero__demo-link { color: var(--op-brand); font-weight: 700; text-underline-offset: 3px; }
+.hero__demo-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--op-brand); font-weight: 700; text-underline-offset: 3px; }
 
 .hero__visual { position: relative; padding-top: 96px; }
 .hero__osito { position: absolute; top: 0; right: 8%; z-index: 0; }

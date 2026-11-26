@@ -427,6 +427,17 @@ body .p-connected-overlay-enter-from { opacity: 0; transform: scale(0.96) transl
   outline-offset: 2px;
 }
 
+/* Aura drops the outline on enabled:focus for text fields (higher specificity): bring the 3px ring back */
+input.p-inputtext:enabled:focus-visible,
+textarea.p-textarea:enabled:focus-visible,
+.p-password-input:enabled:focus-visible,
+.p-inputnumber-input:enabled:focus-visible,
+.p-select:not(.p-disabled).p-focus,
+.op-wizard .input:focus-visible {
+  outline: 3px solid var(--op-focus-ring);
+  outline-offset: 2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto !important; }
   /* keep colour/opacity feedback, drop movement */
@@ -575,8 +586,9 @@ body .p-connected-overlay-enter-from { opacity: 0; transform: scale(0.96) transl
   .op-wizard .actions .btn, .op-wizard .actions .btn-outline { width: 100%; }
 }
 
-/* Icon-only PrimeVue buttons keep a 44x44 hit area */
-.p-button-icon-only { min-width: 44px; min-height: 44px; }
+/* every PrimeVue button keeps a 44px-tall hit area (small ones were 33px); icon-only ones 44x44 */
+.p-button { min-height: 44px; }
+.p-button-icon-only { min-width: 44px; }
 
 /* visually hidden but read by screen readers (status labels next to icons) */
 .op-sr-only {

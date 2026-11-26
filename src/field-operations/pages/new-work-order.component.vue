@@ -1,6 +1,7 @@
 <script>
 import { EquipmentService } from '../../equipment/services/equipment.service';
 import { WorkOrderService } from '../services/work-order.service';
+import { missingFields } from '../work-order-form.js';
 import { ServiceRequestService } from '../../service/services/service-request.service';
 export default {
   name: 'new-work-order',
@@ -42,14 +43,10 @@ export default {
     },
       // what still blocks "Continue" on each step, by field label (shown next to the disabled button)
     missingStep1() {
-      const f = this.formData;
-      return [[f.title, 'title'], [f.description, 'description'], [f.issueDetails, 'issueDetails']]
-          .filter(([v]) => !v).map(([, k]) => this.$t(`workOrders.form.${k}`));
+      return missingFields(1, this.formData).map((k) => this.$t(`workOrders.form.${k}`));
     },
     missingStep2() {
-      const f = this.formData;
-      return [[f.equipmentId, 'selectEquipment'], [f.serviceType, 'serviceType'], [f.scheduledDate, 'scheduledDate'], [f.timeSlot, 'availableTimeSlot']]
-          .filter(([v]) => !v).map(([, k]) => this.$t(`workOrders.form.${k}`));
+      return missingFields(2, this.formData).map((k) => this.$t(`workOrders.form.${k}`));
     },
     availableServiceRequests() {
       return this.serviceRequests;
@@ -304,7 +301,7 @@ export default {
         <button
             class="btn"
             @click="handleNext"
-            :disabled="missingStep2.length > 0 || !formData.priority"
+            :disabled="missingStep2.length > 0"
             :aria-describedby="missingStep2.length ? 'wo-missing-2' : null"
         >
           {{ $t('common.continue') }}

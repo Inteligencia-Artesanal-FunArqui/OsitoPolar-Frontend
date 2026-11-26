@@ -5,7 +5,7 @@
  */
 import Navbar from "./public/components/navbar.component.vue";
 import FooterComponent from "./public/components/footer-content.component.vue";
-import { dismissToast, toastHistory } from "./shared/toast-gate.js";
+import { dismissToast, toastIdFromClose, toastHistory } from "./shared/toast-gate.js";
 
 export default {
   name: 'App',
@@ -15,7 +15,7 @@ export default {
   computed: { ownShell() { return this.$route.meta?.role === 'technician' || this.$route.meta?.bare === true; } },
   methods: {
     // frees a sticky-toast slot when the user closes one
-    onToastClose({ message }) { if (message?.data?.tid) toastHistory.list = dismissToast(toastHistory.list, message.data.tid); }
+    onToastClose(event) { const id = toastIdFromClose(event); if (id !== null) toastHistory.list = dismissToast(toastHistory.list, id); }
   }
 }
 </script>

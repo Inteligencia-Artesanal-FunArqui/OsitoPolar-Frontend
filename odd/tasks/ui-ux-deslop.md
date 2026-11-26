@@ -1,7 +1,7 @@
 # Feature: ui-ux-deslop — Claymorphism redesign + UX fixes
 
 Locator: `odd/tasks/ui-ux-deslop.md` · Engram mirror: `odd/ui-ux-deslop/tasks` (project `emergentes`)
-Branch: `feat/ui-ux-deslop` (local repo, baseline `35e872b`) · Status: IN PROGRESS (approved 2026-11-26)
+Branch: `feat/ui-ux-deslop` (local repo, baseline `35e872b`) · Status: DONE (local branch, not pushed)
 
 ## Objective
 Replace the generic "AI slop" PrimeVue skin with a coherent clay + flat hybrid identity for OsitoPolar,
@@ -92,7 +92,7 @@ Inline SVG component `<osito-mascot :state>`; reduced-motion → static pose, no
 - [x] **T7 Rental, checkout, plans** — fix plan badge overlap + current-plan action, price colour (not red), checkout steps + success. Route: delegated writer.
 - [x] **T8 Technician portal** — keep structure, apply clay, bottom-nav padding fix, checklist motion. Route: delegated writer.
 - [x] **T9 Motion polish** — iemil-design-eng pass over all interactions (timing, easing, press states, reduced-motion verification). Route: delegated writer.
-- [ ] **T10 Re-audit + polish** — impeccable `audit` re-run (target ≥ 17/20), `detect` clean, screenshot pass, impeccable `polish`. Route: delegated verifier.
+- [x] **T10 Re-audit + polish** — impeccable `audit` re-run (target ≥ 17/20), `detect` clean, screenshot pass, impeccable `polish`. Route: delegated verifier.
 
 ## Acceptance criteria
 - `npm run build` passes; impeccable `detect` shows 0 slop findings on `src`.
@@ -122,6 +122,7 @@ RDD/native review: assess per commit when available; record outcome per task.
 - Review T8 (base f84b3fe..302ace0, medium, granted): APPROVED + acknowledged. Boundary = 302ace0. Advisory → T9: equipment-form must guard null ownerId (sign-in toast, no submit) + test; tests for sign-in guards skip submission; checklist optimistic rollback when reload fails.
 - T9 done (delegated writer, iemil-driven; 52 files). Evidence: RED 69/1 → GREEN 77/77 + build OK (parent re-ran); detect []; motion tokens (18 durations→3, 8 easings→2), hover-only lifts, press scale .98, View Transitions route fade + fallback, dialog .96→1; reduced-motion getAnimations() = 0 on landing/dashboard/technician; prefers-contrast:more flat; toast gate (dedupe 10s, max 3 sticky); requireUserId guard; checklist rollback; /signed-out redirect when authed; WO wizard gap + disabled hint; checkout toast dropped; dates 24h via formatWhen. Parent reviewed WO wizard shot.
 - Review T9 (base caa3d42..e8b972c, medium, granted): APPROVED + acknowledged. Boundary = e8b972c. Parent fixed inline: corrupted bell easing `var(--op-var(--op-ease-in)-out)`. Verified navbar signs out before routing to /signed-out (redirect-order advisory moot there; check technician layout + profile in T10). Advisory → T10: toast-gate sticky slot leak on programmatic removal (add TTL/expiry); WO step-2 priority missing from hint; dismissToast wiring + component guard tests.
+- T10 done (delegated auditor+polisher; 15 files). Evidence: RED (module not found) → GREEN 85/85 + build OK + detect [] (parent re-ran). Re-audit (impeccable rubric, separate agent from writers): 12/20 → 19/20 (A11y 4, Perf 3 [chunk warning, detail mini chart renders ~2s], Responsive 4, Theming 4, Integrity 4). Touch targets <44: dashboard 20/9 → 0/0; equipment 47/36 → 10/10 (stretched-link false positives). Console errors 0 on all routes. Remaining P3: English seed notification titles, unused files, signed-out capture mid-transition, landing role list uses thin left rules (parent noted). Screenshots: capturas-rediseno/final.
 
 ## Next step
-T10 re-audit + polish.
+User decides: delete unused location-map.component.vue + rental-loading-state.component.vue; connect to the real GitHub repo (add remote, rebase onto its main, open PR). Optional: chunk splitting for the build-size warning.

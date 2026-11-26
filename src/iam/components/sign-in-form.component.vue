@@ -72,7 +72,7 @@ export default {
 <template>
   <form @submit.prevent="handleSubmit" class="sign-in-form">
     <div class="form-header">
-      <h2>{{ $t('auth.signInTitle') }}</h2>
+      <h1>{{ $t('auth.signInTitle') }}</h1>
       <p class="form-subtitle">{{ $t('auth.signInSubtitle') }}</p>
     </div>
 
