@@ -193,7 +193,7 @@ export default {
   align-items: center;
   padding: 1rem 0;
   cursor: pointer;
-  transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out, box-shadow 0.18s ease-out, transform 0.18s ease-out, opacity 0.18s ease-out;
+  transition: background-color var(--op-dur-fast) var(--op-ease-out), color var(--op-dur-fast) var(--op-ease-out), border-color var(--op-dur-fast) var(--op-ease-out), box-shadow var(--op-dur-fast) var(--op-ease-out), transform var(--op-dur-fast) var(--op-ease-out), opacity var(--op-dur-fast) var(--op-ease-out);
   border-bottom: 2px solid transparent;
 }
 
@@ -205,23 +205,20 @@ export default {
   color: var(--op-brand);
 }
 
-.section-header:hover i {
-  transform: translateX(5px);
-  color: var(--op-brand);
-}
+@media (hover: hover) { .section-header:hover i { color: var(--op-brand); } }
 
 .section-title {
   color: var(--op-brand);
   font-size: 2rem;
   font-weight: 600;
   margin: 0;
-  transition: color 0.2s ease;
+  transition: color var(--op-dur-base) var(--op-ease-out);
 }
 
 .section-header i {
   font-size: 1.5rem;
   color: var(--op-text-muted);
-  transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out, box-shadow 0.18s ease-out, transform 0.18s ease-out, opacity 0.18s ease-out;
+  transition: background-color var(--op-dur-fast) var(--op-ease-out), color var(--op-dur-fast) var(--op-ease-out), border-color var(--op-dur-fast) var(--op-ease-out), box-shadow var(--op-dur-fast) var(--op-ease-out), transform var(--op-dur-fast) var(--op-ease-out), opacity var(--op-dur-fast) var(--op-ease-out);
 }
 
 .equipment-grid {
@@ -240,15 +237,15 @@ export default {
   box-shadow: var(--op-clay-2);
   overflow: hidden;
   cursor: pointer;
-  transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out, box-shadow 0.18s ease-out, transform 0.18s ease-out, opacity 0.18s ease-out;
+  transition: background-color var(--op-dur-fast) var(--op-ease-out), color var(--op-dur-fast) var(--op-ease-out), border-color var(--op-dur-fast) var(--op-ease-out), box-shadow var(--op-dur-fast) var(--op-ease-out), transform var(--op-dur-fast) var(--op-ease-out), opacity var(--op-dur-fast) var(--op-ease-out);
   border: 2px solid transparent;
 }
 
-.equipment-card:hover {
-  transform: translateY(-8px);
+@media (hover: hover) { .equipment-card:hover {
+  transform: translateY(-2px);
   box-shadow: var(--op-clay-3);
   border-color: var(--op-brand);
-}
+} }
 
 .card-image {
   position: relative;
@@ -385,13 +382,13 @@ export default {
   font-size: 1rem;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out, box-shadow 0.18s ease-out, transform 0.18s ease-out, opacity 0.18s ease-out;
+  transition: background-color var(--op-dur-fast) var(--op-ease-out), color var(--op-dur-fast) var(--op-ease-out), border-color var(--op-dur-fast) var(--op-ease-out), box-shadow var(--op-dur-fast) var(--op-ease-out), transform var(--op-dur-fast) var(--op-ease-out), opacity var(--op-dur-fast) var(--op-ease-out);
 }
 
-.add-equipment-btn:hover {
+@media (hover: hover) { .add-equipment-btn:hover {
   background: var(--op-brand-hover);
   transform: translateY(-2px);
-}
+} }
 
 /* Responsive */
 @media (max-width: 768px) {
@@ -409,9 +406,6 @@ export default {
     grid-template-columns: 1fr;
   }
 
-  .equipment-card:hover {
-    transform: translateY(-4px);
-  }
 }
 
 @media (max-width: 480px) {

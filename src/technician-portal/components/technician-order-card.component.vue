@@ -1,5 +1,5 @@
 <script>
-import { formatDateTime } from '../../shared/format.js';
+import { formatWhen } from '../../shared/format.js';
 import { checklistProgress } from '../order-view.js';
 
 /** @component TechnicianOrderCard - clay order card used by "Mi jornada" and "Mis órdenes". */
@@ -7,7 +7,7 @@ export default {
   name: 'TechnicianOrderCard',
   props: { order: { type: Object, required: true } },
   computed: {
-    when() { return this.order.scheduledDate ? formatDateTime(this.order.scheduledDate, this.$i18n.locale) : this.$t('technician.common.noDate'); },
+    when() { return this.order.scheduledDate ? formatWhen(this.order.scheduledDate, this.$i18n.locale) : this.$t('technician.common.noDate'); },
     progress() { return checklistProgress(this.order.checklist); },
     address() { return this.order.serviceAddress || this.order.equipment?.locationAddress || ''; }
   }
@@ -38,13 +38,13 @@ export default {
 </template>
 
 <style scoped>
-.tp-order { display: flex; flex-direction: column; gap: var(--op-space-2); text-decoration: none; color: inherit; transition: transform 0.18s ease-out, box-shadow 0.18s ease-out; }
-.tp-order:hover { transform: translateY(-2px); box-shadow: var(--op-clay-3); }
+.tp-order { display: flex; flex-direction: column; gap: var(--op-space-2); text-decoration: none; color: inherit; transition: transform var(--op-dur-fast) var(--op-ease-out), box-shadow var(--op-dur-fast) var(--op-ease-out); }
+@media (hover: hover) { .tp-order:hover { transform: translateY(-2px); box-shadow: var(--op-clay-3); } }
 .tp-order:active { transform: translateY(1px); box-shadow: var(--op-clay-pressed); }
 .tp-order__number { font-size: var(--op-text-sm); font-weight: 700; color: var(--op-text-muted); letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
 .tp-order__title { font-size: var(--op-text-lg); color: var(--op-text-strong); line-height: 1.3; }
 .tp-order__progress { display: inline-flex; align-items: center; gap: var(--op-space-2); font-size: var(--op-text-sm); color: var(--op-text); font-weight: 700; font-variant-numeric: tabular-nums; }
 .tp-order__bar { width: 56px; height: 8px; border-radius: 99px; background: var(--op-clay-tint); border: 1px solid var(--op-border-strong); overflow: hidden; }
-.tp-order__bar i { display: block; height: 100%; background: var(--op-brand); transform-origin: left; transition: transform 0.22s ease-out; }
+.tp-order__bar i { display: block; height: 100%; background: var(--op-brand); transform-origin: left; transition: transform var(--op-dur-base) var(--op-ease-out); }
 @media (prefers-reduced-motion: reduce) { .tp-order, .tp-order__bar i { transition: none; } .tp-order:hover { transform: none; } }
 </style>

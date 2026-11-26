@@ -40,6 +40,6 @@ export default {
 .notification-list { display: grid; gap: var(--op-space-6); }
 .group__title { font-family: var(--op-font-ui); font-size: var(--op-text-sm); font-weight: 800; color: var(--op-text-muted); margin-bottom: var(--op-space-2); }
 .nrow-item + .nrow-item { border-top: 1px solid var(--op-border); }
-.nrow-item { transition: background-color 0.28s ease-out; }
+.nrow-item { transition: background-color var(--op-dur-slow) var(--op-ease-out); }
 @media (prefers-reduced-motion: reduce) { .nrow-item { transition: none; } }
 </style>

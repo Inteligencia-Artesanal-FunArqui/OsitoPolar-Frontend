@@ -86,7 +86,7 @@ export default {
 .notification-item.unread { background: var(--op-clay-tint); }
 .notification-item.unread .title { font-weight: 800; }
 .dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 0.55rem; flex-shrink: 0; background: transparent; transform: scale(0); }
-.dot.on { background: var(--op-primary); transform: scale(1); animation: dot-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.dot.on { background: var(--op-primary); transform: scale(1); animation: dot-in var(--op-dur-base) var(--op-ease-out); }
 @keyframes dot-in { from { transform: scale(0); } }
 .notification-icon { font-size: 1.15rem; color: var(--op-text-muted); margin-top: 0.3rem; }
 .notification-icon.sev-critical { color: var(--op-danger-text); }

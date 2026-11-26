@@ -50,6 +50,7 @@ import {
 import Chart from 'primevue/chart';
 
 import pinia from "./pinia.js";
+import { shouldShowToast, toastHistory } from "./shared/toast-gate.js";
 import router, { updateDocumentTitle } from "./router/index.js";
 import App from "./App.vue";
 
@@ -155,7 +156,7 @@ const app = createApp(App);
 app.use(i18n)
     .use(pinia)
     .use(PrimeVue, {
-        ripple: true,
+        ripple: false, // decorative; press feedback comes from the clay :active state
         theme: {
             preset: OsitoPreset,
             // light-only app: this class is never applied, so dark mode stays off
@@ -199,13 +200,18 @@ app.use(i18n)
     .use(router)
     .mount('#app');
 
-// toasts: success/info default to a 5s life; error/warn stay until dismissed so they are never missed
+// toasts: success/info default to a 5s life; error/warn stay until dismissed so they are never missed.
+// shouldShowToast dedupes identical toasts (10s) and caps visible sticky ones so they never pile up.
 const toastApi = app.config.globalProperties.$toast;
 const addToast = toastApi.add.bind(toastApi);
 toastApi.add = (message) => {
     if (!message || typeof message !== 'object') return;
-    if (message.severity === 'error' || message.severity === 'warn') return addToast({ ...message, life: undefined, sticky: true });
-    return addToast(message.sticky ? message : { ...message, life: message.life ?? 5000 });
+    const verdict = shouldShowToast(toastHistory.list, message);
+    toastHistory.list = verdict.history;
+    if (!verdict.show) return;
+    const data = { ...message.data, tid: verdict.id };
+    if (message.severity === 'error' || message.severity === 'warn') return addToast({ ...message, data, life: undefined, sticky: true });
+    return addToast(message.sticky ? { ...message, data } : { ...message, data, life: message.life ?? 5000 });
 };
 const authStore = useAuthStore();
 authStore.initializeAuth();

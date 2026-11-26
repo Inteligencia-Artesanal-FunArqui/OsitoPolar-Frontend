@@ -173,7 +173,7 @@ export default {
   font-size: 1rem;
   border: 1px solid var(--op-border-strong);
   border-radius: var(--op-radius-md);
-  transition: border-color 0.15s ease-out, box-shadow 0.15s ease-out;
+  transition: border-color var(--op-dur-fast) var(--op-ease-out), box-shadow var(--op-dur-fast) var(--op-ease-out);
 }
 
 :deep(.p-inputtext:hover),

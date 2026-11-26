@@ -3,7 +3,7 @@ import { RentalPricingService } from '../services/rental-pricing.service.js';
 import { RentalRequestService } from '../services/rental-request.service.js';
 import { RentalPaymentService } from '../services/rental-payment.service.js';
 import { useAuthStore } from '../../iam/store/auth.store.js';
-import { resolveUserId } from '../../shared/user-id.js';
+import { requireUserId } from '../../shared/user-id.js';
 import { animateNumber } from '../../shared/animate-number.js';
 
 export default {
@@ -123,8 +123,8 @@ export default {
       }
 
       // pinia store (there is no Vuex $store here); never submit as another account
-      const userId = resolveUserId(useAuthStore().user);
-      if (userId === null) {
+      const { ok, userId } = requireUserId(useAuthStore().user);
+      if (!ok) {
         this.$toast.add({ severity: 'error', summary: this.$t('common.error'), detail: this.$t('rental.checkout.signInRequired'), life: 5000 });
         return;
       }
@@ -159,14 +159,7 @@ export default {
           if (checkoutResponse.data.checkoutUrl && checkoutResponse.data.checkoutUrl !== '#payment-simulation') {
             window.location.href = checkoutResponse.data.checkoutUrl;
           } else {
-            // For demo purposes, show success message
-            this.$toast.add({
-              severity: 'success',
-              summary: this.$t('rental.summary.sentTitle'),
-              detail: this.$t('rental.summary.sentDetail'),
-              life: 5000
-            });
-
+            // the checkout page swaps in its inline success screen, so no toast on top of it
             this.$emit('checkout-submit', response.data);
           }
         }

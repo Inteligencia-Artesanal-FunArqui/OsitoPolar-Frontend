@@ -112,11 +112,11 @@ export default {
 .attention__calm-text { color: var(--op-text-muted); }
 
 /* list stagger lives on the enter only: 30ms per row */
-.att-enter-active { transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.22s ease-out; }
-.att-leave-active { transition: opacity 0.16s ease-in; position: absolute; width: 100%; }
+.att-enter-active { transition: transform var(--op-dur-base) var(--op-ease-out), opacity var(--op-dur-base) var(--op-ease-out); }
+.att-leave-active { transition: opacity var(--op-dur-fast) var(--op-ease-in); position: absolute; width: 100%; }
 .att-enter-from { opacity: 0; transform: translateY(-8px); }
 .att-leave-to { opacity: 0; }
-.att-move { transition: transform 0.2s ease-out; }
+.att-move { transition: transform var(--op-dur-base) var(--op-ease-out); }
 @media (prefers-reduced-motion: reduce) {
   .att-enter-active, .att-leave-active, .att-move { transition: opacity 0.01s; }
   .att-enter-from { transform: none; }

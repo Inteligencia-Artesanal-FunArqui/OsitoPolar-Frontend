@@ -78,7 +78,7 @@ export default {
 .data div { display: flex; justify-content: space-between; gap: var(--op-space-3); padding: var(--op-space-3) var(--op-space-4); min-height: 48px; align-items: center; }
 dt { color: var(--op-text-muted); }
 dd { font-weight: 700; color: var(--op-text-strong); text-align: right; overflow-wrap: anywhere; }
-.history a { display: flex; flex-direction: column; gap: 2px; padding: var(--op-space-3) var(--op-space-4); text-decoration: none; color: inherit; min-height: 60px; transition: background-color 0.15s ease-out; }
+.history a { display: flex; flex-direction: column; gap: 2px; padding: var(--op-space-3) var(--op-space-4); text-decoration: none; color: inherit; min-height: 60px; transition: background-color var(--op-dur-fast) var(--op-ease-out); }
 .history a:hover { background: var(--op-clay-tint); }
 .history small { color: var(--op-text-muted); font-size: var(--op-text-sm); }
 @media (prefers-reduced-motion: reduce) { .history a { transition: none; } }

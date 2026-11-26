@@ -201,7 +201,7 @@ export default {
   background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%2346606F' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
   background-position: right 0.6rem center; background-repeat: no-repeat; background-size: 1.4em;
 }
-.dashboard__charts { transition: opacity 0.2s ease-out; }
+.dashboard__charts { transition: opacity var(--op-dur-base) var(--op-ease-out); }
 .dashboard__charts.is-busy { opacity: 0.55; }
 .dashboard__locations { padding: var(--op-space-5); }
 .dashboard__locations .dashboard__h2 { margin-bottom: var(--op-space-4); }

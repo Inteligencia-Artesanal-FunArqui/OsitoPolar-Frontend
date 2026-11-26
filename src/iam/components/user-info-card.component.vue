@@ -251,7 +251,7 @@ export default {
 .value.num { font-variant-numeric: tabular-nums; }
 
 .meter { display: block; flex: 1 0 100%; height: 10px; border-radius: 999px; background: var(--op-clay-tint); border: 1px solid var(--op-border-strong); overflow: hidden; max-width: 320px; }
-.meter__fill { display: block; width: 100%; height: 100%; background: var(--op-primary); transform-origin: left; transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+.meter__fill { display: block; width: 100%; height: 100%; background: var(--op-primary); transform-origin: left; transition: transform var(--op-dur-slow) var(--op-ease-out); }
 .meter.is-full .meter__fill { background: var(--op-warning); }
 @media (prefers-reduced-motion: reduce) { .meter__fill { transition: none; } }
 

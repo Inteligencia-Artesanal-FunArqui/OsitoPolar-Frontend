@@ -83,8 +83,8 @@ export default {
 }
 .op-alert__close:hover { background: rgba(15, 42, 61, 0.08); }
 
-.op-alert-enter-active { transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.22s ease-out; }
-.op-alert-leave-active { transition: transform 0.16s ease-in, opacity 0.16s ease-in; }
+.op-alert-enter-active { transition: transform var(--op-dur-base) var(--op-ease-out), opacity var(--op-dur-base) var(--op-ease-out); }
+.op-alert-leave-active { transition: transform var(--op-dur-fast) var(--op-ease-in), opacity var(--op-dur-fast) var(--op-ease-in); }
 .op-alert-enter-from { transform: translateY(-10px); opacity: 0; }
 .op-alert-leave-to { transform: translateY(-6px); opacity: 0; }
 @media (prefers-reduced-motion: reduce) {

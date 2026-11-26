@@ -59,6 +59,11 @@
   --op-surface-700: #1B3547; --op-surface-800: #0F2A3D; --op-surface-900: #0A1F2E; --op-surface-950: #06141E;
 
   /* ---- spacing, radii ---- */
+  /* motion: three speeds, enter ease-out, exit ease-in (exits are faster than enters) */
+  --op-dur-fast: 120ms; --op-dur-base: 200ms; --op-dur-slow: 280ms;
+  --op-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --op-ease-in: cubic-bezier(0.64, 0, 0.78, 0);
+  --op-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --op-space-1: 0.25rem; --op-space-2: 0.5rem; --op-space-3: 0.75rem; --op-space-4: 1rem;
   --op-space-5: 1.25rem; --op-space-6: 1.5rem; --op-space-8: 2rem; --op-space-10: 2.5rem;
 
@@ -190,21 +195,21 @@ input, textarea { caret-color: var(--op-brand); }
 /* Buttons: filled = clay, text/link/outlined stay flat. Press sinks 1px. */
 .p-button {
   font-weight: 700;
-  transition: background-color 0.15s ease-out, box-shadow 0.15s ease-out, transform 0.15s ease-out, border-color 0.15s ease-out;
+  transition: background-color var(--op-dur-fast) var(--op-ease-out), box-shadow var(--op-dur-fast) var(--op-ease-out), transform var(--op-dur-fast) var(--op-ease-out), border-color var(--op-dur-fast) var(--op-ease-out);
 }
 .p-button:not(.p-button-text):not(.p-button-link):not(.p-button-outlined):not(.p-button-secondary) {
   box-shadow: var(--op-clay-primary);
 }
 .p-button:not(.p-button-text):not(.p-button-link):not(.p-button-outlined):not(.p-button-secondary):active:not(:disabled) {
   box-shadow: var(--op-clay-primary-pressed);
-  transform: translateY(1px);
+  transform: translateY(1px) scale(0.98);
 }
 .p-button.p-button-secondary:not(.p-button-text):not(.p-button-link):not(.p-button-outlined) {
   box-shadow: var(--op-clay-1);
 }
 .p-button.p-button-secondary:not(.p-button-text):not(.p-button-link):not(.p-button-outlined):active:not(:disabled) {
   box-shadow: var(--op-clay-pressed);
-  transform: translateY(1px);
+  transform: translateY(1px) scale(0.98);
 }
 .p-button:disabled { box-shadow: none; }
 
@@ -265,9 +270,34 @@ input, textarea { caret-color: var(--op-brand); }
   margin-right: 10px;
 }
 
+/* ---- overlays: PrimeVue ships `transition: all` + scale(.7); retuned to the motion tokens ---- */
+/* dialogs (the app only uses centred ones): scale .96 -> 1 + fade, exit faster than enter; the mask fades on its own */
+.p-dialog-mask .p-dialog.p-dialog-enter-active { transition: transform var(--op-dur-base) var(--op-ease-out), opacity var(--op-dur-base) var(--op-ease-out); }
+.p-dialog-mask .p-dialog.p-dialog-leave-active { transition: transform var(--op-dur-fast) var(--op-ease-in), opacity var(--op-dur-fast) var(--op-ease-in); }
+.p-dialog-mask .p-dialog.p-dialog-enter-from, .p-dialog-mask .p-dialog.p-dialog-leave-to { opacity: 0; transform: scale(0.96); }
+/* dropdowns, selects, menus: PrimeVue already sets an inline origin on the trigger edge (top / bottom when flipped) */
+body .p-connected-overlay-enter-active { transition: transform var(--op-dur-base) var(--op-ease-out), opacity var(--op-dur-base) var(--op-ease-out); }
+body .p-connected-overlay-leave-active { transition: opacity var(--op-dur-fast) var(--op-ease-in); }
+body .p-connected-overlay-enter-from { opacity: 0; transform: scale(0.96) translateY(-4px); }
+
+/* ---- route transition: fade + 6px rise on the page body only (View Transitions API, set up in router) ---- */
+.op-vt #main-content { view-transition-name: op-page; }
+::view-transition-group(op-page) { animation-duration: var(--op-dur-base); }
+::view-transition-old(op-page) { animation: op-page-out var(--op-dur-fast) var(--op-ease-in) both; }
+::view-transition-new(op-page) { animation: op-page-in var(--op-dur-base) var(--op-ease-out) both; }
+@keyframes op-page-out { to { opacity: 0; } }
+@keyframes op-page-in { from { opacity: 0; transform: translateY(6px); } }
+/* fallback (no View Transitions): enter-only fade + rise, so navigation is never held back */
+.op-route-enter-active { transition: opacity var(--op-dur-base) var(--op-ease-out), transform var(--op-dur-base) var(--op-ease-out); }
+.op-route-enter-from { opacity: 0; transform: translateY(6px); }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  .op-route-enter-active { transition: none; }
+}
+
 /* enter: slide + fade 200ms (PrimeVue toast transition hooks) */
-.p-toast-message-enter-active { transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s ease-out; }
-.p-toast-message-leave-active { transition: opacity 0.15s ease-in; }
+.p-toast-message-enter-active { transition: transform var(--op-dur-base) var(--op-ease-out), opacity var(--op-dur-base) var(--op-ease-out); }
+.p-toast-message-leave-active { transition: opacity var(--op-dur-fast) var(--op-ease-in); }
 .p-toast-message-enter-from { transform: translateX(24px); opacity: 0; }
 
 .technician-detail-dialog .p-dialog,
@@ -300,13 +330,13 @@ input, textarea { caret-color: var(--op-brand); }
   background-color: var(--op-surface);
   border-radius: var(--op-radius-lg);
   overflow: hidden;
-  transition: transform 0.2s ease-out, box-shadow 0.2s ease-out;
+  transition: transform var(--op-dur-base) var(--op-ease-out), box-shadow var(--op-dur-base) var(--op-ease-out);
 }
 
-.company-card:hover {
+@media (hover: hover) { .company-card:hover {
   transform: translateY(-2px);
   box-shadow: var(--op-clay-3);
-}
+} }
 
 .company-card .p-card-header {
   background-color: var(--op-clay-tint);
@@ -479,7 +509,7 @@ input, textarea { caret-color: var(--op-brand); }
   font: inherit;
   background: var(--op-field);
   color: var(--op-text);
-  transition: box-shadow 0.2s, border-color 0.2s;
+  transition: box-shadow var(--op-dur-base), border-color var(--op-dur-base);
 }
 .op-wizard .input:focus {
   border-color: var(--op-brand);
@@ -496,11 +526,17 @@ input, textarea { caret-color: var(--op-brand); }
   font: inherit;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.2s, border-color 0.2s;
+  transition: background-color var(--op-dur-base), border-color var(--op-dur-base);
 }
 .op-wizard .btn { background: var(--op-brand); color: var(--op-on-primary); box-shadow: var(--op-clay-primary); border: 1px solid var(--op-brand); }
 .op-wizard .btn:hover:not(:disabled) { background: var(--op-brand-strong); border-color: var(--op-brand-strong); }
-.op-wizard .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.op-wizard .btn:disabled {
+  /* still legible: muted text on a tint (>=4.5:1) inside a 3:1 boundary, no opacity fade */
+  background: var(--op-clay-tint); color: var(--op-text-muted); border-color: var(--op-border-strong);
+  box-shadow: none; cursor: not-allowed;
+}
+.op-wizard .why { margin: 0; flex: 1; align-self: center; font-size: var(--op-text-sm); color: var(--op-text-muted); text-align: right; }
+.op-wizard .actions--end { justify-content: flex-end; }
 .op-wizard .btn-outline { background: transparent; border: 1px solid var(--op-brand); color: var(--op-brand); }
 .op-wizard .btn-outline:hover { background: var(--op-brand-soft); }
 .op-wizard .flex.justify-end { display: flex; justify-content: flex-end; }
@@ -526,7 +562,7 @@ input, textarea { caret-color: var(--op-brand); }
   background-color: var(--op-text-muted); color: var(--op-on-primary);
   display: flex; align-items: center; justify-content: center;
   font-weight: 600; margin-bottom: var(--op-space-1);
-  transition: background-color 0.2s;
+  transition: background-color var(--op-dur-base);
 }
 .op-wizard .step.active .circle,
 .op-wizard .step.completed .circle { background-color: var(--op-brand); }
@@ -560,7 +596,7 @@ input, textarea { caret-color: var(--op-brand); }
   border: 1px solid var(--op-border-strong); background: var(--op-surface); color: var(--op-text);
   font: inherit; font-weight: 600; font-size: var(--op-text-sm); cursor: pointer;
   display: inline-flex; align-items: center; gap: var(--op-space-2);
-  transition: background-color 0.15s ease-out, color 0.15s ease-out;
+  transition: background-color var(--op-dur-fast) var(--op-ease-out), color var(--op-dur-fast) var(--op-ease-out);
 }
 .op-seg button:hover { background: var(--op-clay-tint); }
 .op-seg button[aria-pressed="true"] { background: var(--op-primary); border-color: var(--op-primary); color: var(--op-on-primary); }
@@ -579,12 +615,14 @@ input, textarea { caret-color: var(--op-brand); }
   .op-row { grid-template-columns: minmax(0, 1fr); padding: var(--op-space-4); }
   .op-row__side { justify-content: flex-start; }
 }
-.op-row-enter-active, .op-row-leave-active { transition: opacity 0.22s ease-out, transform 0.22s ease-out; }
+.op-row-enter-active { transition: opacity var(--op-dur-base) var(--op-ease-out), transform var(--op-dur-base) var(--op-ease-out); }
+.op-row-leave-active { transition: opacity var(--op-dur-fast) var(--op-ease-in), transform var(--op-dur-fast) var(--op-ease-in); }
 .op-row-enter-from, .op-row-leave-to { opacity: 0; transform: translateY(-6px); }
 @media (prefers-reduced-motion: reduce) { .op-row-enter-active, .op-row-leave-active { transition: none; } }
 
 /* status chip crossfade when its value changes */
-.op-chipfade-enter-active, .op-chipfade-leave-active { transition: opacity 0.18s ease-out; }
+.op-chipfade-enter-active { transition: opacity var(--op-dur-fast) var(--op-ease-out); }
+.op-chipfade-leave-active { transition: opacity var(--op-dur-fast) var(--op-ease-in); }
 .op-chipfade-enter-from, .op-chipfade-leave-to { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .op-chipfade-enter-active, .op-chipfade-leave-active { transition: none; } }
 
@@ -595,7 +633,7 @@ input, textarea { caret-color: var(--op-brand); }
 .op-field select, .op-field input:not([type="range"]):not([type="checkbox"]):not([type="radio"]), .op-field textarea {
   width: 100%; min-height: 44px; padding: 0.6rem 0.9rem; font: inherit; color: var(--op-text);
   background: var(--op-surface); border: 1px solid var(--op-border-strong); border-radius: var(--op-radius-md);
-  box-shadow: none; transition: border-color 0.15s ease-out;
+  box-shadow: none; transition: border-color var(--op-dur-fast) var(--op-ease-out);
 }
 .op-field textarea { resize: vertical; }
 .op-field select:hover, .op-field input:hover, .op-field textarea:hover { border-color: var(--op-primary); }

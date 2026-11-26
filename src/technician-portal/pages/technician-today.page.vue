@@ -2,7 +2,7 @@
 import TechnicianOrderCard from '../components/technician-order-card.component.vue';
 import service from '../services/technician-portal.service.js';
 import { pickNextOrder } from '../order-view.js';
-import { formatDateTime } from '../../shared/format.js';
+import { formatWhen } from '../../shared/format.js';
 
 /** @component TechnicianTodayPage - "Mi jornada": counters, the one order to do next, the rest of today. */
 export default {
@@ -15,7 +15,7 @@ export default {
     rest() { return (this.data?.today || []).filter(o => o.id !== this.next?.order.id); },
     nextWhen() {
       const d = this.next?.order.scheduledDate;
-      return d ? formatDateTime(d, this.$i18n.locale) : this.$t('technician.common.noDate');
+      return d ? formatWhen(d, this.$i18n.locale) : this.$t('technician.common.noDate');
     },
     actionLabel() { return this.$t(`technician.today.action.${this.next?.action}`); }
   },
@@ -110,7 +110,7 @@ export default {
 .next__num { font-size: var(--op-text-sm); font-weight: 700; color: var(--op-text-muted); font-variant-numeric: tabular-nums; }
 .next__title { font-size: var(--op-text-xl); color: var(--op-text-strong); line-height: 1.25; font-family: var(--op-font-display); font-weight: 600; }
 .chips { margin-bottom: 0; }
-.chip { display: inline-flex; align-items: center; gap: var(--op-space-2); min-height: 44px; padding: 0 var(--op-space-3); border: 1px solid var(--op-border-strong); border-radius: var(--op-radius-pill); background: var(--op-surface); text-decoration: none; color: var(--op-text-strong); font-variant-numeric: tabular-nums; transition: background-color 0.15s ease-out; }
+.chip { display: inline-flex; align-items: center; gap: var(--op-space-2); min-height: 44px; padding: 0 var(--op-space-3); border: 1px solid var(--op-border-strong); border-radius: var(--op-radius-pill); background: var(--op-surface); text-decoration: none; color: var(--op-text-strong); font-variant-numeric: tabular-nums; transition: background-color var(--op-dur-fast) var(--op-ease-out); }
 .chip:hover { background: var(--op-clay-tint); }
 @media (prefers-reduced-motion: reduce) { .chip { transition: none; } }
 </style>

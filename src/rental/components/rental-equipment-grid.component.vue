@@ -67,10 +67,11 @@ export default {
     padding: 1rem 0;
   }
 }
-.rental-card-enter-active, .rental-card-leave-active { transition: opacity 0.22s ease-out, transform 0.22s ease-out; }
+.rental-card-enter-active { transition: opacity var(--op-dur-base) var(--op-ease-out), transform var(--op-dur-base) var(--op-ease-out); }
+.rental-card-leave-active { transition: opacity var(--op-dur-fast) var(--op-ease-in), transform var(--op-dur-fast) var(--op-ease-in); }
 .rental-card-enter-from, .rental-card-leave-to { opacity: 0; transform: translateY(8px); }
 .rental-card-leave-active { position: absolute; }
-.rental-card-move { transition: transform 0.22s ease-out; }
+.rental-card-move { transition: transform var(--op-dur-base) var(--op-ease-out); }
 @media (prefers-reduced-motion: reduce) {
   .rental-card-enter-active, .rental-card-leave-active, .rental-card-move { transition: none; }
 }

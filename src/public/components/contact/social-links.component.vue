@@ -63,7 +63,7 @@ h2 {
   color: var(--op-brand-strong);
   font-weight: 700;
   text-decoration: none;
-  transition: background-color 0.15s ease-out, border-color 0.15s ease-out;
+  transition: background-color var(--op-dur-fast) var(--op-ease-out), border-color var(--op-dur-fast) var(--op-ease-out);
 }
 
 .social-item:hover { background: var(--op-clay-tint); border-color: var(--op-brand); }

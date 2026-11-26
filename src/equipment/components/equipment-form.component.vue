@@ -2,7 +2,7 @@
 <script>
 import { EquipmentService } from "../services/equipment.service.js";
 import authService from "../../iam/services/auth.service.js";
-import { resolveUserId } from "../../shared/user-id.js";
+import { resolveUserId, requireUserId } from "../../shared/user-id.js";
 import { normalizeToken } from "../../shared/badge-tokens.js";
 
 /**
@@ -250,6 +250,12 @@ export default {
 
     async submitForm() {
       if (this.submitting) {
+        return;
+      }
+
+      // never save a unit as "another" account: block and say why
+      if (!requireUserId(authService.getCurrentUser()).ok) {
+        this.$toast.add({ severity: 'warn', summary: this.$t('common.error'), detail: this.$t('equipment.form.signInRequired') });
         return;
       }
 
@@ -697,7 +703,7 @@ export default {
   background-size: 1.5em 1.5em;
   padding-right: 2.5rem;
   cursor: pointer;
-  transition: background-color 0.18s ease-out, border-color 0.18s ease-out;
+  transition: background-color var(--op-dur-fast) var(--op-ease-out), border-color var(--op-dur-fast) var(--op-ease-out);
 }
 
 .custom-select:hover {

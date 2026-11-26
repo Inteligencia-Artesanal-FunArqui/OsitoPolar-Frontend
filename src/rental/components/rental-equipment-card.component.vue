@@ -67,7 +67,7 @@ export default {
   overflow: hidden;
   box-shadow: var(--op-clay-1);
   border: 1px solid var(--op-border-strong);
-  transition: transform 0.18s ease-out, box-shadow 0.18s ease-out;
+  transition: transform var(--op-dur-fast) var(--op-ease-out), box-shadow var(--op-dur-fast) var(--op-ease-out);
 }
 @media (hover: hover) {
   .rental-card:hover { transform: translateY(-2px); box-shadow: var(--op-clay-2); }

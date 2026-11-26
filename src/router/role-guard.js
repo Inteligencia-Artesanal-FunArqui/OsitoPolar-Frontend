@@ -14,3 +14,12 @@ export function roleRedirect(userType, to) {
     if (!isTechnician && isTechnicianRoute) return { name: 'dashboard' };
     return null;
 }
+
+/**
+ * /signed-out is only a goodbye for anonymous visitors; a still-signed-in user goes to their home.
+ * @returns {{name: string}|null}
+ */
+export function signedOutRedirect(isAuthenticated, userType) {
+  if (!isAuthenticated) return null;
+  return { name: userType === 'Technician' ? 'technician-today' : 'dashboard' };
+}

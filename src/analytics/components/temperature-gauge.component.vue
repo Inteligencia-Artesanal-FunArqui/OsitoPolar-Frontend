@@ -130,7 +130,7 @@ export default {
 .gauge__track { fill: none; stroke: var(--op-clay-tint); stroke-width: 16; stroke-linecap: butt; }
 .gauge__band { fill: none; stroke: var(--op-success); stroke-width: 16; opacity: 0.85; }
 .gauge__target { stroke: var(--op-text-strong); stroke-width: 2.5; stroke-dasharray: 3 2; }
-.gauge__needle { transform-origin: 110px 104px; transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.gauge__needle { transform-origin: 110px 104px; transition: transform var(--op-dur-slow) var(--op-ease-out); }
 .gauge__hub { fill: var(--op-text-strong); }
 .gauge__label { font-size: 10.5px; font-weight: 700; fill: var(--op-text-muted); font-variant-numeric: tabular-nums; }
 .gauge__label--opt { fill: var(--op-success-text); }

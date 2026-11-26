@@ -146,7 +146,7 @@ export default {
   content: ''; position: absolute; top: 13px; left: calc(50% + 16px); width: calc(100% - 32px); height: 3px;
   background: var(--op-border-strong); transform-origin: left; border-radius: 2px;
 }
-.wo-timeline li.is-done:not(:last-child)::after { background: var(--op-primary); animation: wo-fill 0.4s ease-out both; }
+.wo-timeline li.is-done:not(:last-child)::after { background: var(--op-primary); animation: wo-fill var(--op-dur-slow) var(--op-ease-out) both; }
 .wo-timeline__dot {
   width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 0.75rem;
   border: 2px solid var(--op-border-strong); background: var(--op-surface); color: var(--op-on-primary);

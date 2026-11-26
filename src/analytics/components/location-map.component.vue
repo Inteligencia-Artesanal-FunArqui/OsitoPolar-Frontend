@@ -464,15 +464,15 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out, box-shadow 0.18s ease-out, transform 0.18s ease-out, opacity 0.18s ease-out;
+  transition: background-color var(--op-dur-fast) var(--op-ease-out), color var(--op-dur-fast) var(--op-ease-out), border-color var(--op-dur-fast) var(--op-ease-out), box-shadow var(--op-dur-fast) var(--op-ease-out), transform var(--op-dur-fast) var(--op-ease-out), opacity var(--op-dur-fast) var(--op-ease-out);
   font-size: 0.9rem;
 }
 
-.action-btn:hover {
+@media (hover: hover) { .action-btn:hover {
   background: var(--op-brand-hover);
   transform: translateY(-1px);
   box-shadow: var(--op-clay-2);
-}
+} }
 
 .action-btn:disabled {
   opacity: 0.6;
@@ -523,7 +523,7 @@ export default {
   min-width: 44px;
   min-height: 44px;
   border-radius: 4px;
-  transition: background-color 0.2s ease;
+  transition: background-color var(--op-dur-base) var(--op-ease-out);
 }
 
 .retry-btn:hover {
@@ -579,16 +579,16 @@ export default {
   background: var(--op-surface-muted);
   border: 2px solid transparent;
   cursor: pointer;
-  transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out, box-shadow 0.18s ease-out, transform 0.18s ease-out, opacity 0.18s ease-out;
+  transition: background-color var(--op-dur-fast) var(--op-ease-out), color var(--op-dur-fast) var(--op-ease-out), border-color var(--op-dur-fast) var(--op-ease-out), box-shadow var(--op-dur-fast) var(--op-ease-out), transform var(--op-dur-fast) var(--op-ease-out), opacity var(--op-dur-fast) var(--op-ease-out);
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 
-.equipment-item:hover {
+@media (hover: hover) { .equipment-item:hover {
   transform: translateY(-2px);
   box-shadow: var(--op-clay-2);
-}
+} }
 
 .equipment-item.active {
   background: var(--op-clay-tint);

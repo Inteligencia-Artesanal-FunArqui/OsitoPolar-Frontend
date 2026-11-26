@@ -438,7 +438,7 @@ export default {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  transition: background-color 0.15s ease-out, color 0.15s ease-out, box-shadow 0.15s ease-out;
+  transition: background-color var(--op-dur-fast) var(--op-ease-out), color var(--op-dur-fast) var(--op-ease-out), box-shadow var(--op-dur-fast) var(--op-ease-out);
 }
 .menu-item--button {
   background: none;
@@ -520,7 +520,7 @@ export default {
   color: var(--op-text);
   text-decoration: none;
   font-size: 1rem;
-  transition: background-color 0.15s ease;
+  transition: background-color var(--op-dur-fast) var(--op-ease-out);
 }
 .mobile-menu-item:hover { background-color: var(--op-surface-muted); color: var(--op-brand); }
 .mobile-menu-item.is-active {
@@ -549,12 +549,12 @@ export default {
   margin: 0.2rem 0;
 }
 
-.slide-enter-active .mobile-menu-drawer,
-.slide-leave-active .mobile-menu-drawer { transition: transform 0.28s ease; }
+.slide-enter-active .mobile-menu-drawer { transition: transform var(--op-dur-slow) var(--op-ease-out); }
+.slide-leave-active .mobile-menu-drawer { transition: transform var(--op-dur-base) var(--op-ease-in); }
 .slide-enter-from .mobile-menu-drawer,
 .slide-leave-to .mobile-menu-drawer { transform: translateX(100%); }
-.slide-enter-active.mobile-menu-backdrop,
-.slide-leave-active.mobile-menu-backdrop { transition: opacity 0.28s ease; }
+.slide-enter-active.mobile-menu-backdrop { transition: opacity var(--op-dur-slow) var(--op-ease-out); }
+.slide-leave-active.mobile-menu-backdrop { transition: opacity var(--op-dur-base) var(--op-ease-in); }
 .slide-enter-from.mobile-menu-backdrop,
 .slide-leave-to.mobile-menu-backdrop { opacity: 0; }
 
@@ -584,7 +584,7 @@ body.mobile-menu-open { overflow: hidden; }
   font-size: 0.7rem; font-weight: 800; line-height: 1.15rem; text-align: center; font-variant-numeric: tabular-nums;
   pointer-events: none; border: 2px solid var(--op-surface); box-sizing: content-box;
 }
-.bell.wiggle { animation: bell-wiggle 0.6s ease-in-out 1; }
+.bell.wiggle { animation: bell-wiggle var(--op-dur-slow) var(--op-var(--op-ease-in)-out) 1; }
 @keyframes bell-wiggle { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(14deg); } 40% { transform: rotate(-12deg); } 60% { transform: rotate(8deg); } 80% { transform: rotate(-4deg); } }
 @media (prefers-reduced-motion: reduce) { .bell.wiggle { animation: none; } }
 </style>

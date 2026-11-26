@@ -116,7 +116,7 @@ export default {
   display: flex;
   flex-direction: column;
   padding: 0;
-  transition: transform 0.18s ease-out, box-shadow 0.18s ease-out;
+  transition: transform var(--op-dur-fast) var(--op-ease-out), box-shadow var(--op-dur-fast) var(--op-ease-out);
 }
 @media (hover: hover) {
   .plan-card:not(.is-current):hover { transform: translateY(-2px); }

@@ -248,7 +248,7 @@ export default {
   width: 100%;
   box-shadow: var(--op-clay-3);
   border-radius: var(--op-radius-xl);
-  animation: card-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: card-in var(--op-dur-base) var(--op-ease-out) both;
 }
 /* shake runs via WAAPI in shake() so the form keeps what the user typed */
 
@@ -257,9 +257,8 @@ export default {
   .sign-in-card { animation: none; }
 }
 
-.fade-enter-active, .fade-leave-active {
-  transition: opacity 0.22s ease-out;
-}
+.fade-enter-active { transition: opacity var(--op-dur-base) var(--op-ease-out); }
+.fade-leave-active { transition: opacity var(--op-dur-fast) var(--op-ease-in); }
 
 .fade-enter-from, .fade-leave-to {
   opacity: 0;

@@ -188,7 +188,7 @@ export default {
 .tc__step {
   flex-shrink: 0; width: 44px; height: 44px; border-radius: var(--op-radius-md); border: 1px solid var(--op-border-strong);
   background: var(--op-surface); color: var(--op-brand-strong); cursor: pointer; display: grid; place-items: center;
-  box-shadow: var(--op-clay-1); transition: box-shadow 0.12s ease-out, transform 0.12s ease-out, background-color 0.12s ease-out;
+  box-shadow: var(--op-clay-1); transition: box-shadow var(--op-dur-fast) var(--op-ease-out), transform var(--op-dur-fast) var(--op-ease-out), background-color var(--op-dur-fast) var(--op-ease-out);
 }
 .tc__step:hover:not(:disabled) { background: var(--op-clay-tint); }
 .tc__step:active:not(:disabled) { box-shadow: var(--op-clay-pressed); transform: translateY(1px); }

@@ -93,8 +93,8 @@ export default {
 .kpi--risk.is-hot { background: var(--op-danger-soft); border-color: var(--op-danger); }
 .kpi--risk.is-hot .kpi__num, .kpi--risk.is-hot .kpi__label, .kpi--risk.is-hot .kpi__hint { color: var(--op-danger-text); }
 
-.kpi--row { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: var(--op-space-3); box-shadow: var(--op-clay-1); transition: transform 0.15s ease-out, box-shadow 0.15s ease-out; }
-.kpi--row:hover { transform: translateY(-2px); box-shadow: var(--op-clay-2); }
+.kpi--row { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: var(--op-space-3); box-shadow: var(--op-clay-1); transition: transform var(--op-dur-fast) var(--op-ease-out), box-shadow var(--op-dur-fast) var(--op-ease-out); }
+@media (hover: hover) { .kpi--row:hover { transform: translateY(-2px); box-shadow: var(--op-clay-2); } }
 .kpi--row:active { transform: translateY(1px); box-shadow: var(--op-clay-pressed); }
 .kpi__icon { color: var(--op-brand); font-size: 1.25rem; }
 .kpi--row .kpi__label { line-height: 1.25; }

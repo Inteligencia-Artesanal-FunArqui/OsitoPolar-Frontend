@@ -42,7 +42,7 @@ export default {
   width: 64px; height: 64px; border-radius: 50%; border: 1px solid var(--op-border-strong);
   background: var(--op-surface); color: var(--op-text-muted); font-size: 1.5rem; cursor: pointer;
   display: grid; place-items: center; box-shadow: var(--op-clay-2);
-  transition: box-shadow 0.15s ease-out, transform 0.15s ease-out, background-color 0.15s ease-out, color 0.15s ease-out;
+  transition: box-shadow var(--op-dur-fast) var(--op-ease-out), transform var(--op-dur-fast) var(--op-ease-out), background-color var(--op-dur-fast) var(--op-ease-out), color var(--op-dur-fast) var(--op-ease-out);
 }
 .power__btn:hover { background: var(--op-clay-tint); }
 .power__btn:active { transform: translateY(1px); }

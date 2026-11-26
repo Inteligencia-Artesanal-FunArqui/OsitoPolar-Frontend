@@ -4,9 +4,10 @@
  */
 
 import { createRouter, createWebHistory } from "vue-router";
+import { nextTick } from "vue";
 import authService from "../iam/services/auth.service.js";
 import i18n from "../i18n.js";
-import { roleRedirect } from "./role-guard.js";
+import { roleRedirect, signedOutRedirect } from "./role-guard.js";
 
 /**
  * @description Lazy-loaded component imports for route configuration
@@ -257,8 +258,12 @@ router.beforeEach((to, from, next) => {
     const isAuthenticated = authService.isAuthenticated();
     const requiresAuth = to.meta.requiresAuth === true;
 
+    // goodbye screen is for anonymous visitors only; a signed-in user goes straight home
+    if (to.name === 'signed-out' && signedOutRedirect(isAuthenticated, authService.getCurrentUser()?.userType)) {
+        next(signedOutRedirect(isAuthenticated, authService.getCurrentUser()?.userType));
+    }
     // If route requires auth and user is not authenticated
-    if (requiresAuth && !isAuthenticated) {
+    else if (requiresAuth && !isAuthenticated) {
         next({
             name: 'sign-in',
             query: { redirect: to.fullPath } // Save intended destination
@@ -276,6 +281,31 @@ router.beforeEach((to, from, next) => {
     else {
         next();
     }
+});
+
+// Route transition: View Transitions API (fade + 6px rise on the page body). The callback resolves right after
+// the old frame is captured, so navigation itself is never delayed. Skipped for reduced motion / unsupported browsers.
+let finishTransition = null;
+const canTransition = () => typeof document !== 'undefined' && typeof document.startViewTransition === 'function'
+    && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+router.beforeResolve((to, from) => {
+    if (!from.name || to.path === from.path || !canTransition()) return;
+    return new Promise((resolve) => {
+        document.documentElement.classList.add('op-vt');
+        const transition = document.startViewTransition(() => {
+            resolve();
+            return new Promise((done) => { finishTransition = done; setTimeout(done, 400); }); // safety net
+        });
+        transition.finished.finally(() => document.documentElement.classList.remove('op-vt'));
+    });
+});
+
+router.afterEach(() => {
+    if (!finishTransition) return;
+    const done = finishTransition;
+    finishTransition = null;
+    nextTick(() => requestAnimationFrame(() => done()));
 });
 
 export default router;

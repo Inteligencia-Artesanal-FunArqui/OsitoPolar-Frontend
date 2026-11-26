@@ -412,7 +412,7 @@ export default {
 .op-wizard fieldset { border: 0; padding: 0; min-width: 0; }
 .op-wizard legend { padding: 0; }
 .sr-hint { color: var(--op-text-muted); font-size: var(--op-text-sm); display: flex; gap: var(--op-space-1); align-items: center; }
-.done-card { align-items: center; text-align: center; animation: done-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.done-card { align-items: center; text-align: center; animation: done-in var(--op-dur-slow) var(--op-ease-out); }
 .done-card p { color: var(--op-text-muted); max-width: 44ch; }
 .done-actions { justify-content: center; flex-wrap: wrap; }
 @keyframes done-in { from { opacity: 0; transform: translateY(8px); } }

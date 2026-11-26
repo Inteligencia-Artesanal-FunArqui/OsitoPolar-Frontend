@@ -78,7 +78,7 @@ export default {
   display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--op-space-3);
   min-height: 48px; padding: var(--op-space-2) var(--op-space-3);
   color: var(--op-text); text-decoration: none;
-  transition: background-color 0.15s ease-out;
+  transition: background-color var(--op-dur-fast) var(--op-ease-out);
 }
 .locs__row:hover { background: var(--op-clay-tint); }
 .locs__row.is-selected { background: var(--op-brand-soft); }

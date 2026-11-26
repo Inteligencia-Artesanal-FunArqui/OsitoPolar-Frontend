@@ -2,7 +2,7 @@
 import { subscriptionService } from '../services/subscription.service.js';
 import PlanCard from '../components/plan-card.component.vue';
 import authService from '../../iam/services/auth.service.js';
-import { resolveUserId } from '../../shared/user-id.js';
+import { requireUserId } from '../../shared/user-id.js';
 
 export default {
   name: 'Plans',
@@ -55,8 +55,8 @@ export default {
     },
 
     async handleUpgrade(plan) {
-      const userId = resolveUserId(authService.getCurrentUser());
-      if (userId === null) {
+      const { ok, userId } = requireUserId(authService.getCurrentUser());
+      if (!ok) {
         this.$toast.add({ severity: 'error', summary: this.$t('common.error'), detail: this.$t('plans.signInRequired'), life: 5000 });
         return;
       }
@@ -206,13 +206,13 @@ export default {
   position: relative; z-index: 1; min-height: 44px; border: 0; background: transparent; cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center; gap: var(--op-space-2);
   font: inherit; font-weight: 700; font-size: var(--op-text-sm); color: var(--op-text);
-  border-radius: var(--op-radius-pill); transition: color 0.18s ease-out;
+  border-radius: var(--op-radius-pill); transition: color var(--op-dur-fast) var(--op-ease-out);
 }
 .plans-seg button[aria-selected="true"] { color: var(--op-on-primary); }
 .plans-seg__pill {
   position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px);
   border-radius: var(--op-radius-pill); background: var(--op-primary); box-shadow: var(--op-clay-primary);
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform var(--op-dur-base) var(--op-ease-out);
 }
 .plans-seg[data-index="1"] .plans-seg__pill { transform: translateX(100%); }
 @media (prefers-reduced-motion: reduce) { .plans-seg__pill, .plans-seg button { transition: none; } }

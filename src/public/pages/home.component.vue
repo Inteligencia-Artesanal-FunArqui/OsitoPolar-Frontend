@@ -257,7 +257,7 @@ export default {
 .closing .cta-row { margin-top: 0; }
 
 /* ---- reveal on scroll: transform/opacity only, once, staggered ---- */
-.can-reveal [data-reveal] { opacity: 0; transform: translateY(18px); transition: opacity 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); transition-delay: calc(var(--i, 0) * 90ms); }
+.can-reveal [data-reveal] { opacity: 0; transform: translateY(18px); transition: opacity var(--op-dur-slow) var(--op-ease-out), transform var(--op-dur-slow) var(--op-ease-out); transition-delay: calc(var(--i, 0) * var(--op-dur-fast)); }
 .can-reveal [data-reveal].is-in { opacity: 1; transform: none; }
 
 @media (max-width: 900px) {

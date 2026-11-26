@@ -76,7 +76,7 @@ export default {
   min-height: 44px;
   padding: 0 var(--op-space-4);
   border-radius: var(--op-radius-pill);
-  transition: background-color 0.15s ease-out, box-shadow 0.15s ease-out;
+  transition: background-color var(--op-dur-fast) var(--op-ease-out), box-shadow var(--op-dur-fast) var(--op-ease-out);
 }
 
 .footer-link:hover { background: var(--op-clay-tint); }

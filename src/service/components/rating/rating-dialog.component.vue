@@ -96,7 +96,7 @@ export default {
 .star {
   width: 48px; height: 48px; border-radius: var(--op-radius-md); border: 1px solid transparent; background: transparent;
   display: grid; place-items: center; cursor: pointer; font-size: 1.7rem; color: var(--op-text-muted);
-  transition: transform 0.12s ease-out, background-color 0.12s ease-out;
+  transition: transform var(--op-dur-fast) var(--op-ease-out), background-color var(--op-dur-fast) var(--op-ease-out);
 }
 .star:hover { background: var(--op-clay-tint); }
 .star:active { transform: translateY(1px) scale(0.96); }

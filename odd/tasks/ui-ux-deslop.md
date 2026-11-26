@@ -91,7 +91,7 @@ Inline SVG component `<osito-mascot :state>`; reduced-motion → static pose, no
 - [x] **T6 Requests, work orders, technicians, notifications** — compact scannable cards/table, date formatting, status crossfade. Route: delegated writer.
 - [x] **T7 Rental, checkout, plans** — fix plan badge overlap + current-plan action, price colour (not red), checkout steps + success. Route: delegated writer.
 - [x] **T8 Technician portal** — keep structure, apply clay, bottom-nav padding fix, checklist motion. Route: delegated writer.
-- [ ] **T9 Motion polish** — iemil-design-eng pass over all interactions (timing, easing, press states, reduced-motion verification). Route: delegated writer.
+- [x] **T9 Motion polish** — iemil-design-eng pass over all interactions (timing, easing, press states, reduced-motion verification). Route: delegated writer.
 - [ ] **T10 Re-audit + polish** — impeccable `audit` re-run (target ≥ 17/20), `detect` clean, screenshot pass, impeccable `polish`. Route: delegated verifier.
 
 ## Acceptance criteria
@@ -120,6 +120,7 @@ RDD/native review: assess per commit when available; record outcome per task.
 - Review T7 (base 15f4dd9..2a45cc4, medium, granted): APPROVED + acknowledged. Boundary = 2a45cc4. Advisory → fix first in T8 (TDD): plans 403 early return may leave buttons disabled (use finally); rental inStock `stock > 0` blocks items with missing stock; checkout `submitted` not reset on equipmentId change; markAllAsRead failed-count untested; notifications page still uses `getCurrentUser()?.id || 1`.
 - T8 done (delegated writer; ~26 files). Evidence: RED (module-not-found) → GREEN 69/69 + build OK (parent re-ran); detect []; T7 advisories fixed (isInStock, freshCheckoutState, settleMarkAll, resolveUserId replaced 4 user-id fallbacks; plans finally was already correct, verified in browser); technician portal clay (sliding nav pill, next-order card, checklist 64px + pop, finalize confirm + celebrate). Parent note T9: technician cards still show '25/11/2026, 10:06 p. m.' (use formatWhen); fixed header appears mid-page only in full-page captures (artifact).
 - Review T8 (base f84b3fe..302ace0, medium, granted): APPROVED + acknowledged. Boundary = 302ace0. Advisory → T9: equipment-form must guard null ownerId (sign-in toast, no submit) + test; tests for sign-in guards skip submission; checklist optimistic rollback when reload fails.
+- T9 done (delegated writer, iemil-driven; 52 files). Evidence: RED 69/1 → GREEN 77/77 + build OK (parent re-ran); detect []; motion tokens (18 durations→3, 8 easings→2), hover-only lifts, press scale .98, View Transitions route fade + fallback, dialog .96→1; reduced-motion getAnimations() = 0 on landing/dashboard/technician; prefers-contrast:more flat; toast gate (dedupe 10s, max 3 sticky); requireUserId guard; checklist rollback; /signed-out redirect when authed; WO wizard gap + disabled hint; checkout toast dropped; dates 24h via formatWhen. Parent reviewed WO wizard shot.
 
 ## Next step
-T9 motion polish (iemil) + collected polish notes.
+T10 re-audit + polish.

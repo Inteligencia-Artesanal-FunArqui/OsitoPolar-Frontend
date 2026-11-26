@@ -35,7 +35,7 @@ export default {
 
 <style scoped>
 .bye { min-height: 100vh; display: grid; place-items: center; padding: var(--op-space-4); background: var(--op-bg); }
-.bye__card { display: grid; justify-items: center; gap: var(--op-space-3); text-align: center; padding: var(--op-space-8) var(--op-space-10); border-radius: var(--op-radius-xl); max-width: 440px; width: 100%; animation: bye-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.bye__card { display: grid; justify-items: center; gap: var(--op-space-3); text-align: center; padding: var(--op-space-8) var(--op-space-10); border-radius: var(--op-radius-xl); max-width: 440px; width: 100%; animation: bye-in var(--op-dur-base) var(--op-ease-out) both; }
 .bye h1 { color: var(--op-brand-strong); }
 .bye p { color: var(--op-text-muted); }
 @keyframes bye-in { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: none; } }

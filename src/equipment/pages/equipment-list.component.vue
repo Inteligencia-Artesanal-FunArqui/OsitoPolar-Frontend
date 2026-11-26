@@ -274,9 +274,9 @@ export default {
 .eq-card {
   position: relative; display: flex; flex-direction: column; gap: var(--op-space-2);
   box-shadow: var(--op-clay-1);
-  transition: transform 0.18s ease-out, box-shadow 0.18s ease-out, background-color 0.18s ease-out;
+  transition: transform var(--op-dur-fast) var(--op-ease-out), box-shadow var(--op-dur-fast) var(--op-ease-out), background-color var(--op-dur-fast) var(--op-ease-out);
 }
-.eq-card:hover { transform: translateY(-2px); box-shadow: var(--op-clay-2); }
+@media (hover: hover) { .eq-card:hover { transform: translateY(-2px); box-shadow: var(--op-clay-2); } }
 .eq-card:has(.eq-card__link:focus-visible) { outline: 3px solid var(--op-focus-ring); outline-offset: 2px; }
 .eq-card__link:focus-visible { outline: none; }
 /* the title link stretches over the card so the whole card is one target, no nested interactive roles */
@@ -310,9 +310,10 @@ export default {
 .management-actions { position: relative; z-index: 1; display: inline-flex; gap: var(--op-space-3); }
 .management-actions :deep(.p-button) { min-width: 44px; min-height: 44px; }
 
-.eq-enter-active, .eq-leave-active { transition: opacity 0.22s ease-out, transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.eq-enter-active { transition: opacity var(--op-dur-base) var(--op-ease-out), transform var(--op-dur-base) var(--op-ease-out); }
+.eq-leave-active { transition: opacity var(--op-dur-fast) var(--op-ease-in), transform var(--op-dur-fast) var(--op-ease-in); }
 .eq-enter-from, .eq-leave-to { opacity: 0; transform: translateY(8px) scale(0.98); }
-.eq-move { transition: transform 0.25s ease-out; }
+.eq-move { transition: transform var(--op-dur-base) var(--op-ease-out); }
 @media (prefers-reduced-motion: reduce) {
   .eq-card, .eq-enter-active, .eq-leave-active, .eq-move { transition: none; }
   .eq-card:hover { transform: none; }

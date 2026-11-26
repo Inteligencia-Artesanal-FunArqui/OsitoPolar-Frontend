@@ -1,6 +1,7 @@
 <script>
+import { rollbackChecklistItem } from '../checklist.js';
 import service from '../services/technician-portal.service.js';
-import { formatDateTime } from '../../shared/format.js';
+import { formatWhen } from '../../shared/format.js';
 import { workOrderSteps } from '../../field-operations/work-order-steps.js';
 import { checklistProgress, criticalEquipment } from '../order-view.js';
 
@@ -17,8 +18,8 @@ export default {
     pending() { return this.progress.total - this.progress.done; },
     timeline() { return workOrderSteps(this.order?.status); },
     critical() { return criticalEquipment(this.order, this.units); },
-    when() { return this.order?.scheduledDate ? formatDateTime(this.order.scheduledDate, this.$i18n.locale) : this.$t('technician.common.noDate'); },
-    completedOn() { return this.order?.actualCompletionDate ? formatDateTime(this.order.actualCompletionDate, this.$i18n.locale) : ''; }
+    when() { return this.order?.scheduledDate ? formatWhen(this.order.scheduledDate, this.$i18n.locale) : this.$t('technician.common.noDate'); },
+    completedOn() { return this.order?.actualCompletionDate ? formatWhen(this.order.actualCompletionDate, this.$i18n.locale) : ''; }
   },
   mounted() { this.load(); },
   methods: {
@@ -34,7 +35,7 @@ export default {
       } catch { this.failed = true; } finally { this.loading = false; }
     },
     /** One place for every PATCH so errors and toasts behave the same. Returns true on success. */
-    async update(payload, doneKey) {
+    async update(payload, doneKey, rollback) {
       if (this.saving) return false;
       this.saving = true;
       try {
@@ -42,16 +43,18 @@ export default {
         if (doneKey) this.$toast.add({ severity: 'success', summary: this.$t(doneKey), life: 2500 });
         return true;
       } catch (error) {
-        this.$toast.add({ severity: 'error', summary: this.$t('technician.detail.updateFailed'), detail: error.response?.data?.message || error.message, life: 5000 });
+        rollback?.(); // undo the optimistic change locally first; the reload below only re-syncs
+        this.$toast.add({ severity: 'warn', summary: this.$t('technician.detail.updateFailed'), detail: error.response?.data?.message || error.message });
         await this.load(); // re-sync with the server version so the screen never lies
         return false;
       } finally { this.saving = false; }
     },
     async toggle(item) {
-      const done = !item.done;
-      item.done = done; // optimistic: the check lands instantly, the server confirms (or load() rolls it back)
+      const before = item.done;
+      const done = !before;
+      item.done = done; // optimistic: the check lands instantly; a failed PATCH rolls it back below
       if (done) { this.popId = item.id; setTimeout(() => { if (this.popId === item.id) this.popId = null; }, 420); }
-      return this.update({ checklist: [{ id: item.id, done }] });
+      return this.update({ checklist: [{ id: item.id, done }] }, null, () => rollbackChecklistItem(item, before));
     },
     saveNotes() { return this.update({ technicianNotes: this.notes }, 'technician.detail.notesSaved'); },
     start() { return this.update({ status: 'in_progress' }, 'technician.detail.started'); },
@@ -195,7 +198,7 @@ export default {
 .timeline { list-style: none; display: flex; margin: 0; padding: 0; }
 .timeline li { flex: 1; display: grid; justify-items: center; gap: var(--op-space-1); position: relative; text-align: center; }
 .timeline li:not(:last-child)::after { content: ''; position: absolute; top: 13px; left: calc(50% + 16px); width: calc(100% - 32px); height: 3px; background: var(--op-border-strong); transform-origin: left; border-radius: 2px; }
-.timeline li.is-done:not(:last-child)::after { background: var(--op-primary); animation: tl-fill 0.4s ease-out both; }
+.timeline li.is-done:not(:last-child)::after { background: var(--op-primary); animation: tl-fill var(--op-dur-slow) var(--op-ease-out) both; }
 .timeline__dot { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 0.75rem; border: 2px solid var(--op-border-strong); background: var(--op-surface); color: var(--op-on-primary); }
 .timeline li.is-done .timeline__dot { background: var(--op-primary); border-color: var(--op-primary); }
 .timeline li.is-current .timeline__dot { border-color: var(--op-primary); box-shadow: 0 0 0 3px var(--op-primary-200); }
@@ -209,15 +212,15 @@ export default {
 /* checklist: big targets, check pops with a small spring */
 .meter { margin-left: auto; display: inline-flex; align-items: center; gap: var(--op-space-2); font-size: var(--op-text-base); font-variant-numeric: tabular-nums; }
 .meter__bar { width: 72px; height: 10px; border-radius: 99px; background: var(--op-clay-tint); border: 1px solid var(--op-border-strong); overflow: hidden; }
-.meter__bar i { display: block; height: 100%; background: var(--op-success); transform-origin: left; transition: transform 0.22s ease-out; }
+.meter__bar i { display: block; height: 100%; background: var(--op-success); transform-origin: left; transition: transform var(--op-dur-base) var(--op-ease-out); }
 .meter__n { color: var(--op-success-text); font-weight: 800; }
 .checklist { padding: 0; }
 .checklist label { display: flex; align-items: center; gap: var(--op-space-3); min-height: 64px; padding: var(--op-space-2) var(--op-space-4); cursor: pointer; position: relative; }
 .checklist label.locked { cursor: default; }
 .checklist input { position: absolute; opacity: 0; width: 100%; height: 100%; left: 0; top: 0; margin: 0; cursor: inherit; }
-.checklist .box { flex: 0 0 auto; width: 36px; height: 36px; border-radius: var(--op-radius-md); border: 2px solid var(--op-border-strong); background: var(--op-field); display: grid; place-items: center; color: transparent; transition: background-color 0.15s ease-out, border-color 0.15s ease-out; }
+.checklist .box { flex: 0 0 auto; width: 36px; height: 36px; border-radius: var(--op-radius-md); border: 2px solid var(--op-border-strong); background: var(--op-field); display: grid; place-items: center; color: transparent; transition: background-color var(--op-dur-fast) var(--op-ease-out), border-color var(--op-dur-fast) var(--op-ease-out); }
 .checklist label.done .box { background: var(--op-success); border-color: var(--op-success); color: var(--op-on-primary); box-shadow: var(--op-clay-1); }
-.checklist .box.pop { animation: tp-pop 0.32s cubic-bezier(0.16, 1, 0.3, 1); }
+.checklist .box.pop { animation: tp-pop var(--op-dur-slow) var(--op-ease-out); }
 .checklist input:focus-visible + .box { outline: 3px solid var(--op-focus-ring); outline-offset: 2px; }
 .checklist .label { font-size: var(--op-text-base); color: var(--op-text-strong); font-weight: 600; }
 .checklist label.done .label { color: var(--op-text-muted); text-decoration: line-through; }

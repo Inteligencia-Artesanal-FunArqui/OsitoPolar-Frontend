@@ -132,10 +132,13 @@ export default {
       <op-error-state v-else-if="error" mascot="lost" :message="error" @retry="retryLoading" />
 
       <section v-else-if="submitted" class="success" aria-live="polite">
-        <div class="confetti" aria-hidden="true">
-          <i v-for="n in 6" :key="n" :class="`confetti__piece confetti__piece--${n}`"></i>
+        <!-- confetti lives inside the mascot box so it never crosses the text below -->
+        <div class="success__hero">
+          <op-osito-mascot state="celebrate" :size="160" />
+          <div class="confetti" aria-hidden="true">
+            <i v-for="n in 6" :key="n" :class="`confetti__piece confetti__piece--${n}`"></i>
+          </div>
         </div>
-        <op-osito-mascot state="celebrate" :size="160" />
         <h2 class="success__title">{{ $t('rental.success.heading') }}</h2>
         <p class="success__lead">{{ $t('rental.success.lead') }}</p>
         <dl class="success__summary">
@@ -202,12 +205,12 @@ export default {
   content: ''; position: absolute; top: 17px; left: 16.66%; right: 16.66%; height: 4px; border-radius: 2px;
 }
 .stepper::before { background: var(--op-border-strong); }
-.stepper::after { background: var(--op-primary); transform-origin: left; transform: scaleX(var(--p, 0)); transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+.stepper::after { background: var(--op-primary); transform-origin: left; transform: scaleX(var(--p, 0)); transition: transform var(--op-dur-slow) var(--op-ease-out); }
 .stepper li { position: relative; z-index: 1; display: grid; justify-items: center; gap: var(--op-space-2); text-align: center; }
 .stepper__dot {
   width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 0.9rem;
   background: var(--op-surface); border: 2px solid var(--op-border-strong); color: var(--op-text-muted);
-  transition: background-color 0.2s ease-out, border-color 0.2s ease-out, color 0.2s ease-out;
+  transition: background-color var(--op-dur-base) var(--op-ease-out), border-color var(--op-dur-base) var(--op-ease-out), color var(--op-dur-base) var(--op-ease-out);
 }
 .stepper li.is-done .stepper__dot { background: var(--op-primary); border-color: var(--op-primary); color: var(--op-on-primary); }
 .stepper li.is-current .stepper__dot { border-color: var(--op-primary); color: var(--op-primary); box-shadow: var(--op-clay-1); }
@@ -232,21 +235,22 @@ export default {
 .success__actions { display: flex; gap: var(--op-space-3); flex-wrap: wrap; justify-content: center; }
 
 /* confetti-lite: 6 shapes, once, transform + opacity only */
+.success__hero { position: relative; width: 160px; height: 160px; }
 .confetti { position: absolute; inset: 0; pointer-events: none; }
 .confetti__piece {
-  position: absolute; top: 28%; left: 50%; width: 10px; height: 10px; opacity: 0;
-  animation: confetti-pop 1.3s cubic-bezier(0.22, 1, 0.36, 1) 0.15s 1 both;
+  position: absolute; top: 30%; left: 50%; width: 8px; height: 8px; opacity: 0;
+  animation: confetti-pop 1.3s var(--op-ease-out) var(--op-dur-fast) 1 both;
 }
-.confetti__piece--1 { background: var(--op-primary); --x: -150px; --y: -70px; --r: 140deg; }
-.confetti__piece--2 { background: var(--op-accent); --x: 140px; --y: -90px; --r: -120deg; border-radius: 50%; }
-.confetti__piece--3 { background: var(--op-warning); --x: -90px; --y: 40px; --r: 200deg; }
-.confetti__piece--4 { background: var(--op-primary-200, var(--op-clay-tint)); --x: 100px; --y: 30px; --r: -160deg; border-radius: 50%; }
-.confetti__piece--5 { background: var(--op-accent); --x: -40px; --y: -120px; --r: 90deg; }
-.confetti__piece--6 { background: var(--op-primary); --x: 60px; --y: -110px; --r: -70deg; border-radius: 50%; }
+.confetti__piece--1 { background: var(--op-primary); --x: -88px; --y: -40px; --r: 140deg; }
+.confetti__piece--2 { background: var(--op-accent); --x: 84px; --y: -56px; --r: -120deg; border-radius: 50%; }
+.confetti__piece--3 { background: var(--op-warning); --x: -70px; --y: 6px; --r: 200deg; }
+.confetti__piece--4 { background: var(--op-primary-200, var(--op-clay-tint)); --x: 74px; --y: 0px; --r: -160deg; border-radius: 50%; }
+.confetti__piece--5 { background: var(--op-accent); --x: -32px; --y: -70px; --r: 90deg; }
+.confetti__piece--6 { background: var(--op-primary); --x: 40px; --y: -64px; --r: -70deg; border-radius: 50%; }
 @keyframes confetti-pop {
   0% { opacity: 1; transform: translate(0, 0) rotate(0); }
   70% { opacity: 1; }
-  100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 90px)) rotate(var(--r)); }
+  100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 36px)) rotate(var(--r)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .confetti { display: none; }

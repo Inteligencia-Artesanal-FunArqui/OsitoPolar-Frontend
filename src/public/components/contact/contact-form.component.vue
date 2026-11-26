@@ -110,8 +110,8 @@ h2 { color: var(--op-brand-strong); }
 .cf-done { display: grid; justify-items: center; gap: var(--op-space-3); text-align: center; padding: var(--op-space-4) 0; }
 .cf-done p { color: var(--op-text-muted); max-width: 42ch; }
 
-.cf-enter-active { transition: opacity 0.22s ease-out, transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.cf-leave-active { transition: opacity 0.15s ease-in; }
+.cf-enter-active { transition: opacity var(--op-dur-base) var(--op-ease-out), transform var(--op-dur-base) var(--op-ease-out); }
+.cf-leave-active { transition: opacity var(--op-dur-fast) var(--op-ease-in); }
 .cf-enter-from { opacity: 0; transform: scale(0.98); }
 .cf-leave-to { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .cf-enter-active, .cf-leave-active { transition: opacity 0.01s; } .cf-enter-from { transform: none; } }

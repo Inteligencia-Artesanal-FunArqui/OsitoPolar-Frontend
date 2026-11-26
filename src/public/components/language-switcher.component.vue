@@ -62,7 +62,7 @@ export default {
   font-size: 0.95rem;
   font-weight: 700;
   letter-spacing: 0.5px;
-  transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out;
+  transition: background-color var(--op-dur-fast) var(--op-ease-out), color var(--op-dur-fast) var(--op-ease-out), border-color var(--op-dur-fast) var(--op-ease-out);
 }
 
 .language-toggle:hover {

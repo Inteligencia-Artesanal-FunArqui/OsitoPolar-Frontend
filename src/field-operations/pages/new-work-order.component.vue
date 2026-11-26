@@ -40,7 +40,18 @@ export default {
         { id: 5, time: '16:00 - 18:00', available: true }
       ];
     },
-      availableServiceRequests() {
+      // what still blocks "Continue" on each step, by field label (shown next to the disabled button)
+    missingStep1() {
+      const f = this.formData;
+      return [[f.title, 'title'], [f.description, 'description'], [f.issueDetails, 'issueDetails']]
+          .filter(([v]) => !v).map(([, k]) => this.$t(`workOrders.form.${k}`));
+    },
+    missingStep2() {
+      const f = this.formData;
+      return [[f.equipmentId, 'selectEquipment'], [f.serviceType, 'serviceType'], [f.scheduledDate, 'scheduledDate'], [f.timeSlot, 'availableTimeSlot']]
+          .filter(([v]) => !v).map(([, k]) => this.$t(`workOrders.form.${k}`));
+    },
+    availableServiceRequests() {
       return this.serviceRequests;
     }
   },
@@ -183,7 +194,7 @@ export default {
         :subtitle="$t('workOrders.form.subtitle')"
         back-to="/work-orders"
         :back-label="$t('workOrders.backToWorkOrders')" />
-    <div class="step-indicator mb-8">
+    <div class="step-indicator">
       <div
           v-for="(step, index) in [$t('workOrders.steps.details'), $t('workOrders.steps.equipmentScheduling'), $t('workOrders.steps.confirmation')]"
           :key="index"
@@ -224,8 +235,9 @@ export default {
         <textarea v-model="formData.issueDetails" class="input" rows="3"></textarea>
       </div>
 
-      <div class="flex justify-end">
-        <button class="btn" @click="handleNext" :disabled="!formData.title || !formData.description || !formData.issueDetails">
+      <div class="actions actions--end">
+        <p v-if="missingStep1.length" id="wo-missing-1" class="why">{{ $t('workOrders.form.missingHint', { fields: missingStep1.join(', ') }) }}</p>
+        <button class="btn" @click="handleNext" :disabled="missingStep1.length > 0" :aria-describedby="missingStep1.length ? 'wo-missing-1' : null">
           {{ $t('common.continue') }}
         </button>
       </div>
@@ -288,10 +300,12 @@ export default {
 
       <div class="actions">
         <button class="btn-outline" @click="handleBack">{{ $t('common.back') }}</button>
+        <p v-if="missingStep2.length" id="wo-missing-2" class="why">{{ $t('workOrders.form.missingHint', { fields: missingStep2.join(', ') }) }}</p>
         <button
             class="btn"
             @click="handleNext"
-            :disabled="!formData.equipmentId || !formData.serviceType || !formData.priority || !formData.scheduledDate || !formData.timeSlot"
+            :disabled="missingStep2.length > 0 || !formData.priority"
+            :aria-describedby="missingStep2.length ? 'wo-missing-2' : null"
         >
           {{ $t('common.continue') }}
         </button>
