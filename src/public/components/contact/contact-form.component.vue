@@ -57,7 +57,8 @@ export default {
         <op-osito-mascot state="celebrate" :size="130" />
         <h2>{{ $t('contactForm.successTitle') }}</h2>
         <p>{{ $t('contactForm.successText') }}</p>
-        <pv-button type="button" :label="$t('contactForm.again')" severity="secondary" @click="reset" />
+        <pv-button type="button" :label="$t('contactForm.edit')" severity="secondary" @click="sent = false" />
+        <pv-button type="button" :label="$t('contactForm.again')" text @click="reset" />
       </div>
 
       <form v-else key="form" novalidate @submit.prevent="submit">

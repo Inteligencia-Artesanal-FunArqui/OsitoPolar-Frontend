@@ -1147,8 +1147,9 @@
     "summary": "Revisa {count} campo(s) antes de continuar.",
     "subject": "Consulta desde OsitoPolar",
     "successTitle": "Mensaje listo",
-    "successText": "Abrimos tu app de correo con el mensaje para contacto@coolfreeze.com. Solo falta enviarlo.",
-    "again": "Escribir otro mensaje"
+    "successText": "Intentamos abrir tu app de correo con el mensaje para contacto@coolfreeze.com. Si no se abrió, escríbenos directamente a esa dirección; tu texto sigue guardado aquí.",
+    "again": "Escribir otro mensaje",
+    "edit": "Editar mensaje"
   },
   "nav2": {
     "confirmHeader": "Cerrar sesión",

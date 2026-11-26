@@ -1147,8 +1147,9 @@
     "summary": "Check {count} field(s) before continuing.",
     "subject": "Inquiry from OsitoPolar",
     "successTitle": "Message ready",
-    "successText": "We opened your email app with the message for contacto@coolfreeze.com. It only needs to be sent.",
-    "again": "Write another message"
+    "successText": "We tried to open your email app with the message for contacto@coolfreeze.com. If it didn't open, write to that address directly; your text is still saved here.",
+    "again": "Write another message",
+    "edit": "Edit message"
   },
   "nav2": {
     "confirmHeader": "Sign out",

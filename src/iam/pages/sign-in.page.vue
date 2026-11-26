@@ -33,7 +33,6 @@ export default {
       passwordFocused: false,
       alarmOn: false,
       loginError: '',
-      shakeKey: 0,
       timers: []
     };
   },
@@ -57,6 +56,15 @@ export default {
   },
 
   methods: {
+    // one shake per failed login, no remount (re-keying wiped the typed credentials)
+    shake() {
+      const el = this.$refs.card?.$el;
+      if (!el?.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      el.animate([
+        { transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' },
+        { transform: 'translateX(-4px)' }, { transform: 'translateX(3px)' }, { transform: 'translateX(0)' }
+      ], { duration: 360, easing: 'ease-in-out' });
+    },
     async handleSignIn(credentials) {
       if (this.loading) return;
 
@@ -86,7 +94,7 @@ export default {
       } catch (error) {
         // inline message next to the form (a toast would vanish before the user finds the field)
         this.loginError = error.response?.data?.message || this.$t('signIn.failedInline');
-        this.shakeKey += 1;
+        this.shake();
         this.alarmOn = true;
         this.timers.push(setTimeout(() => { this.alarmOn = false; }, 1800));
       } finally {
@@ -186,7 +194,7 @@ export default {
   <div class="sign-in-page">
     <div class="sign-in-container">
       <op-osito-mascot class="sign-in-osito" :state="ositoState" :size="132" :label="$t('signIn.ositoLabel')" />
-      <pv-card class="sign-in-card" :key="'card-' + shakeKey" :class="{ 'is-shaking': shakeKey > 0 }">
+      <pv-card ref="card" class="sign-in-card">
         <template #content>
           <transition name="fade" mode="out-in">
             <sign-in-form
@@ -242,13 +250,11 @@ export default {
   border-radius: var(--op-radius-xl);
   animation: card-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
-/* one shake after a failed login (the card is re-keyed, so it replays once per failure) */
-.sign-in-card.is-shaking { animation: card-shake 0.36s ease-in-out 1; }
+/* shake runs via WAAPI in shake() so the form keeps what the user typed */
 
 @keyframes card-in { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: none; } }
-@keyframes card-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
 @media (prefers-reduced-motion: reduce) {
-  .sign-in-card, .sign-in-card.is-shaking { animation: none; }
+  .sign-in-card { animation: none; }
 }
 
 .fade-enter-active, .fade-leave-active {
