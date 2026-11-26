@@ -105,7 +105,7 @@ export default {
       this.currentUser = authService.getCurrentUser();
       if (this.isAuthenticated) {
         this.notificationService ??= new NotificationService();
-        refreshUnread(this.notificationService, this.currentUser?.id || 1);
+        refreshUnread(this.notificationService, this.currentUser?.id);
       }
     },
 

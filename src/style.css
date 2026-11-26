@@ -591,5 +591,17 @@ input, textarea { caret-color: var(--op-brand); }
 /* flat form fields shared by T6 forms */
 .op-field { display: grid; gap: var(--op-space-1); }
 .op-field > label, .op-field > legend { font-weight: 700; color: var(--op-text-strong); font-size: var(--op-text-sm); }
+/* native controls inside .op-field: flat, 1px boundary (>=3:1), 44px tall */
+.op-field select, .op-field input:not([type="range"]):not([type="checkbox"]):not([type="radio"]), .op-field textarea {
+  width: 100%; min-height: 44px; padding: 0.6rem 0.9rem; font: inherit; color: var(--op-text);
+  background: var(--op-surface); border: 1px solid var(--op-border-strong); border-radius: var(--op-radius-md);
+  box-shadow: none; transition: border-color 0.15s ease-out;
+}
+.op-field textarea { resize: vertical; }
+.op-field select:hover, .op-field input:hover, .op-field textarea:hover { border-color: var(--op-primary); }
+.op-field select { appearance: none; padding-right: 2.4rem; cursor: pointer;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1.5l5 5 5-5' fill='none' stroke='%231F5F8B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  background-repeat: no-repeat; background-position: right 0.9rem center; background-size: 12px 8px; }
+.op-field ::placeholder { color: var(--op-text-muted); opacity: 1; }
 .op-field .input.is-invalid { border-color: var(--op-danger); }
 .op-field__error { color: var(--op-danger-text); font-size: var(--op-text-sm); display: flex; gap: var(--op-space-1); align-items: center; }

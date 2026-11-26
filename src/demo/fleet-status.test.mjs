@@ -42,7 +42,9 @@ test('temperatureLevel never warns on unknown inputs', () => {
   assert.equal(temperatureLevel(-10, undefined, -18), 'normal');
   assert.equal(temperatureLevel(-10, -22, null), 'normal');
   assert.equal(temperatureLevel(-10, -22, -18), 'critical');
-  assert.equal(unit({ currentTemperature: undefined }).getTemperatureStatus() === 'normal' || unit({ currentTemperature: NaN }).getTemperatureStatus() === 'normal', true);
+  // entity defaults undefined to 0, so the unknown case goes through null / NaN
+  assert.equal(unit({ currentTemperature: null }).getTemperatureStatus(), 'normal');
+  assert.equal(unit({ currentTemperature: NaN }).getTemperatureStatus(), 'normal');
 });
 
 test('warm powered-off or inactive unit is idle, not an alert or a critical count', () => {

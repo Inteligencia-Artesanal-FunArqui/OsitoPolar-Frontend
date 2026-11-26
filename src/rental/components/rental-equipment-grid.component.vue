@@ -30,41 +30,34 @@ export default {
 
     <op-empty-state
         v-else-if="equipment.length === 0"
+        mascot="search"
         icon="pi pi-inbox"
         :title="$t('rental.catalog.noEquipment')"
         :message="$t('rental.catalog.noEquipmentHint')" />
 
-    <div v-else class="equipment-grid">
+    <TransitionGroup v-else name="rental-card" tag="div" class="equipment-grid">
       <rental-equipment-card
           v-for="item in equipment"
           :key="item.id"
           :equipment="item"
           @request-rental="handleRequestRental"
       />
-    </div>
+    </TransitionGroup>
   </div>
 </template>
 
 <style scoped>
 .equipment-grid-container {
+  position: relative;
   min-height: 400px;
 }
 
-.loading-state,
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 3rem;
-  color: var(--op-text-muted);
-}
-
 .equipment-grid {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 2rem;
-  padding: 2rem 0;
+  gap: var(--op-space-5);
+  padding: 0 0 var(--op-space-6);
 }
 
 @media (max-width: 768px) {
@@ -73,5 +66,12 @@ export default {
     gap: 1rem;
     padding: 1rem 0;
   }
+}
+.rental-card-enter-active, .rental-card-leave-active { transition: opacity 0.22s ease-out, transform 0.22s ease-out; }
+.rental-card-enter-from, .rental-card-leave-to { opacity: 0; transform: translateY(8px); }
+.rental-card-leave-active { position: absolute; }
+.rental-card-move { transition: transform 0.22s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .rental-card-enter-active, .rental-card-leave-active, .rental-card-move { transition: none; }
 }
 </style>

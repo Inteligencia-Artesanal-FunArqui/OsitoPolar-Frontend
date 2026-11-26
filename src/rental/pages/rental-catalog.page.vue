@@ -42,7 +42,7 @@ export default {
 
     async handleFilterChange(filters) {
       try {
-        this.loading = true;
+        // no loading swap here: keeping the grid mounted lets the cards transition in and out
         let response;
 
         if (filters.type === 'all') {
@@ -72,8 +72,6 @@ export default {
       } catch (error) {
         console.error('Error filtering equipment:', error);
         this.$toast.add({ severity: 'error', summary: this.$t('common.error'), detail: this.$t('rental.catalog.loadError'), life: 3000 });
-      } finally {
-        this.loading = false;
       }
     },
 

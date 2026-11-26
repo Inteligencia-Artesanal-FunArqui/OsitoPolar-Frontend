@@ -47,7 +47,7 @@ export function formatWhen(value, locale = 'es', now = new Date()) {
   if (!date) return '';
   const loc = INTL[locale] || locale;
   const diff = Math.round((dayStart(date) - dayStart(now)) / DAY);
-  const time = date.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit', hour12: false });
+  const time = date.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   if (Math.abs(diff) <= 1) {
     const word = new Intl.RelativeTimeFormat(loc, { numeric: 'auto' }).format(diff, 'day');
     return `${cap(word)}, ${time}`;

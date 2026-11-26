@@ -18,7 +18,9 @@ export default {
       userId: authService.getCurrentUser()?.id || 1,
       service: null,
       loading: false,
-      hasError: false
+      hasError: false,
+      markingAll: false,
+      partialFail: false
     };
   },
   computed: {
@@ -41,18 +43,32 @@ export default {
       }
     },
     async markAllRead() {
+      if (this.markingAll) return;
       const ids = this.notifications.filter(n => n.isUnread()).map(n => n.id);
       if (!ids.length) return;
+      this.markingAll = true;
+      this.partialFail = false;
+      let failed = ids.length;
       try {
-        await this.service.markAllAsRead(ids);
-        this.notifications = await this.service.getAllForUser(this.userId);
-        setUnread(this.unreadCount);
-        this.$toast.add({ severity: 'success', summary: this.$t('notifications.allMarked'), life: 3000 });
+        ({ failed } = await this.service.markAllAsRead(ids));
       } catch (error) {
         console.error('Error marking all as read:', error);
-        refreshUnread(this.service, this.userId);
-        this.$toast.add({ severity: 'error', summary: this.$t('common.error'), detail: this.$t('notifications.markError'), life: 6000 });
       }
+      // reload either way so the list and the bell tell the truth after a partial failure
+      try {
+        this.notifications = await this.service.getAllForUser(this.userId);
+        setUnread(this.unreadCount);
+      } catch (error) {
+        console.error('Error reloading notifications:', error);
+        refreshUnread(this.service, this.userId);
+      }
+      if (failed) {
+        this.partialFail = true;
+        this.$toast.add({ severity: 'warn', summary: this.$t('notifications.markPartial', { count: failed }, failed), life: 6000 });
+      } else {
+        this.$toast.add({ severity: 'success', summary: this.$t('notifications.allMarked'), life: 3000 });
+      }
+      this.markingAll = false;
     },
     async markRead(id) {
       try {
@@ -77,8 +93,14 @@ export default {
     <op-page-header
         :title="$t('notifications.title')"
         :subtitle="unreadCount ? $t('notifications.unread', { count: unreadCount }, unreadCount) : $t('notifications.allRead')">
-      <pv-button v-if="unreadCount" :label="$t('notifications.markAll')" icon="pi pi-check-circle" severity="secondary" outlined @click="markAllRead" />
+      <pv-button v-if="unreadCount" :label="$t('notifications.markAll')" icon="pi pi-check-circle" severity="secondary" outlined :loading="markingAll" :disabled="markingAll" @click="markAllRead" />
     </op-page-header>
+    <op-inline-alert
+        v-if="partialFail"
+        severity="warning"
+        :message="$t('notifications.markPartialInline')"
+        dismissible
+        @dismiss="partialFail = false" />
 
     <op-loading-state v-if="loading" :label="$t('notifications.loading')" />
     <op-error-state v-else-if="hasError" :message="$t('notifications.errorLoading')" @retry="loadNotifications" />

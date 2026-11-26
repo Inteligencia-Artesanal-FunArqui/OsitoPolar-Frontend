@@ -450,6 +450,7 @@
   },
   "rental": {
     "catalog": {
+      "unavailable": "Sin stock",
       "title": "Alquilar Equipos",
       "subtitle": "Haz crecer tu negocio con nuestras soluciones de alquiler de equipos",
       "loading": "Cargando recursos",
@@ -510,7 +511,9 @@
       "requiredTitle": "Campos obligatorios",
       "requiredAddress": "Ingresa una dirección de entrega.",
       "requiredDate": "Selecciona una fecha de inicio preferida.",
-      "demoNote": "Demostración: la solicitud se guarda solo en este navegador y no se realiza ningún cobro."
+      "demoNote": "Demostración: la solicitud se guarda solo en este navegador y no se realiza ningún cobro.",
+      "proceedDemo": "Enviar solicitud",
+      "fillToContinue": "Completa la fecha y la dirección para continuar."
     },
     "payment": {
       "confirmRental": "Confirmar Alquiler",
@@ -535,7 +538,23 @@
     "checkout": {
       "title": "Configurar alquiler",
       "loadError": "No pudimos cargar el equipo. Inténtalo de nuevo.",
-      "notFound": "No encontramos el equipo solicitado."
+      "notFound": "No encontramos el equipo solicitado.",
+      "simulated": "Esta compra es simulada: la solicitud se guarda solo en este navegador y no se cobra nada."
+    },
+    "steps": {
+      "label": "Pasos del alquiler",
+      "configure": "Configurar",
+      "review": "Revisar",
+      "confirm": "Confirmar"
+    },
+    "success": {
+      "title": "Alquiler solicitado",
+      "heading": "¡Solicitud enviada!",
+      "lead": "Recibimos tu solicitud de alquiler. En la demostración no se hace ningún cobro ni se agenda entrega real.",
+      "equipment": "Equipo",
+      "period": "Periodo",
+      "address": "Entrega en",
+      "goDashboard": "Ir al panel"
     }
   },
   "contact": {
@@ -552,6 +571,11 @@
     "addressValue": "Av. La Marina 123, Lima, Perú"
   },
   "plans": {
+    "current": "Plan actual",
+    "switchTo": "Cambiar a este plan",
+    "upgradeTo": "Mejorar plan",
+    "demoBlocked": "En la demostración no se pueden cambiar planes.",
+    "audience": "Tipo de plan",
     "title": "Actualiza tu Plan",
     "upgrade": "Actualizar",
     "currentPlan": "Tu Plan Actual",
@@ -669,6 +693,10 @@
     "detailsAction": "Ver detalle"
   },
   "workOrders": {
+    "flag": {
+      "on_hold": "En pausa",
+      "cancelled": "Cancelada"
+    },
     "workOrderDetails": "Detalles de la Orden de Trabajo",
     "workOrderNumber": "Número de Orden de Trabajo",
     "newWorkOrder": "Nueva orden de trabajo",
@@ -1173,6 +1201,8 @@
     "markRead": "Marcar como leída",
     "read": "Leída",
     "markError": "No se pudo marcar la notificación como leída.",
+    "markPartial": "No se pudieron marcar {count} aviso. Inténtalo de nuevo. | No se pudieron marcar {count} avisos. Inténtalo de nuevo.",
+    "markPartialInline": "Algunos avisos no se marcaron como leídos. Lo que sí se guardó ya está actualizado.",
     "markAll": "Marcar todas como leídas",
     "allMarked": "Todo al día",
     "groups": {

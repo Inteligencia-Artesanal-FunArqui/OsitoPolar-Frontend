@@ -33,3 +33,11 @@ test('dayBucket groups into today / week / older', () => {
   assert.equal(dayBucket('2026-11-01T12:00:00', now), 'older');
   assert.equal(dayBucket(null, now), 'older');
 });
+
+test('formatWhen uses a 24h clock without the 24:xx midnight quirk', async () => {
+  const { formatWhen } = await import('../shared/format.js');
+  const now = new Date(2026, 10, 26, 12, 0);
+  const out = formatWhen(new Date(2026, 10, 26, 0, 5), 'es', now);
+  assert.match(out, /00:05/);
+  assert.doesNotMatch(out, /24:05/);
+});

@@ -36,6 +36,8 @@ export class NotificationService {
      * @param {Array<string|number>} ids
      */
     async markAllAsRead(ids) {
-        await Promise.all(ids.map(id => this.markAsRead(id)));
+        // allSettled: one failed id must not hide the others; caller reads `failed`
+        const results = await Promise.allSettled(ids.map(id => this.markAsRead(id)));
+        return { failed: results.filter(r => r.status === 'rejected').length };
     }
 }

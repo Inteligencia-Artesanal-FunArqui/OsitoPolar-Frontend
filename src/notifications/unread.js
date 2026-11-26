@@ -9,6 +9,11 @@ export function setUnread(n) {
 
 /** Fetch and publish the count; failures keep the previous value (the bell is not worth an error). */
 export async function refreshUnread(service, userId) {
+  // never fall back to another account's inbox
+  if (!userId) {
+    setUnread(0);
+    return;
+  }
   try {
     const list = await service.getAllForUser(userId);
     setUnread(list.filter((n) => n.isUnread()).length);

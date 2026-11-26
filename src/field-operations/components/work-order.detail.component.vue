@@ -4,6 +4,7 @@
  * @description Modal component that displays detailed information about a work order.
  */
 import { formatDateTime } from "../../shared/format.js";
+import { workOrderSteps } from "../work-order-steps.js";
 
 export default {
   name: "WorkOrderDetailModal",
@@ -32,13 +33,11 @@ export default {
   emits: ["update:visible"],
 
   computed: {
-    // happy path only; on_hold / cancelled show as a flag next to the track
+    timeline() {
+      return workOrderSteps(this.workOrder?.status);
+    },
     steps() {
-      const order = ['created', 'assigned', 'in_progress', 'completed'];
-      const raw = String(this.workOrder?.status ?? '').replace(/([a-z])([A-Z])/g, '$1_$2').toLowerCase();
-      const cur = raw === 'resolved' ? 'completed' : raw;
-      const idx = Math.max(order.indexOf(cur), cur === 'on_hold' ? 2 : 0);
-      return order.map((k, i) => ({ key: k, done: i < idx || (cur === 'completed' && i === idx), current: i === idx && cur !== 'completed' }));
+      return this.timeline.steps;
     }
   },
   methods: {
@@ -75,12 +74,18 @@ export default {
       class="work-order-detail-dialog"
       @update:visible="$emit('update:visible', $event)"
   >
-    <ol v-if="workOrder" class="wo-timeline" :aria-label="$t('workOrders.statusLabel')">
+    <div v-if="workOrder" class="wo-track" :class="{ 'is-cancelled': timeline.flag === 'cancelled' }">
+    <p v-if="timeline.flag" class="wo-flag" :class="`wo-flag--${timeline.flag}`" role="status">
+      <i :class="timeline.flag === 'cancelled' ? 'pi pi-ban' : 'pi pi-pause-circle'" aria-hidden="true"></i>
+      {{ $t(`workOrders.flag.${timeline.flag}`) }}
+    </p>
+    <ol class="wo-timeline" :aria-label="$t('workOrders.statusLabel')">
       <li v-for="st in steps" :key="st.key" :class="{ 'is-done': st.done, 'is-current': st.current }" :aria-current="st.current ? 'step' : undefined">
         <span class="wo-timeline__dot"><i v-if="st.done" class="pi pi-check" aria-hidden="true"></i></span>
         <span class="wo-timeline__label">{{ $t(`badge.workOrderStatus.${st.key}`) }}</span>
       </li>
     </ol>
+    </div>
     <div v-if="workOrder" class="dialog-content">
       <div class="field"><strong>{{ $t('workOrders.workOrderNumber') }}</strong><span>{{ workOrder.workOrderNumber }}</span></div>
       <div class="field"><strong>{{ $t('workOrders.statusLabel') }}</strong><op-status-badge kind="workOrderStatus" :value="workOrder.status" /></div>
@@ -150,6 +155,12 @@ export default {
 .wo-timeline li.is-current .wo-timeline__dot { border-color: var(--op-primary); box-shadow: 0 0 0 3px var(--op-primary-200); }
 .wo-timeline__label { font-size: var(--op-text-sm); color: var(--op-text-muted); }
 .wo-timeline li.is-done .wo-timeline__label, .wo-timeline li.is-current .wo-timeline__label { color: var(--op-text-strong); font-weight: 700; }
+.wo-flag {
+  display: inline-flex; align-items: center; gap: var(--op-space-2); margin: 0 0 var(--op-space-3);
+  padding: 0.2rem 0.7rem; border-radius: 999px; font-weight: 700; font-size: var(--op-text-sm);
+  background: var(--op-clay-tint); color: var(--op-text-strong); border: 1px solid var(--op-border-strong);
+}
+.wo-track.is-cancelled .wo-timeline { filter: grayscale(1); opacity: 0.55; }
 @keyframes wo-fill { from { transform: scaleX(0); } }
 @media (prefers-reduced-motion: reduce) { .wo-timeline li.is-done:not(:last-child)::after { animation: none; } }
 </style>

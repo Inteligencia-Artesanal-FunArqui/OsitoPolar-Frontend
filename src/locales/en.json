@@ -450,6 +450,7 @@
   },
   "rental": {
     "catalog": {
+      "unavailable": "Out of stock",
       "title": "Rent Equipment",
       "subtitle": "Grow your business with our rental solutions",
       "loading": "Loading assets...",
@@ -510,7 +511,9 @@
       "requiredTitle": "Required fields",
       "requiredAddress": "Please enter a delivery address.",
       "requiredDate": "Please select a preferred start date.",
-      "demoNote": "Demo: the request is stored only in this browser and nothing is charged."
+      "demoNote": "Demo: the request is stored only in this browser and nothing is charged.",
+      "proceedDemo": "Send request",
+      "fillToContinue": "Add a start date and delivery address to continue."
     },
     "payment": {
       "confirmRental": "Confirm Rental",
@@ -535,7 +538,23 @@
     "checkout": {
       "title": "Configure rental",
       "loadError": "We couldn't load the equipment. Please try again.",
-      "notFound": "We couldn't find the requested equipment."
+      "notFound": "We couldn't find the requested equipment.",
+      "simulated": "This purchase is simulated: the request is stored only in this browser and nothing is charged."
+    },
+    "steps": {
+      "label": "Rental steps",
+      "configure": "Configure",
+      "review": "Review",
+      "confirm": "Confirm"
+    },
+    "success": {
+      "title": "Rental requested",
+      "heading": "Request sent!",
+      "lead": "We received your rental request. In the demo nothing is charged and no real delivery is scheduled.",
+      "equipment": "Equipment",
+      "period": "Period",
+      "address": "Deliver to",
+      "goDashboard": "Go to dashboard"
     }
   },
   "contact": {
@@ -552,6 +571,11 @@
     "addressValue": "Av. La Marina 123, Lima, Peru"
   },
   "plans": {
+    "current": "Current plan",
+    "switchTo": "Switch to this plan",
+    "upgradeTo": "Upgrade plan",
+    "demoBlocked": "Plans can't be changed in the demo.",
+    "audience": "Plan type",
     "title": "Upgrade Your Plan",
     "upgrade": "Upgrade",
     "currentPlan": "Your Current Plan",
@@ -669,6 +693,10 @@
     "detailsAction": "View details"
   },
   "workOrders": {
+    "flag": {
+      "on_hold": "On hold",
+      "cancelled": "Cancelled"
+    },
     "workOrderDetails": "Work Order Details",
     "workOrderNumber": "Work Order Number",
     "newWorkOrder": "New Work Order",
@@ -1173,6 +1201,8 @@
     "markRead": "Mark as read",
     "read": "Read",
     "markError": "Could not mark the notification as read.",
+    "markPartial": "Could not mark {count} notification. Try again. | Could not mark {count} notifications. Try again.",
+    "markPartialInline": "Some notifications were not marked as read. What did save is already up to date.",
     "markAll": "Mark all as read",
     "allMarked": "All caught up",
     "groups": {
