@@ -584,7 +584,7 @@ body.mobile-menu-open { overflow: hidden; }
   font-size: 0.7rem; font-weight: 800; line-height: 1.15rem; text-align: center; font-variant-numeric: tabular-nums;
   pointer-events: none; border: 2px solid var(--op-surface); box-sizing: content-box;
 }
-.bell.wiggle { animation: bell-wiggle var(--op-dur-slow) var(--op-var(--op-ease-in)-out) 1; }
+.bell.wiggle { animation: bell-wiggle var(--op-dur-slow) var(--op-ease-in-out) 1; }
 @keyframes bell-wiggle { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(14deg); } 40% { transform: rotate(-12deg); } 60% { transform: rotate(8deg); } 80% { transform: rotate(-4deg); } }
 @media (prefers-reduced-motion: reduce) { .bell.wiggle { animation: none; } }
 </style>
