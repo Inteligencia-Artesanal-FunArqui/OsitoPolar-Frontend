@@ -1,6 +1,7 @@
 <script>
 import { EquipmentService } from '../../equipment/services/equipment.service';
 import { WorkOrderService } from '../services/work-order.service';
+import { missingFields } from '../work-order-form.js';
 import { ServiceRequestService } from '../../service/services/service-request.service';
 export default {
   name: 'new-work-order',
@@ -40,7 +41,14 @@ export default {
         { id: 5, time: '16:00 - 18:00', available: true }
       ];
     },
-      availableServiceRequests() {
+      // what still blocks "Continue" on each step, by field label (shown next to the disabled button)
+    missingStep1() {
+      return missingFields(1, this.formData).map((k) => this.$t(`workOrders.form.${k}`));
+    },
+    missingStep2() {
+      return missingFields(2, this.formData).map((k) => this.$t(`workOrders.form.${k}`));
+    },
+    availableServiceRequests() {
       return this.serviceRequests;
     }
   },
@@ -83,8 +91,8 @@ export default {
         message: this.$t('workOrders.form.confirmMessage'),
         header: this.$t('workOrders.form.confirmSubmission'),
         icon: 'pi pi-exclamation-triangle',
-        acceptLabel: this.$t('common.yes'),
-        rejectLabel: this.$t('common.no'),
+        acceptLabel: this.$t('workOrders.form.confirmCreate'),
+        rejectLabel: this.$t('workOrders.form.keepEditing'),
         accept: async () => {
           try {
             const payload = {
@@ -183,7 +191,7 @@ export default {
         :subtitle="$t('workOrders.form.subtitle')"
         back-to="/work-orders"
         :back-label="$t('workOrders.backToWorkOrders')" />
-    <div class="step-indicator mb-8">
+    <div class="step-indicator">
       <div
           v-for="(step, index) in [$t('workOrders.steps.details'), $t('workOrders.steps.equipmentScheduling'), $t('workOrders.steps.confirmation')]"
           :key="index"
@@ -224,8 +232,9 @@ export default {
         <textarea v-model="formData.issueDetails" class="input" rows="3"></textarea>
       </div>
 
-      <div class="flex justify-end">
-        <button class="btn" @click="handleNext" :disabled="!formData.title || !formData.description || !formData.issueDetails">
+      <div class="actions actions--end">
+        <p v-if="missingStep1.length" id="wo-missing-1" class="why">{{ $t('workOrders.form.missingHint', { fields: missingStep1.join(', ') }) }}</p>
+        <button class="btn" @click="handleNext" :disabled="missingStep1.length > 0" :aria-describedby="missingStep1.length ? 'wo-missing-1' : null">
           {{ $t('common.continue') }}
         </button>
       </div>
@@ -288,10 +297,12 @@ export default {
 
       <div class="actions">
         <button class="btn-outline" @click="handleBack">{{ $t('common.back') }}</button>
+        <p v-if="missingStep2.length" id="wo-missing-2" class="why">{{ $t('workOrders.form.missingHint', { fields: missingStep2.join(', ') }) }}</p>
         <button
             class="btn"
             @click="handleNext"
-            :disabled="!formData.equipmentId || !formData.serviceType || !formData.priority || !formData.scheduledDate || !formData.timeSlot"
+            :disabled="missingStep2.length > 0"
+            :aria-describedby="missingStep2.length ? 'wo-missing-2' : null"
         >
           {{ $t('common.continue') }}
         </button>

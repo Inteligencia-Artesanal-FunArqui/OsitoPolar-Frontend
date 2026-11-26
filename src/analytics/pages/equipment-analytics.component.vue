@@ -4,10 +4,10 @@
  * @description Page component for displaying detailed equipment analytics
  * Similar to dashboard but focused on a specific equipment
  */
-import TemperatureGaugeComponent from "../../analytics/components/temperature-gauge.component.vue";
-import TemperatureChartComponent from "../../analytics/components/temperature-chart.component.vue";
-import TemperatureHistoryComponent from "../../analytics/components/temperature-history.component.vue";
-import LocationMapComponent from "../../analytics/components/location-map.component.vue";
+import UnitTelemetry from "../components/unit-telemetry.component.vue";
+import LocationGroups from "../components/location-groups.component.vue";
+import UnitAlert from "../../equipment/components/unit-alert.component.vue";
+import { formatTemp, formatTempRange } from "../../shared/format.js";
 import { AnalyticsService} from "../services/analytics.service.js";
 import { EquipmentService} from "../../equipment/services/equipment.service.js";
 import httpInstance from "../../shared/http.instance.js";
@@ -15,12 +15,7 @@ import { Equipment } from "../../equipment/models/equipment.entity.js";
 
 export default {
   name: 'equipment-analytics',
-  components: {
-    TemperatureGaugeComponent,
-    TemperatureChartComponent,
-    TemperatureHistoryComponent,
-    LocationMapComponent
-  },
+  components: { UnitTelemetry, LocationGroups, UnitAlert },
   data() {
     return {
       // Equipment details
@@ -66,6 +61,8 @@ export default {
     }
   },
   methods: {
+    formatTemp,
+    formatTempRange,
     /**
      * Loads all required data for the analytics view
      */
@@ -222,246 +219,57 @@ export default {
     <op-error-state v-else-if="hasError" :message="errorMessage" @retry="loadAll" />
 
     <div v-else class="analytics-content">
-      <div class="summary-section">
-        <div class="summary-card">
-          <div class="summary-label">{{ $t('analytics.currentTemperature') }}</div>
-          <div class="summary-value" :class="{ 'negative-temp': equipment.currentTemperature < 0 }">
-            {{ equipment.currentTemperature.toFixed(1) }}°C
-          </div>
+      <unit-alert :equipment="equipment" />
+
+      <div class="summary-section" role="list">
+        <article class="summary-card op-clay summary-card--lead" role="listitem">
+          <p class="summary-label">{{ $t('analytics.currentTemperature') }}</p>
+          <p class="summary-value">{{ formatTemp(equipment.currentTemperature, $i18n.locale) }}<small>°C</small></p>
           <op-status-badge kind="temperature" :value="equipment.getTemperatureStatus()" />
-        </div>
+        </article>
 
-        <div class="summary-card">
-          <div class="summary-label">{{ $t('analytics.setTemperature') }}</div>
-          <div class="summary-value" :class="{ 'negative-temp': equipment.setTemperature < 0 }">
-            {{ equipment.setTemperature.toFixed(1) }}°C
-          </div>
-          <div class="summary-info">
-            {{ $t('equipment.control.optimalRange') }}: {{ optimalRange.min.toFixed(1) }}°C - {{ optimalRange.max.toFixed(1) }}°C
-          </div>
-        </div>
+        <article class="summary-card op-clay" role="listitem">
+          <p class="summary-label">{{ $t('analytics.setTemperature') }}</p>
+          <p class="summary-value summary-value--sm">{{ formatTemp(equipment.setTemperature, $i18n.locale) }}<small>°C</small></p>
+          <p class="summary-info">{{ $t('equipment.control.optimalRange') }}: {{ formatTempRange(optimalRange.min, optimalRange.max, $i18n.locale, $t('dashboard.attention.to')) }}</p>
+        </article>
 
-        <div class="summary-card">
-          <div class="summary-label">{{ $t('analytics.powerStatus') }}</div>
-          <div class="summary-value power-status" :class="{ 'on': equipment.isPoweredOn }">
-            {{ equipment.isPoweredOn ? $t('equipment.control.on') : $t('equipment.control.off') }}
-          </div>
-          <div class="summary-info">
-            {{ equipment.energyConsumption.current }} {{ equipment.energyConsumption.unit }}
-          </div>
-        </div>
+        <article class="summary-card op-clay" role="listitem">
+          <p class="summary-label">{{ $t('analytics.powerStatus') }}</p>
+          <p class="summary-value summary-value--sm power-status" :class="{ on: equipment.isPoweredOn }">
+            <i class="pi pi-power-off" aria-hidden="true"></i>{{ equipment.isPoweredOn ? $t('equipment.control.on') : $t('equipment.control.off') }}
+          </p>
+          <p class="summary-info">{{ equipment.energyConsumption.current }} {{ equipment.energyConsumption.unit }}</p>
+        </article>
       </div>
 
-      <div class="analytics-grid">
-        <div class="analytics-card">
-          <h2 class="card-title">{{ $t('analytics.gauge') }}</h2>
-          <temperature-gauge-component
-              :value="equipment.currentTemperature"
-              :optimal-min="optimalRange.min"
-              :optimal-max="optimalRange.max"
-          />
-        </div>
+      <unit-telemetry :equipment="equipment" :readings="readings" :daily-averages="dailyAverages" />
 
-        <div class="analytics-card">
-          <h2 class="card-title">{{ $t('analytics.overTime') }}</h2>
-          <temperature-chart-component :readings="readings" />
-        </div>
-      </div>
-
-      <div class="analytics-grid">
-        <div class="analytics-card">
-          <h2 class="card-title">{{ $t('analytics.dailyAverages') }}</h2>
-          <temperature-history-component :daily-averages="dailyAverages" />
-        </div>
-
-        <div class="analytics-card">
-          <h2 class="card-title">{{ $t('analytics.location') }}</h2>
-          <location-map-component
-              :equipment="allEquipment"
-              :selected-id="parseInt(equipmentId)"
-          />
-        </div>
-      </div>
+      <section class="op-card analytics-locations">
+        <h2 class="card-title">{{ $t('analytics.location') }}</h2>
+        <location-groups :equipment="allEquipment" :selected-id="equipmentId" />
+      </section>
     </div>
   </div>
 </template>
 
 <style scoped>
-.analytics-page {
-  padding: 1rem;
-  max-width: 1400px;
-  margin: 0 auto;
-}
+.analytics-content { display: grid; gap: var(--op-space-6); }
 
-.summary-section {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 1rem;
-  margin-bottom: 2rem;
-  max-width: 900px;
-  margin-left: auto;
-  margin-right: auto;
-}
+.summary-section { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: var(--op-space-4); }
+.summary-card { padding: var(--op-space-4) var(--op-space-5); display: grid; gap: var(--op-space-2); align-content: start; min-width: 0; }
+.summary-label { font-size: var(--op-text-sm); font-weight: 700; color: var(--op-text-muted); }
+.summary-value { font-size: var(--op-text-3xl); font-weight: 800; line-height: 1; color: var(--op-text-strong); font-variant-numeric: tabular-nums; }
+.summary-value small { font-size: var(--op-text-lg); font-weight: 700; margin-left: 2px; }
+.summary-value--sm { font-size: var(--op-text-2xl); }
+.summary-card--lead .summary-value { font-size: var(--op-text-4xl); }
+.summary-card--lead .op-badge { justify-self: start; }
+.power-status { display: flex; align-items: center; gap: var(--op-space-2); color: var(--op-text-muted); }
+.power-status.on { color: var(--op-success-text); }
+.summary-info { font-size: var(--op-text-sm); color: var(--op-text-muted); font-variant-numeric: tabular-nums; }
 
-.summary-card {
-  background-color: white;
-  border-radius: 12px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
-  padding: 1.5rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  min-width: 0;
-  max-width: none;
-}
+.card-title { font-size: var(--op-text-xl); color: var(--op-text-strong); margin-bottom: var(--op-space-4); }
 
-.summary-label {
-  font-size: 0.9rem;
-  color: #666;
-  margin-bottom: 0.5rem;
-  font-weight: 500;
-}
-
-.summary-value {
-  font-size: 2rem;
-  font-weight: bold;
-  color: #333;
-  margin-bottom: 0.5rem;
-}
-
-.negative-temp {
-  color: #1565C0;
-}
-
-.summary-status {
-  padding: 0.25rem 0.75rem;
-  border-radius: 6px;
-  font-size: 0.8rem;
-  font-weight: bold;
-  text-transform: uppercase;
-}
-
-.status-normal {
-  background-color: #4CAF50;
-  color: white;
-}
-
-.status-warning {
-  background-color: #FFC107;
-  color: #333;
-}
-
-.status-critical {
-  background-color: #F44336;
-  color: white;
-}
-
-.power-status {
-  color: #F44336;
-}
-
-.power-status.on {
-  color: #4CAF50;
-}
-
-.summary-info {
-  font-size: 0.85rem;
-  color: #666;
-  margin-top: 0.5rem;
-}
-
-.analytics-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
-  gap: 1.5rem;
-  margin-bottom: 1.5rem;
-  max-width: 1200px;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-.analytics-card {
-  min-width: 0;
-  background-color: white;
-  border-radius: 12px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
-  padding: 1.5rem;
-  min-height: 320px;
-  max-height: 400px;
-  display: flex;
-  flex-direction: column;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.analytics-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
-}
-
-.card-title {
-  font-size: 1.1rem;
-  color: #2c3e50;
-  margin-top: 0;
-  margin-bottom: 1.5rem;
-  font-weight: 600;
-  border-bottom: 2px solid #e9ecef;
-  padding-bottom: 0.5rem;
-}
-
-/* Responsive adjustments */
-@media (max-width: 1200px) {
-  .analytics-grid {
-    grid-template-columns: minmax(0, 1fr); /* minmax(0,..) lets the chart canvas shrink instead of stretching the grid */
-    max-width: 800px;
-  }
-
-  .summary-section {
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    max-width: 800px;
-  }
-}
-
-@media (max-width: 768px) {
-  .analytics-page {
-    padding: 0.75rem;
-  }
-
-  .page-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1rem;
-  }
-
-  .summary-section {
-    grid-template-columns: 1fr;
-    gap: 0.75rem;
-  }
-
-  .summary-card {
-    min-width: unset;
-    max-width: unset;
-    padding: 1.25rem;
-  }
-
-  .analytics-grid {
-    grid-template-columns: minmax(0, 1fr); /* minmax(0,..) lets the chart canvas shrink instead of stretching the grid */
-    gap: 1rem;
-  }
-
-  .analytics-card {
-    min-height: 280px;
-    padding: 1.25rem;
-  }
-}
-
-@media (max-width: 480px) {
-  .summary-value {
-    font-size: 1.75rem;
-  }
-
-  .card-title {
-    font-size: 1rem;
-  }
-}
+@media (max-width: 900px) { .summary-section { grid-template-columns: 1fr 1fr; } .summary-card--lead { grid-column: 1 / -1; } }
+@media (max-width: 480px) { .summary-section { grid-template-columns: 1fr; } .summary-card--lead .summary-value { font-size: var(--op-text-3xl); } }
 </style>

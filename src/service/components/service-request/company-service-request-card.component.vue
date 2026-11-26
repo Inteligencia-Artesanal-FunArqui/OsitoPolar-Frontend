@@ -1,6 +1,6 @@
 <script>
 import { ServiceRequestService } from '../../services/service-request.service';
-import { formatDateTime } from "../../../shared/format.js";
+import { formatDateTime, formatWhen } from "../../../shared/format.js";
 
 export default {
   name: 'CompanyServiceRequestCard',
@@ -30,6 +30,7 @@ export default {
     }
   },
   methods: {
+    when(date) { return formatWhen(date, this.$i18n.locale); },
     formatDate(date) {
       return formatDateTime(date, this.$i18n.locale) || this.$t('service.notScheduled');
     },
@@ -41,8 +42,9 @@ export default {
         message: this.$t('company.serviceRequests.confirmReject'),
         header: this.$t('company.serviceRequests.rejectRequest'),
         icon: 'pi pi-times-circle',
-        acceptLabel: this.$t('common.yes'),
-        rejectLabel: this.$t('common.no'),
+        acceptLabel: this.$t('company.serviceRequests.rejectAction'),
+        rejectLabel: this.$t('company.serviceRequests.keepRequest'),
+        acceptProps: { severity: 'danger' },
         accept: async () => {
           try {
             await this.serviceRequestService.rejectRequest(this.request.id);
@@ -106,8 +108,8 @@ export default {
         message: this.$t('company.serviceRequests.confirmResolve'),
         header: this.$t('company.serviceRequests.resolveRequest'),
         icon: 'pi pi-check-circle',
-        acceptLabel: this.$t('common.yes'),
-        rejectLabel: this.$t('common.no'),
+        acceptLabel: this.$t('company.serviceRequests.resolveAction'),
+        rejectLabel: this.$t('company.serviceRequests.keepRequest'),
         accept: async () => {
           try {
             await this.serviceRequestService.updateStatus(this.request.id, 'resolved');
@@ -142,111 +144,34 @@ export default {
 </script>
 
 <template>
-  <pv-card class="request-card company-card">
-    <template #header>
-      <div class="card-header-content">
-        <div class="request-id">#{{ request.orderNumber || String(request.id).substring(0, 8) }}</div>
+  <li class="op-row">
+    <div class="op-row__main">
+      <span class="op-row__title">{{ request.title || equipmentDisplay }}</span>
+      <span class="op-row__sub">
+        <i class="pi pi-box" aria-hidden="true"></i> {{ equipmentDisplay }} · {{ locationDisplay || $t('service.notSpecified') }}
+      </span>
+      <span v-if="request.assignedTechnicianId" class="op-row__sub">
+        <i class="pi pi-user" aria-hidden="true"></i> {{ getTechnicianName(request.assignedTechnicianId) }}
+      </span>
+      <div class="op-row__chips">
         <op-status-badge kind="requestStatus" :value="request.status" />
+        <op-status-badge kind="priority" :value="request.priority" />
+        <op-status-badge v-if="request.urgency && request.urgency !== 'normal'" kind="urgency" :value="request.urgency" />
       </div>
-    </template>
-
-    <template #title>
-      <div class="equipment-info">
-        <i class="pi pi-wrench"></i>
-        <span>{{ equipmentDisplay }}</span>
-      </div>
-    </template>
-
-    <template #subtitle>
-      <div class="location-info">
-        <i class="pi pi-map-marker"></i>
-        <span>{{ locationDisplay || $t('service.notSpecified') }}</span>
-      </div>
-    </template>
-
-    <template #content>
-      <div class="details-grid">
-        <div class="detail-item">
-          <i class="pi pi-calendar"></i>
-          <strong>{{ $t('service.requestedOn') }}:</strong>
-          <span>{{ formatDate(request.requestTime) }}</span>
-        </div>
-        <div class="detail-item">
-          <i class="pi pi-list"></i>
-          <strong>{{ $t('service.serviceType') }}:</strong>
-          <op-status-badge kind="serviceType" :value="request.serviceType" />
-        </div>
-        <div class="detail-item">
-          <i class="pi pi-tag"></i>
-          <strong>{{ $t('service.priority') }}:</strong>
-          <op-status-badge kind="priority" :value="request.priority" />
-        </div>
-        <div class="detail-item">
-          <i class="pi pi-exclamation-circle"></i>
-          <strong>{{ $t('service.urgency') }}:</strong>
-          <op-status-badge kind="urgency" :value="request.urgency" />
-        </div>
-        <div class="detail-item full-width">
-          <i class="pi pi-comment"></i>
-          <strong>{{ $t('service.description') }}:</strong>
-          <span>{{ request.description }}</span>
-        </div>
-        <div class="detail-item full-width" v-if="request.scheduledDate && !request.isEmergency">
-          <i class="pi pi-hourglass"></i>
-          <strong>{{ $t('service.scheduledFor') }}:</strong>
-          <span>{{ formatDate(request.scheduledDate) }} ({{ request.timeSlot || '-' }})</span>
-        </div>
-        <div class="detail-item full-width" v-if="request.assignedTechnicianId">
-          <i class="pi pi-user"></i>
-          <strong>{{ $t('service.technician') }}:</strong>
-          <span>{{ getTechnicianName(request.assignedTechnicianId) }}</span>
-        </div>
-        <div class="detail-item full-width" v-if="request.customerFeedbackRating">
-          <i class="pi pi-star-fill" style="color: gold;"></i>
-          <strong>{{ $t('client.rating.yourRating') }}:</strong>
-          <span>{{ request.customerFeedbackRating }} / 5</span>
-        </div>
-      </div>
-    </template>
-
-    <template #footer>
-      <div class="card-actions">
-        <pv-button :label="$t('common.viewDetails')" icon="pi pi-eye" class="p-button-text p-button-sm" @click="viewDetail" />
-
-        <template v-if="request.status === 'pending'">
-          <pv-button
-              :label="$t('company.serviceRequests.accept')"
-              icon="pi pi-check"
-              class="p-button-success p-button-sm"
-              @click="acceptRequest"
-          />
-          <pv-button
-              :label="$t('company.serviceRequests.reject')"
-              icon="pi pi-times"
-              class="p-button-danger p-button-sm"
-              @click="rejectRequest"
-          />
-        </template>
-
-        <template v-else-if="request.status === 'accepted' || request.status === 'in_progress'">
-          <pv-button
-              :label="$t('company.serviceRequests.markResolved')"
-              icon="pi pi-check-double"
-              class="p-button-info p-button-sm"
-              @click="markAsResolved"
-          />
-        </template>
-
-        <template v-else-if="request.status === 'resolved'">
-          <span class="status-message">{{ $t('company.serviceRequests.waitingForRating') }}</span>
-        </template>
-
-        <template v-else-if="request.status === 'completed'">
-          <span class="status-message-completed">{{ $t('company.serviceRequests.rated') }}</span>
-        </template>
-      </div>
-    </template>
-  </pv-card>
+    </div>
+    <div class="op-row__side">
+      <time class="op-row__when" :datetime="request.requestTime" :title="formatDate(request.requestTime)">{{ when(request.requestTime) }}</time>
+      <pv-button :label="$t('common.viewDetails')" size="small" severity="secondary" outlined @click="viewDetail" />
+      <template v-if="request.status === 'pending'">
+        <pv-button :label="$t('company.serviceRequests.accept')" icon="pi pi-check" size="small" @click="acceptRequest" />
+        <pv-button :label="$t('company.serviceRequests.reject')" size="small" severity="danger" text @click="rejectRequest" />
+      </template>
+      <pv-button v-else-if="request.status === 'accepted' || request.status === 'in_progress'"
+          :label="$t('company.serviceRequests.markResolved')" icon="pi pi-check-double" size="small" @click="markAsResolved" />
+      <span v-else-if="request.status === 'resolved'" class="op-row__when">{{ $t('company.serviceRequests.waitingForRating') }}</span>
+      <span v-else-if="request.status === 'completed'" class="op-row__when">{{ $t('company.serviceRequests.rated') }}</span>
+    </div>
+  </li>
 
   <pv-dialog
       :header="$t('company.serviceRequests.assignTechnician')"
@@ -276,110 +201,5 @@ export default {
 </template>
 
 <style scoped>
-
-.request-id {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--op-brand-strong);
-}
-
-
-.equipment-info i, .location-info i {
-  color: var(--op-brand-hover);
-  font-size: 1.1rem;
-}
-
-.details-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 1rem;
-  font-size: 0.9rem;
-  color: #555;
-}
-
-.detail-item {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.detail-item i {
-  color: #95a5a6;
-  font-size: 1rem;
-}
-
-.detail-item strong {
-  color: #333;
-  min-width: 80px;
-}
-
-.detail-item.full-width {
-  grid-column: 1 / -1;
-}
-
-.card-header-content {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.card-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-}
-
-.p-button-sm {
-  padding: 0.6rem 1.2rem;
-  font-size: 0.85rem;
-  border-radius: 8px;
-}
-
-.p-button-success {
-  background-color: var(--op-success);
-  border-color: var(--op-success);
-}
-.p-button-danger {
-  background-color: var(--op-danger);
-  border-color: var(--op-danger);
-}
-.p-button-info {
-  background-color: #17a2b8;
-  border-color: #17a2b8;
-}
-.p-button-text {
-  color: var(--op-brand-hover);
-}
-
-.status-message {
-  font-weight: 600;
-  color: #f39c12;
-  font-size: 0.9rem;
-  flex-grow: 1;
-  text-align: right;
-}
-
-.status-message-completed {
-  font-weight: 600;
-  color: #50bb0e;
-  font-size: 0.9rem;
-  flex-grow: 1;
-  text-align: right;
-}
-
-.dialog-label {
-  font-weight: 600;
-  margin-bottom: 0.5rem;
-  display: block;
-  color: #333;
-}
-
-.p-dialog .p-dropdown {
-  width: 100%;
-}
-
-.p-dialog-footer .p-button {
-  margin-left: 0.5rem;
-}
+.dialog-label { font-weight: 700; margin-bottom: var(--op-space-2); display: block; color: var(--op-text-strong); }
 </style>

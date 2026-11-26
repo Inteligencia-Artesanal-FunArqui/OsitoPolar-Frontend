@@ -36,7 +36,7 @@ export default {
     <op-error-state v-else-if="failed || !tech" :title="$t('technician.common.errorTitle')" :message="$t('technician.common.errorMessage')" @retry="load" />
     <template v-else>
       <div class="tp-card who">
-        <span class="avatar" aria-hidden="true">{{ tech.name.charAt(0) }}</span>
+        <op-osito-mascot state="idle" :size="72" />
         <div>
           <h2>{{ tech.name }}</h2>
           <div class="tp-meta"><op-status-badge kind="availability" :value="tech.availability" /><span><i class="pi pi-star-fill" aria-hidden="true"></i>{{ tech.averageRating.toFixed(1) }}</span></div>
@@ -46,40 +46,40 @@ export default {
         <div class="tp-card stat"><strong>{{ tech.activeOrders }}</strong><span>{{ $t('technician.profile.active') }}</span></div>
         <div class="tp-card stat"><strong>{{ tech.completedOrders }}</strong><span>{{ $t('technician.profile.done') }}</span></div>
       </div>
-      <dl class="tp-card data">
-        <div v-for="[label, value] in rows" :key="label"><dt>{{ $t(label) }}</dt><dd>{{ value }}</dd></div>
-      </dl>
+      <div class="tp-card tp-card--flush">
+        <dl class="data tp-list">
+          <div v-for="[label, value] in rows" :key="label"><dt>{{ $t(label) }}</dt><dd>{{ value }}</dd></div>
+        </dl>
+      </div>
 
       <h2 class="tp-section-title">{{ $t('technician.profile.history') }}</h2>
-      <p v-if="!history.length" class="muted">{{ $t('technician.profile.historyEmpty') }}</p>
-      <ul v-else class="tp-card history">
+      <op-empty-state v-if="!history.length" mascot="sleep" :title="$t('technician.profile.historyEmpty')" />
+      <div v-else class="tp-card tp-card--flush"><ul class="tp-list history">
         <li v-for="w in history" :key="w.id">
           <router-link :to="{ name: 'technician-order-detail', params: { id: w.id } }">
             <span class="tp-row"><strong>{{ w.title }}</strong><op-status-badge kind="workOrderStatus" :value="w.status" /></span>
             <small>{{ w.workOrderNumber }} · {{ w.equipment?.name }} · {{ day(w.actualCompletionDate || w.scheduledDate) }}<template v-if="w.cost"> · {{ $t('technician.profile.cost') }} USD {{ w.cost }}</template></small>
           </router-link>
         </li>
-      </ul>
+      </ul></div>
     </template>
   </div>
 </template>
 
 <style scoped>
 .who { display: flex; align-items: center; gap: var(--op-space-4); }
-.who h2 { font-size: 1.3rem; color: var(--op-text-strong); }
-.avatar { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--tp-ink); color: #fff; font-size: 1.5rem; font-weight: 800; }
+.who h2 { font-family: var(--op-font-display); font-weight: 600; font-size: var(--op-text-xl); color: var(--op-text-strong); }
 .who i { color: var(--op-warn); }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--op-space-3); margin: var(--op-space-3) 0; }
 .stat { display: flex; flex-direction: column; align-items: center; }
-.stat strong { font-size: 1.8rem; color: var(--op-brand-strong); }
-.stat span { font-size: 0.8rem; color: var(--op-text-muted); font-weight: 600; text-align: center; }
-.data div { display: flex; justify-content: space-between; gap: var(--op-space-3); padding: var(--op-space-2) 0; border-bottom: 1px solid var(--op-border); }
-.data div:last-child { border-bottom: 0; }
+.stat strong { font-family: var(--op-font-display); font-weight: 600; font-size: var(--op-text-3xl); color: var(--op-brand-strong); font-variant-numeric: tabular-nums; }
+.stat span { font-size: var(--op-text-sm); color: var(--op-text-muted); font-weight: 700; text-align: center; }
+.tp-card--flush { padding: 0; overflow: hidden; }
+.data div { display: flex; justify-content: space-between; gap: var(--op-space-3); padding: var(--op-space-3) var(--op-space-4); min-height: 48px; align-items: center; }
 dt { color: var(--op-text-muted); }
-dd { font-weight: 600; color: var(--op-text-strong); text-align: right; }
-.muted { color: var(--op-text-muted); }
-.history { list-style: none; padding: 0; overflow: hidden; }
-.history li + li { border-top: 1px solid var(--op-border); }
-.history a { display: flex; flex-direction: column; gap: 2px; padding: var(--op-space-3) var(--op-space-4); text-decoration: none; color: inherit; min-height: 56px; }
-.history small { color: var(--op-text-muted); }
+dd { font-weight: 700; color: var(--op-text-strong); text-align: right; overflow-wrap: anywhere; }
+.history a { display: flex; flex-direction: column; gap: 2px; padding: var(--op-space-3) var(--op-space-4); text-decoration: none; color: inherit; min-height: 60px; transition: background-color var(--op-dur-fast) var(--op-ease-out); }
+.history a:hover { background: var(--op-clay-tint); }
+.history small { color: var(--op-text-muted); font-size: var(--op-text-sm); }
+@media (prefers-reduced-motion: reduce) { .history a { transition: none; } }
 </style>

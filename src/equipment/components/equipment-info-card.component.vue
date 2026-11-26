@@ -25,137 +25,60 @@ export default {
     },
     installationDate() {
       return formatDate(this.equipment.installationDate, this.$i18n.locale) || '-';
+    },
+    rows() {
+      const e = this.equipment;
+      const dash = (v) => (v === undefined || v === null || v === '' ? '-' : v);
+      return [
+        ['name', e.name],
+        ['type', this.typeLabel],
+        ['model', dash(e.model)],
+        ['manufacturer', dash(e.manufacturer)],
+        ['serialNumber', dash(e.serialNumber)],
+        ['code', dash(e.code)],
+        ['installationDate', this.installationDate],
+        ['energy', `${e.energyConsumptionCurrent} ${e.energyConsumptionUnit}`],
+        ['location', dash(e.locationName)],
+        ['address', dash(e.locationAddress)]
+      ];
     }
   }
 }
 </script>
 
 <template>
-  <div class="info-card">
+  <section class="info-card op-card">
     <h2 class="card-title">{{ $t('equipment.info.title') }}</h2>
 
-    <div class="info-grid">
-      <div class="info-item">
-        <div class="info-label">{{ $t('equipment.info.name') }}</div>
-        <div class="info-value">{{ equipment.name }}</div>
+    <dl class="info-list">
+      <div v-for="[key, value] in rows" :key="key" class="info-row">
+        <dt>{{ $t(`equipment.info.${key}`) }}</dt>
+        <dd>{{ value }}</dd>
       </div>
-
-      <div class="info-item">
-        <div class="info-label">{{ $t('equipment.info.type') }}</div>
-
-        <div class="info-value">{{ typeLabel }}</div>
-      </div>
-
-      <div class="info-item">
-        <div class="info-label">{{ $t('equipment.info.model') }}</div>
-        <div class="info-value">{{ equipment.model }}</div>
-      </div>
-
-      <div class="info-item">
-        <div class="info-label">{{ $t('equipment.info.manufacturer') }}</div>
-        <div class="info-value">{{ equipment.manufacturer }}</div>
-      </div>
-
-      <div class="info-item">
-        <div class="info-label">{{ $t('equipment.info.serialNumber') }}</div>
-        <div class="info-value">{{ equipment.serialNumber }}</div>
-      </div>
-
-      <div class="info-item">
-        <div class="info-label">{{ $t('equipment.info.code') }}</div>
-        <div class="info-value">{{ equipment.code }}</div>
-      </div>
-
-      <div class="info-item">
-        <div class="info-label">{{ $t('equipment.info.installationDate') }}</div>
-        <div class="info-value">{{ installationDate }}</div>
-      </div>
-
-      <div class="info-item">
-        <div class="info-label">{{ $t('equipment.info.energy') }}</div>
-
-        <div class="info-value">{{ equipment.energyConsumptionCurrent }} {{ equipment.energyConsumptionUnit }}</div>
-      </div>
-
-      <div class="info-item">
-        <div class="info-label">{{ $t('equipment.info.location') }}</div>
-
-        <div class="info-value">{{ equipment.locationName }}</div>
-      </div>
-
-      <div class="info-item">
-        <div class="info-label">{{ $t('equipment.info.address') }}</div>
-        <div class="info-value">{{ equipment.locationAddress }}</div>
-      </div>
-    </div>
+    </dl>
 
     <div class="info-notes" v-if="equipment.notes">
       <h3 class="notes-title">{{ $t('equipment.info.notes') }}</h3>
       <p class="notes-content">{{ equipment.notes }}</p>
     </div>
-  </div>
+  </section>
 </template>
 
 <style scoped>
-.info-card {
-  background-color: white;
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  padding: 1.5rem;
-}
+.card-title { font-size: var(--op-text-xl); color: var(--op-text-strong); margin-bottom: var(--op-space-4); }
 
-.card-title {
-  font-size: 1.5rem;
-  color: #333;
-  margin-bottom: 1.5rem;
-  border-bottom: 1px solid #eee;
-  padding-bottom: 0.5rem;
-}
+/* flat definition list inside the clay section: label left, value right, hairlines between */
+.info-list { border: 1px solid var(--op-border); border-radius: var(--op-radius-md); background: var(--op-field); overflow: hidden; }
+.info-row { display: grid; grid-template-columns: minmax(7rem, 11rem) minmax(0, 1fr); gap: var(--op-space-3); padding: var(--op-space-3) var(--op-space-4); }
+.info-row + .info-row { border-top: 1px solid var(--op-border); }
+.info-row dt { color: var(--op-text-muted); font-size: var(--op-text-sm); font-weight: 600; }
+.info-row dd { color: var(--op-text-strong); font-weight: 600; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 
-.info-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 1rem;
-}
+.info-notes { margin-top: var(--op-space-5); }
+.notes-title { font-size: var(--op-text-base); color: var(--op-text-strong); margin-bottom: var(--op-space-2); }
+.notes-content { color: var(--op-text-muted); line-height: 1.55; max-width: 65ch; }
 
-.info-item {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.info-label {
-  font-size: 0.9rem;
-  color: #666;
-}
-
-.info-value {
-  font-size: 1rem;
-  font-weight: 500;
-  color: #333;
-}
-
-.info-notes {
-  margin-top: 1.5rem;
-  padding-top: 1rem;
-  border-top: 1px solid #eee;
-}
-
-.notes-title {
-  font-size: 1.2rem;
-  color: #555;
-  margin-bottom: 0.5rem;
-}
-
-.notes-content {
-  font-size: 0.9rem;
-  color: #666;
-  line-height: 1.5;
-}
-
-@media (max-width: 768px) {
-  .info-grid {
-    grid-template-columns: 1fr;
-  }
+@media (max-width: 480px) {
+  .info-row { grid-template-columns: 1fr; gap: 2px; }
 }
 </style>

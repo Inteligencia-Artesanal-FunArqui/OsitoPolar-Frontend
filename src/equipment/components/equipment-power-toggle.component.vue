@@ -1,27 +1,16 @@
-﻿<script>
-import ToggleSwitch from 'primevue/toggleswitch';
-
+<script>
+/**
+ * @component equipment-power-toggle
+ * @description One clay power button. On = sunk (pressed) and green-tinted with the word ON, so the
+ * state reads from shape, icon and label rather than colour alone.
+ */
 export default {
   name: "equipment-power-toggle",
-  components: {
-    ToggleSwitch
-  },
   props: {
-    /**
-     * @type {Boolean}
-     * @description Current power state
-     */
-    isPoweredOn: {
-      type: Boolean,
-      required: true
-    }
+    isPoweredOn: { type: Boolean, required: true }
   },
   emits: ['toggle'],
   methods: {
-    /**
-     * Toggles the power state
-     * @emits toggle
-     */
     togglePower() {
       this.$emit('toggle', !this.isPoweredOn);
     }
@@ -30,93 +19,37 @@ export default {
 </script>
 
 <template>
-  <div class="power-toggle">
-    <div class="toggle-container">
-          <toggle-switch
-              :modelValue="isPoweredOn"
-              @update:modelValue="togglePower"
-              class="power-switch"
-            />
-      <span
-          class="power-label"
-          :style="{ color: isPoweredOn ? 'var(--op-success)' : 'var(--op-text-muted)' }"
-      >
-        {{ isPoweredOn ? $t('equipment.control.on') : $t('equipment.control.off') }}
-      </span>
-    </div>
-
-    <div class="power-button">
-      <button
-          class="round-button"
-          :class="{ 'active': isPoweredOn }"
-          :aria-label="$t('equipment.control.power')"
-          :aria-pressed="isPoweredOn"
-          @click="togglePower"
-      >
-        <i class="pi pi-power-off"></i>
-      </button>
-      <span class="button-label">{{ $t('equipment.control.power') }}</span>
+  <div class="power">
+    <button
+        type="button"
+        class="power__btn"
+        :class="{ 'is-on': isPoweredOn }"
+        :aria-pressed="isPoweredOn"
+        :aria-label="$t('equipment.control.power')"
+        @click="togglePower">
+      <i class="pi pi-power-off" aria-hidden="true"></i>
+    </button>
+    <div class="power__text">
+      <span class="power__state" :class="{ 'is-on': isPoweredOn }">{{ isPoweredOn ? $t('equipment.control.on') : $t('equipment.control.off') }}</span>
+      <span class="power__hint">{{ isPoweredOn ? $t('equipment.control.tapToOff') : $t('equipment.control.tapToOn') }}</span>
     </div>
   </div>
 </template>
 
 <style scoped>
-.power-toggle {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 3rem;
+.power { display: flex; align-items: center; gap: var(--op-space-4); }
+.power__btn {
+  width: 64px; height: 64px; border-radius: 50%; border: 1px solid var(--op-border-strong);
+  background: var(--op-surface); color: var(--op-text-muted); font-size: 1.5rem; cursor: pointer;
+  display: grid; place-items: center; box-shadow: var(--op-clay-2);
+  transition: box-shadow var(--op-dur-fast) var(--op-ease-out), transform var(--op-dur-fast) var(--op-ease-out), background-color var(--op-dur-fast) var(--op-ease-out), color var(--op-dur-fast) var(--op-ease-out);
 }
-
-.toggle-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.power-label {
-  font-weight: bold;
-  font-size: 1.2rem;
-}
-
-.power-button {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.round-button {
-  width: 4rem;
-  height: 4rem;
-  border-radius: 50%;
-  border: none;
-  background-color: #f0f0f0;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  transition: all 0.3s ease;
-}
-
-.round-button i {
-  font-size: 1.5rem;
-  color: #666;
-  transition: color 0.3s ease;
-}
-
-.round-button.active {
-  background-color: #4CAF50;
-}
-
-.round-button.active i {
-  color: white;
-}
-
-.button-label {
-  font-size: 0.9rem;
-  color: #666;
-}
+.power__btn:hover { background: var(--op-clay-tint); }
+.power__btn:active { transform: translateY(1px); }
+.power__btn.is-on { box-shadow: var(--op-clay-pressed); background: var(--op-success-soft); color: var(--op-success-text); border-color: var(--op-success); }
+.power__text { display: grid; gap: 2px; }
+.power__state { font-size: var(--op-text-lg); font-weight: 800; letter-spacing: 0.04em; color: var(--op-text-muted); }
+.power__state.is-on { color: var(--op-success-text); }
+.power__hint { font-size: var(--op-text-sm); color: var(--op-text-muted); }
+@media (prefers-reduced-motion: reduce) { .power__btn { transition: none; } .power__btn:active { transform: none; } }
 </style>

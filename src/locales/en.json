@@ -18,6 +18,63 @@
       "addEquipment": "Add Equipment",
       "noRentalEquipment": "No equipment available for rent",
       "available": "Available"
+    },
+    "hero": {
+      "title": "Keep your cold rooms under control before stock is lost",
+      "lead": "OsitoPolar watches the temperature of your refrigeration equipment, warns you when something drifts out of range and connects you with a technician to fix it.",
+      "sales": "Talk to sales",
+      "demoNote": "This is a demo with sample data.",
+      "ositoLabel": "Osito, the OsitoPolar mascot, waving"
+    },
+    "fleet": {
+      "title": "This is your fleet",
+      "sample": "Illustrative example",
+      "ok": "In range",
+      "warm": "Above maximum",
+      "units": {
+        "frozen": "Freezer room",
+        "dairy": "Dairy display case",
+        "meat": "Meat cold room"
+      },
+      "alertTitle": "Meat cold room above maximum",
+      "alertText": "It reads over 4 °C. Check the door and create a work order if it keeps rising."
+    },
+    "how": {
+      "title": "From alert to technician, no phone calls in between",
+      "register": {
+        "title": "Register your equipment",
+        "text": "Add each cold room or display case and set the temperature range it must hold."
+      },
+      "alert": {
+        "title": "Get the warning in time",
+        "text": "If a unit drifts out of range, the alert shows up on your dashboard with the unit name."
+      },
+      "service": {
+        "title": "Request service",
+        "text": "Create the request and the service company assigns a technician with a work order."
+      }
+    },
+    "roles": {
+      "title": "Each role sees what it needs to work",
+      "owner": {
+        "title": "Equipment owners",
+        "text": "Your business depends on cold. See the state of every unit and act before it fails.",
+        "p1": "Status and temperature of all your units on one dashboard.",
+        "p2": "Service requests and their progress.",
+        "p3": "Equipment rental and subscription plans."
+      },
+      "provider": {
+        "title": "Service companies",
+        "text": "Receive requests, assign technicians and follow each work order until it is closed."
+      },
+      "technician": {
+        "title": "Technicians",
+        "text": "A phone-first portal with your day, your orders and the equipment assigned to you."
+      }
+    },
+    "closing": {
+      "title": "Want to see your equipment in one place?",
+      "text": "Sign in or write to us and we will tell you how to get started."
     }
   },
   "equipment": {
@@ -43,7 +100,10 @@
       "currentTemperature": "Current temperature",
       "temperatureOverTime": "Temperature over time",
       "viewFullAnalytics": "View full analytics",
-      "updateError": "Could not update the equipment. Please try again."
+      "updateError": "Could not update the equipment. Please try again.",
+      "tapToOff": "Tap to turn off",
+      "tapToOn": "Tap to turn on",
+      "offNote": "The unit is off: the target temperature cannot be changed."
     },
     "edit": "Edit",
     "delete": "Delete",
@@ -105,6 +165,7 @@
       "subtitle": "Fill in the equipment details. Fields marked with * are required.",
       "fixErrors": "Please correct the errors in the form.",
       "prepareError": "Could not prepare the equipment data.",
+      "signInRequired": "Sign in to save equipment",
       "selectType": "-- Select equipment type --",
       "create": "Create equipment",
       "update": "Update equipment",
@@ -121,18 +182,18 @@
         "additional": "Additional information"
       },
       "labels": {
-        "name": "Name*",
-        "type": "Type*",
-        "model": "Model*",
-        "manufacturer": "Manufacturer*",
-        "serialNumber": "Serial number*",
-        "code": "Equipment code*",
+        "name": "Name",
+        "type": "Type",
+        "model": "Model",
+        "manufacturer": "Manufacturer",
+        "serialNumber": "Serial number",
+        "code": "Equipment code",
         "currentTemperature": "Current temperature (°C)",
         "setTemperature": "Set temperature (°C)",
         "optimalMin": "Optimal minimum (°C)",
         "optimalMax": "Optimal maximum (°C)",
-        "locationName": "Location name*",
-        "locationAddress": "Address*",
+        "locationName": "Location name",
+        "locationAddress": "Address",
         "latitude": "Latitude (optional)",
         "longitude": "Longitude (optional)",
         "energyCurrent": "Current consumption",
@@ -163,7 +224,38 @@
         "locationName": "Location name is required",
         "locationAddress": "Location address is required",
         "optimalRange": "Minimum must be less than maximum"
-      }
+      },
+      "saved": "Equipment saved"
+    },
+    "deleteAction": "Delete equipment",
+    "keep": "Keep equipment",
+    "alert": {
+      "drift": "Temperature out of range",
+      "offline": "Unit out of service"
+    },
+    "list": {
+      "searchLabel": "Search equipment",
+      "searchPlaceholder": "Name, model, code or location",
+      "filterLabel": "Status",
+      "sortLabel": "Sort by",
+      "filter": {
+        "all": "All",
+        "attention": "Need attention",
+        "ok": "In range",
+        "maintenance": "In maintenance",
+        "offline": "Out of service"
+      },
+      "sort": {
+        "attention": "Critical first",
+        "name": "Name",
+        "temp": "Temperature (high to low)",
+        "location": "Location"
+      },
+      "results": "{n} of {total} units",
+      "noResultsTitle": "No unit matches",
+      "noResultsText": "Try another search or clear the filters.",
+      "clearFilters": "Clear filters",
+      "range": "Range {range}"
     }
   },
   "service": {
@@ -246,7 +338,19 @@
       "urgent": "Urgent",
       "emergency": "Emergency",
       "validationErrors": "Validation errors occurred:",
-      "validationTitle": "Validation error"
+      "validationTitle": "Validation error",
+      "confirmSend": "Send request",
+      "keepEditing": "Keep editing",
+      "equipmentRequired": "Pick a unit.",
+      "typeRequired": "Pick the service type.",
+      "descriptionRequired": "Tell us what is wrong with the unit.",
+      "errorSummary": "Check the marked fields to continue.",
+      "dateRequired": "Pick a date.",
+      "slotRequired": "Pick a time slot.",
+      "doneTitle": "Request sent",
+      "doneText": "The provider will review it soon. We will let you know when they accept.",
+      "viewRequests": "View my requests",
+      "another": "Create another"
     },
     "status": {
       "pending": "Pending",
@@ -262,7 +366,23 @@
     "emptyMessage": "Create a request when a unit needs maintenance or a check-up.",
     "priority": "Priority",
     "requestId": "Request ID",
-    "statusLabel": "Status"
+    "statusLabel": "Status",
+    "filters": {
+      "label": "Filter by status",
+      "all": "All",
+      "pending": "Pending",
+      "active": "In progress",
+      "done": "Resolved",
+      "closed": "Closed",
+      "noneTitle": "No requests in this status",
+      "noneText": "Try another filter to see the rest.",
+      "showAll": "Show all"
+    },
+    "cancelConfirmHeader": "Cancel request",
+    "cancelConfirmMessage": "\"{title}\" will be cancelled and the provider will stop seeing it.",
+    "cancelConfirmAction": "Cancel request",
+    "cancelConfirmKeep": "Keep it",
+    "prefillNotice": "Equipment picked from the alert. You can change it."
   },
   "company": {
     "serviceRequests": {
@@ -287,7 +407,10 @@
       "waitingForRating": "Waiting for customer rating",
       "rated": "Rated",
       "subtitle": "Service requests received from your clients.",
-      "emptyMessage": "When a client sends a request it will show up here so you can accept or reject it."
+      "emptyMessage": "When a client sends a request it will show up here so you can accept or reject it.",
+      "rejectAction": "Reject request",
+      "resolveAction": "Mark as resolved",
+      "keepRequest": "Go back"
     }
   },
   "serviceRequests": {
@@ -305,7 +428,8 @@
   "language": {
     "english": "English",
     "spanish": "Spanish",
-    "selectLanguage": "Select Language"
+    "selectLanguage": "Select Language",
+    "change": "Change language"
   },
   "mobile": {
     "menu": "Menu",
@@ -327,6 +451,7 @@
   },
   "rental": {
     "catalog": {
+      "unavailable": "Out of stock",
       "title": "Rent Equipment",
       "subtitle": "Grow your business with our rental solutions",
       "loading": "Loading assets...",
@@ -387,7 +512,9 @@
       "requiredTitle": "Required fields",
       "requiredAddress": "Please enter a delivery address.",
       "requiredDate": "Please select a preferred start date.",
-      "demoNote": "Demo: the request is stored only in this browser and nothing is charged."
+      "demoNote": "Demo: the request is stored only in this browser and nothing is charged.",
+      "proceedDemo": "Send request",
+      "fillToContinue": "Add a start date and delivery address to continue."
     },
     "payment": {
       "confirmRental": "Confirm Rental",
@@ -412,7 +539,24 @@
     "checkout": {
       "title": "Configure rental",
       "loadError": "We couldn't load the equipment. Please try again.",
-      "notFound": "We couldn't find the requested equipment."
+      "notFound": "We couldn't find the requested equipment.",
+      "simulated": "This purchase is simulated: the request is stored only in this browser and nothing is charged.",
+      "signInRequired": "Sign in to send the request."
+    },
+    "steps": {
+      "label": "Rental steps",
+      "configure": "Configure",
+      "review": "Review",
+      "confirm": "Confirm"
+    },
+    "success": {
+      "title": "Rental requested",
+      "heading": "Request sent!",
+      "lead": "We received your rental request. In the demo nothing is charged and no real delivery is scheduled.",
+      "equipment": "Equipment",
+      "period": "Period",
+      "address": "Deliver to",
+      "goDashboard": "Go to dashboard"
     }
   },
   "contact": {
@@ -429,6 +573,11 @@
     "addressValue": "Av. La Marina 123, Lima, Peru"
   },
   "plans": {
+    "current": "Current plan",
+    "switchTo": "Switch to this plan",
+    "upgradeTo": "Upgrade plan",
+    "demoBlocked": "Plans can't be changed in the demo.",
+    "audience": "Plan type",
     "title": "Upgrade Your Plan",
     "upgrade": "Upgrade",
     "currentPlan": "Your Current Plan",
@@ -482,7 +631,8 @@
       "predictive_maintenance_alerts": "Predictive maintenance alerts",
       "historical_data_exports": "Historical data exports",
       "custom_reporting_branding": "Custom reporting & branding"
-    }
+    },
+    "signInRequired": "Sign in to continue with the payment."
   },
   "technicians": {
     "title": "Our Technicians",
@@ -540,9 +690,16 @@
     "confirmDelete": "Delete {name}? This cannot be undone.",
     "confirmDeleteHeader": "Delete technician",
     "saveError": "The technician could not be saved.",
-    "deleteError": "The technician could not be deleted."
+    "deleteError": "The technician could not be deleted.",
+    "deleteAction": "Delete technician",
+    "keep": "Keep technician",
+    "detailsAction": "View details"
   },
   "workOrders": {
+    "flag": {
+      "on_hold": "On hold",
+      "cancelled": "Cancelled"
+    },
     "workOrderDetails": "Work Order Details",
     "workOrderNumber": "Work Order Number",
     "newWorkOrder": "New Work Order",
@@ -587,6 +744,7 @@
       "subtitle": "Schedule a field job for one of your units.",
       "linkToServiceRequest": "Link to a service request (optional)",
       "createIndependentWorkOrder": "Create an independent order",
+      "missingHint": "To continue, fill in: {fields}",
       "title": "Title",
       "description": "Description",
       "issueDetails": "Issue details",
@@ -611,7 +769,9 @@
       "success": "Order sent",
       "successMessage": "The work order was created successfully.",
       "cancelledMessage": "Submission cancelled.",
-      "errorMessageGeneric": "An error occurred while sending the work order."
+      "errorMessageGeneric": "An error occurred while sending the work order.",
+      "confirmCreate": "Create work order",
+      "keepEditing": "Keep editing"
     },
     "subtitle": "Follow up on field jobs.",
     "emptyTitle": "No work orders yet",
@@ -637,7 +797,8 @@
       "selectRatingPrompt": "Please select a rating.",
       "required": "Rating is required.",
       "yourRating": "Your Rating",
-      "viewRating": "View Rating"
+      "viewRating": "View Rating",
+      "starsLabel": "{n} of 5 stars"
     }
   },
   "common": {
@@ -665,7 +826,8 @@
     "networkErrorDetail": "We couldn't reach the server. Please check your connection.",
     "noCode": "no code",
     "validationError": "Validation error",
-    "save": "Save"
+    "save": "Save",
+    "dismiss": "Dismiss"
   },
   "nav": {
     "home": "Home",
@@ -759,7 +921,8 @@
     "temperature": {
       "normal": "Normal",
       "warning": "Warning",
-      "critical": "Critical"
+      "critical": "Critical",
+      "idle": "Powered off"
     }
   },
   "technician": {
@@ -798,7 +961,21 @@
       "rating": "Rating",
       "completedMonth": "Completed this month",
       "byStatus": "My orders by status",
-      "total": "Total"
+      "total": "Total",
+      "tileToday": "Due today",
+      "tileProgress": "In progress",
+      "tileDone": "Done this month",
+      "nextTitle": "Your next order",
+      "moreToday": "More for today",
+      "emptyDay": "No orders for today",
+      "emptyDayMessage": "Your day is clear. New visits will show up here once they are assigned.",
+      "refresh": "Refresh",
+      "action": {
+        "start": "Start",
+        "continue": "Continue",
+        "resume": "Resume",
+        "view": "View order"
+      }
     },
     "orders": {
       "title": "My orders",
@@ -831,7 +1008,16 @@
       "resumed": "Work resumed.",
       "notesSaved": "Notes saved.",
       "updateFailed": "Could not update the order",
-      "notFound": "We could not find this order among your assignments."
+      "notFound": "We could not find this order among your assignments.",
+      "confirmHeader": "Finish order",
+      "confirmMessage": "You are about to close order {number}. The checklist and notes can no longer be edited afterwards.",
+      "keepWorking": "Keep working",
+      "doneTitle": "Order finished",
+      "doneMessage": "Nice work. The customer can now see the visit result.",
+      "backToday": "Back to My day",
+      "criticalTitle": "Unit in critical state",
+      "criticalMessage": "{name} is at {temp} °C, outside its range. Check it before you start.",
+      "pendingHint": "{n} checklist step left before you can finish. | {n} checklist steps left before you can finish."
     },
     "equipment": {
       "title": "Assigned equipment",
@@ -844,7 +1030,8 @@
       "serial": "Serial",
       "openOrders": "Open orders",
       "lastService": "Last service",
-      "never": "No closed services"
+      "never": "No closed services",
+      "searchPlaceholder": "Name, model, serial or location"
     },
     "inventory": {
       "title": "Inventory and tools",
@@ -855,7 +1042,8 @@
       "quantity": "Quantity",
       "minimum": "Minimum",
       "emptyTitle": "No inventory",
-      "emptyMessage": "You have no tools or parts on record."
+      "emptyMessage": "You have no tools or parts on record.",
+      "searchPlaceholder": "Name or SKU"
     },
     "profile": {
       "title": "My profile",
@@ -873,6 +1061,14 @@
       "history": "Work history",
       "historyEmpty": "You have no closed jobs yet.",
       "cost": "Cost"
+    },
+    "header": {
+      "hello": "Hi, {name}"
+    },
+    "search": {
+      "label": "Search",
+      "noneTitle": "No results",
+      "noneMessage": "Try another word or clear the search."
     }
   },
   "routeTitle": {
@@ -902,7 +1098,8 @@
     "work-orders-list": "Work orders",
     "new-work-order": "New work order",
     "technician-list": "Technicians",
-    "not-found": "Page not found"
+    "not-found": "Page not found",
+    "signed-out": "See you soon"
   },
   "about": {
     "title": "About OsitoPolar",
@@ -913,9 +1110,12 @@
     "vision": "To be the leading company in refrigeration equipment management and maintenance, starting in Lima and soon expanding to more places in Peru."
   },
   "notFound": {
-    "title": "Page not found",
-    "message": "The path {path} does not exist or is no longer available.",
-    "goHome": "Go to home"
+    "title": "This page melted",
+    "message": "We could not find {path}. The link may have changed or no longer exists.",
+    "goHome": "Go to home",
+    "goDashboard": "Go to dashboard",
+    "goTechnician": "Go to my day",
+    "ositoLabel": "Osito lost with a map"
   },
   "analytics": {
     "title": "{name} analytics",
@@ -945,7 +1145,52 @@
     "temperatureByLocation": "Temperature by location",
     "temperatureHistory": "Temperature history",
     "averageTemperature": "Average temperature",
-    "temperature": "Temperature"
+    "temperature": "Temperature",
+    "summary": "{ok} of {total} units in range",
+    "allEquipment": "View all equipment",
+    "detailTitle": "Unit detail",
+    "pickUnit": "Unit shown in the charts",
+    "byLocation": "Units by location",
+    "state": {
+      "normal": "In range",
+      "warning": "Warning",
+      "critical": "Critical",
+      "maintenance": "In maintenance",
+      "offline": "Out of service",
+      "idle": "Powered off"
+    },
+    "noReadings": "No readings for this unit yet.",
+    "noHistory": "No daily averages for this unit yet.",
+    "chartSummary": "{count} readings between {min} and {max} °C, {out} outside the range.",
+    "historySummary": "Daily average over {count} days, {out} outside the range.",
+    "gaugeLabel": "Current temperature {value} °C. Optimal range {min} to {max} °C.",
+    "target": "Target",
+    "optimalRange": "Range",
+    "legendRange": "Optimal range {min} to {max} °C",
+    "legendOut": "Readings outside the range: {n}",
+    "legendBarIn": "Average in range",
+    "legendBarOut": "Average outside the range: {n}",
+    "attention": {
+      "title": "Needs attention",
+      "offline": "Out of service at {place}. It is not cooling or reporting.",
+      "high": "Reads {value} °C, above the optimal range ({range}).",
+      "low": "Reads {value} °C, below the optimal range ({range}).",
+      "to": "to",
+      "createOrder": "Create work order",
+      "view": "View unit",
+      "more": "Show {n} more",
+      "less": "Show less",
+      "allGood": "All in range",
+      "allGoodText": "No unit needs attention right now."
+    },
+    "kpi": {
+      "inRange": "Units in range",
+      "inRangeHint": "of {n} monitored units",
+      "attention": "Critical",
+      "attentionHint": "{critical} out of range, {offline} out of service, {warning} warning",
+      "maintenance": "In maintenance",
+      "openRequests": "Open requests"
+    }
   },
   "auth": {
     "signInTitle": "Sign in",
@@ -988,11 +1233,27 @@
     "unread": "You have no unread notices | You have {count} unread notice | You have {count} unread notices",
     "loading": "Loading notifications...",
     "errorLoading": "We couldn't load your notifications.",
-    "emptyTitle": "No notifications",
+    "emptyTitle": "No new notifications",
     "emptyMessage": "When there are alerts from your equipment or service news, you'll see them here.",
     "markRead": "Mark as read",
     "read": "Read",
-    "markError": "Could not mark the notification as read."
+    "markError": "Could not mark the notification as read.",
+    "markPartial": "Could not mark {count} notification. Try again. | Could not mark {count} notifications. Try again.",
+    "markPartialInline": "Some notifications were not marked as read. What did save is already up to date.",
+    "markAll": "Mark all as read",
+    "allMarked": "All caught up",
+    "groups": {
+      "today": "Today",
+      "week": "This week",
+      "older": "Earlier"
+    },
+    "severity": {
+      "critical": "Critical",
+      "warning": "Warning"
+    },
+    "viewUnit": "View unit",
+    "unreadLabel": "Unread",
+    "bell": "Notifications, {count} unread"
   },
   "profile": {
     "title": "My profile",
@@ -1021,7 +1282,9 @@
     "equipmentUsage": "Equipment used",
     "clientUsage": "Clients served",
     "balance": "Balance",
-    "unlimited": "Unlimited"
+    "unlimited": "Unlimited",
+    "signOutAction": "Sign out",
+    "staySignedIn": "Stay signed in"
   },
   "map": {
     "title": "Equipment locations",
@@ -1041,5 +1304,48 @@
     "demoNote": "Map of your equipment locations.",
     "iframeTitle": "Map showing {count} equipment locations",
     "demoLocation": "Lima, Peru"
+  },
+  "alert": {
+    "info": "Info",
+    "success": "Done",
+    "warning": "Warning",
+    "danger": "Critical"
+  },
+  "signedOut": {
+    "title": "See you soon, {name}!",
+    "titleAnon": "See you soon!",
+    "text": "You are signed out. Taking you home.",
+    "skip": "Go home now",
+    "ositoLabel": "Osito saying goodbye"
+  },
+  "signIn": {
+    "failedInline": "We could not sign you in. Check your username and password and try again.",
+    "ositoLabel": "Osito, the OsitoPolar mascot"
+  },
+  "contactForm": {
+    "title": "Write to us",
+    "intro": "Tell us what you need. Your email app will open with the message ready to send.",
+    "name": "Name",
+    "email": "Email",
+    "message": "Message",
+    "send": "Prepare message",
+    "required": "This field is required.",
+    "emailInvalid": "Enter a valid email, for example name@company.com.",
+    "summary": "Check {count} field(s) before continuing.",
+    "subject": "Inquiry from OsitoPolar",
+    "successTitle": "Message ready",
+    "successText": "We tried to open your email app with the message for contacto@coolfreeze.com. If it didn't open, write to that address directly; your text is still saved here.",
+    "again": "Write another message",
+    "edit": "Edit message"
+  },
+  "nav2": {
+    "confirmHeader": "Sign out",
+    "confirmMessage": "Do you want to sign out? You will need to sign in again to see your equipment.",
+    "menuClose": "Close menu"
+  },
+  "about2": {
+    "who": "What we do",
+    "whoText": "We bring equipment monitoring, service requests and technician work together in one place.",
+    "cta": "Shall we talk?"
   }
 }

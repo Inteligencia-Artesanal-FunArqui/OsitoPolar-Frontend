@@ -5,24 +5,35 @@
  */
 import Navbar from "./public/components/navbar.component.vue";
 import FooterComponent from "./public/components/footer-content.component.vue";
+import { dismissToast, toastIdFromClose, toastHistory } from "./shared/toast-gate.js";
 
 export default {
   name: 'App',
   components: { Navbar, FooterComponent },
-  // the technician portal ships its own shell, so the owner/provider chrome stays out of its way
-  computed: { ownShell() { return this.$route.meta?.role === 'technician'; } }
+  // the technician portal and the signed-out goodbye ship their own shell, so the owner/provider chrome stays out of its way
+  data() { return { hasViewTransitions: typeof document.startViewTransition === 'function' }; },
+  computed: { ownShell() { return this.$route.meta?.role === 'technician' || this.$route.meta?.bare === true; } },
+  methods: {
+    // frees a sticky-toast slot when the user closes one
+    onToastClose(event) { const id = toastIdFromClose(event); if (id !== null) toastHistory.list = dismissToast(toastHistory.list, id); }
+  }
 }
 </script>
 
 <template>
-  <router-view v-if="ownShell" />
+  <router-view v-if="ownShell" v-slot="{ Component }">
+    <transition name="op-route" :css="!hasViewTransitions"><component :is="Component" /></transition>
+  </router-view>
 
   <template v-else>
   <Navbar />
 
   <main id="main-content" tabindex="-1">
     <div class="container">
-      <router-view :key="$route.path" /><!-- remount when only a param changes (e.g. /equipment/6/analytics -> /equipment/9/analytics) -->
+      <!-- remount when only a param changes (e.g. /equipment/6/analytics -> /equipment/9/analytics) -->
+      <router-view v-slot="{ Component }">
+        <transition name="op-route" :css="!hasViewTransitions"><component :is="Component" :key="$route.path" /></transition>
+      </router-view>
     </div>
   </main>
 
@@ -30,8 +41,10 @@ export default {
   </template>
 
   <!-- one shared instance: pages just call this.$toast / this.$confirm -->
-  <pv-toast position="top-right" />
-  <pv-confirm-dialog />
+  <!-- top-right on desktop; style.css moves it to bottom-centre on phones. Messages default to a 5s life (main.js) -->
+  <pv-toast position="top-right" @close="onToastClose" />
+  <!-- Cancel renders first as a secondary button, the confirming action second -->
+  <pv-confirm-dialog :pt="{ pcRejectButton: { root: { class: 'p-button-secondary' } } }" />
 </template>
 
 <style>

@@ -67,7 +67,7 @@ export default {
 <template>
   <form @submit.prevent="handleSubmit" class="sign-up-form">
     <div class="text-center mb-3">
-      <i class="pi pi-user-plus" style="font-size: 3rem; color: var(--op-brand);"></i>
+      <i class="pi pi-user-plus" style="font-size: 3rem; color: var(--op-brand);" aria-hidden="true"></i>
       <h3>{{ $t('auth.createTitle') }}</h3>
     </div>
 
@@ -125,7 +125,7 @@ export default {
 .field-label {
   display: block;
   margin-bottom: 0.5rem;
-  color: #374151;
+  color: var(--op-text);
   font-weight: 500;
   font-size: 0.875rem;
 }
@@ -134,7 +134,7 @@ export default {
 :deep(.p-password-input) {
   padding: 0.75rem 1rem;
   font-size: 1rem;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--op-border-strong);
   border-radius: 6px;
 }
 

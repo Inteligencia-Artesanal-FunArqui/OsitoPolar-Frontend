@@ -4,13 +4,15 @@ import { Equipment } from "../models/equipment.entity.js";
 import EquipmentInfoCard from "../components/equipment-info-card.component.vue";
 import EquipmentControlPanel from "../components/equipment-control-panel.component.vue";
 import EquipmentFormComponent from "../components/equipment-form.component.vue";
+import UnitAlert from "../components/unit-alert.component.vue";
 
 export default {
   name: "equipment-detail",
   components: {
     EquipmentInfoCard,
     EquipmentControlPanel,
-    EquipmentFormComponent
+    EquipmentFormComponent,
+    UnitAlert
   },
   data() {
     return {
@@ -118,9 +120,9 @@ export default {
         await this.equipmentService.updateEquipment(this.equipment.id, equipmentData);
         this.$toast.add({
           severity: 'success',
-          summary: this.$t('common.success'),
-          detail: this.$t('equipment.form.updated', { name: equipmentData.name }),
-          life: 3000
+          summary: this.$t('equipment.form.saved'),
+          detail: equipmentData.name,
+          life: 4000
         });
         await this.loadEquipment();
       } catch (error) {
@@ -207,6 +209,7 @@ export default {
       </div>
 
       <div v-else class="detail-view">
+        <unit-alert :equipment="equipment" class="detail-alert" />
         <div class="content-grid">
           <div class="info-section">
             <equipment-info-card :equipment="equipment" />
@@ -228,10 +231,12 @@ export default {
 <style scoped>
 .form-view { max-width: 900px; margin: 0 auto; }
 
+.detail-alert { margin-bottom: var(--op-space-5); }
+
 .detail-view .content-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
-  gap: var(--op-space-6);
+  gap: var(--op-space-5);
   align-items: start;
 }
 </style>

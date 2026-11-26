@@ -58,19 +58,14 @@ export default {
 
 <template>
   <div class="equipment-card">
-    <div class="card-header">
-      <h2>{{ $t('rental.summary.selectedEquipment') }}</h2>
-    </div>
+    <h2 class="card-title">{{ $t('rental.summary.selectedEquipment') }}</h2>
 
-    <div v-if="loading" class="loading-content">
-      <div class="loading-spinner"></div>
-      <p>{{ $t('rental.summary.loading') }}</p>
-    </div>
+    <op-loading-state v-if="loading" inline :label="$t('rental.summary.loading')" />
 
     <div v-else-if="equipment" class="equipment-details">
       <div class="equipment-image">
         <img v-if="equipment.imageUrl" :src="equipment.imageUrl" :alt="equipment.name" />
-        <i v-else class="pi pi-box" aria-hidden="true" style="font-size: 3rem; color: var(--op-brand); opacity: 0.4;"></i>
+        <i v-else class="pi pi-box equipment-ph" aria-hidden="true"></i>
       </div>
       <div class="equipment-info">
         <h3>{{ equipment.name }}</h3>
@@ -80,7 +75,7 @@ export default {
           <span class="period">/ {{ $t('rental.perMonth') }}</span>
         </div>
         <div class="availability">
-          <i class="pi pi-check-circle"></i>
+          <i class="pi pi-check-circle" aria-hidden="true"></i>
           <span>{{ $t('rental.unitsAvailable', { count: equipment.stock }, equipment.stock) }}</span>
         </div>
         <p class="description">{{ equipment.description }}</p>
@@ -91,131 +86,26 @@ export default {
 
 <style scoped>
 .equipment-card {
-  background: white;
-  border-radius: 16px;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-  border: 1px solid var(--op-border);
-  overflow: hidden;
+  background: var(--op-surface);
+  border-radius: var(--op-radius-lg);
+  box-shadow: var(--op-clay-2);
+  border: 1px solid var(--op-border-strong);
+  padding: var(--op-space-6);
 }
-
-.card-header {
-  background: linear-gradient(135deg, var(--op-brand) 0%, #005a94 100%);
-  color: white;
-  padding: 1.5rem 2rem;
-}
-
-.card-header h2 {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: 600;
-}
-
-.loading-content {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 3rem;
-  color: #666;
-}
-
-.loading-spinner {
-  width: 30px;
-  height: 30px;
-  border: 2px solid var(--op-border);
-  border-top: 2px solid var(--op-brand);
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-  margin-bottom: 1rem;
-}
-
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
-
-.equipment-details {
-  padding: 2rem;
-  display: flex;
-  gap: 1.5rem;
-  align-items: center;
-}
-
-.equipment-image {
-  flex-shrink: 0;
-}
-
-.equipment-image img {
-  width: 120px;
-  height: 120px;
-  object-fit: contain;
-  background: var(--op-surface-muted);
-  border-radius: 12px;
-  padding: 1rem;
-  border: 1px solid var(--op-border);
-}
-
-.equipment-info h3 {
-  margin: 0 0 0.5rem;
-  color: #333;
-  font-size: 1.3rem;
-  font-weight: 600;
-}
-
-.model {
-  color: #666;
-  margin: 0 0 1rem;
-  font-size: 0.95rem;
-}
-
-.price-badge {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.25rem;
-  background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
-  color: white;
-  padding: 0.5rem 1rem;
-  border-radius: 25px;
-  margin-bottom: 1rem;
-  font-weight: 600;
-}
-
-.price {
-  font-size: 1.25rem;
-}
-
-.period {
-  font-size: 0.9rem;
-  opacity: 0.9;
-}
-
-.availability {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: #27ae60;
-  font-size: 0.9rem;
-  font-weight: 500;
-  margin-bottom: 1rem;
-}
-
-.description {
-  color: #666;
-  font-size: 0.9rem;
-  line-height: 1.4;
-  margin: 0;
-}
-
+.card-title { margin: 0 0 var(--op-space-4); font-size: 1.15rem; color: var(--op-text-strong); }
+.equipment-details { display: flex; gap: var(--op-space-5); align-items: center; }
+.equipment-image { flex-shrink: 0; width: 140px; height: 120px; display: grid; place-items: center; background: var(--op-clay-tint); border-radius: var(--op-radius-md); }
+.equipment-image img { width: 100%; height: 100%; object-fit: contain; padding: var(--op-space-2); }
+.equipment-ph { font-size: 2.5rem; color: var(--op-brand); opacity: 0.4; }
+.equipment-info h3 { margin: 0 0 0.25rem; color: var(--op-text-strong); font-size: 1.3rem; }
+.model { color: var(--op-text-muted); margin: 0 0 var(--op-space-3); font-size: 0.95rem; }
+.price-badge { display: inline-flex; align-items: baseline; gap: 0.25rem; margin-bottom: var(--op-space-2); font-variant-numeric: tabular-nums; color: var(--op-text-strong); }
+.price { font-size: 1.4rem; font-weight: 800; }
+.period { font-size: 0.9rem; color: var(--op-text-muted); font-weight: 600; }
+.availability { display: flex; align-items: center; gap: var(--op-space-2); color: var(--op-success-text); font-size: 0.9rem; font-weight: 700; margin-bottom: var(--op-space-2); }
+.description { color: var(--op-text-muted); font-size: 0.9rem; line-height: 1.5; margin: 0; max-width: 65ch; }
 @media (max-width: 768px) {
-  .equipment-details {
-    flex-direction: column;
-    text-align: center;
-    padding: 1.5rem;
-  }
-
-  .equipment-image img {
-    width: 100px;
-    height: 100px;
-  }
+  .equipment-card { padding: var(--op-space-4); }
+  .equipment-details { flex-direction: column; text-align: center; }
 }
 </style>

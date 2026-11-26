@@ -27,15 +27,49 @@ export default {
   data() {
     return {
       currentView: 'sign-in', // 'sign-in', 'admin-key', 'sign-up'
-      loading: false
+      loading: false,
+      // Osito: wave on load, peek while the password is focused, alarm briefly on a failed login
+      baseState: 'wave',
+      passwordFocused: false,
+      alarmOn: false,
+      loginError: '',
+      timers: []
     };
   },
 
+  computed: {
+    ositoState() {
+      if (this.alarmOn) return 'alarm';
+      if (this.passwordFocused && this.currentView === 'sign-in') return 'peek';
+      return this.baseState;
+    }
+  },
+
+  mounted() {
+    const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (calm) this.baseState = 'idle';
+    else this.timers.push(setTimeout(() => { this.baseState = 'idle'; }, 2800));
+  },
+
+  beforeUnmount() {
+    this.timers.forEach(clearTimeout);
+  },
+
   methods: {
+    // one shake per failed login, no remount (re-keying wiped the typed credentials)
+    shake() {
+      const el = this.$refs.card?.$el;
+      if (!el?.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      el.animate([
+        { transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' },
+        { transform: 'translateX(-4px)' }, { transform: 'translateX(3px)' }, { transform: 'translateX(0)' }
+      ], { duration: 360, easing: 'ease-in-out' });
+    },
     async handleSignIn(credentials) {
       if (this.loading) return;
 
       this.loading = true;
+      this.loginError = '';
 
       try {
         const response = await authService.signIn(
@@ -58,12 +92,11 @@ export default {
           this.$router.push(response.userType === 'Technician' ? { name: 'technician-today' } : resolvePostLoginTarget(this.$route.query.redirect));
         }, 1000);
       } catch (error) {
-        this.$toast.add({
-          severity: 'error',
-          summary: this.$t('auth.loginFailed'),
-          detail: error.response?.data?.message || this.$t('auth.invalidCredentials'),
-          life: 5000
-        });
+        // inline message next to the form (a toast would vanish before the user finds the field)
+        this.loginError = error.response?.data?.message || this.$t('signIn.failedInline');
+        this.shake();
+        this.alarmOn = true;
+        this.timers.push(setTimeout(() => { this.alarmOn = false; }, 1800));
       } finally {
         this.loading = false;
       }
@@ -160,13 +193,16 @@ export default {
 <template>
   <div class="sign-in-page">
     <div class="sign-in-container">
-      <pv-card class="sign-in-card">
+      <op-osito-mascot class="sign-in-osito" :state="ositoState" :size="132" :label="$t('signIn.ositoLabel')" />
+      <pv-card ref="card" class="sign-in-card">
         <template #content>
           <transition name="fade" mode="out-in">
             <sign-in-form
                 v-if="currentView === 'sign-in'"
                 :loading="loading"
+                :error="loginError"
                 @submit="handleSignIn"
+                @password-focus="passwordFocused = $event"
                 @admin-mode="handleAdminMode" />
 
             <admin-key-form
@@ -194,23 +230,35 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, var(--op-bg) 0%, #c3cfe2 100%);
+  padding: var(--op-space-4) 0 var(--op-space-8);
 }
 
 .sign-in-container {
   width: 100%;
-  max-width: 450px;
+  max-width: 460px;
   padding: 1rem;
+  display: grid;
+  justify-items: center;
 }
+
+/* Osito sits on the card edge, a bit overlapping so he feels part of it */
+.sign-in-osito { position: relative; z-index: 1; margin-bottom: -28px; }
 
 .sign-in-card {
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
-  border-radius: 12px;
+  width: 100%;
+  box-shadow: var(--op-clay-3);
+  border-radius: var(--op-radius-xl);
+  animation: card-in var(--op-dur-base) var(--op-ease-out) both;
+}
+/* shake runs via WAAPI in shake() so the form keeps what the user typed */
+
+@keyframes card-in { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .sign-in-card { animation: none; }
 }
 
-.fade-enter-active, .fade-leave-active {
-  transition: opacity 0.3s ease;
-}
+.fade-enter-active { transition: opacity var(--op-dur-base) var(--op-ease-out); }
+.fade-leave-active { transition: opacity var(--op-dur-fast) var(--op-ease-in); }
 
 .fade-enter-from, .fade-leave-to {
   opacity: 0;

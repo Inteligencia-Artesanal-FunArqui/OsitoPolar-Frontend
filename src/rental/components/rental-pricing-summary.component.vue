@@ -3,6 +3,8 @@ import { RentalPricingService } from '../services/rental-pricing.service.js';
 import { RentalRequestService } from '../services/rental-request.service.js';
 import { RentalPaymentService } from '../services/rental-payment.service.js';
 import { useAuthStore } from '../../iam/store/auth.store.js';
+import { requireUserId } from '../../shared/user-id.js';
+import { animateNumber } from '../../shared/animate-number.js';
 
 export default {
   name: 'rental-pricing-summary',
@@ -23,6 +25,9 @@ export default {
       setupTotal: 0,
       firstPayment: 0,
       isSubmitting: false,
+      // tweened copies of the totals so a tier/duration change glides instead of jumping
+      shown: { monthly: 0, setup: 0, first: 0 },
+      cancels: {},
 
       // created here (not in created()): the immediate `equipment` watcher runs before created()
       pricingService: new RentalPricingService(),
@@ -70,6 +75,9 @@ export default {
       }
     }
   },
+  beforeUnmount() {
+    Object.values(this.cancels).forEach((c) => c?.());
+  },
   methods: {
     async loadPricing() {
       try {
@@ -96,6 +104,9 @@ export default {
 
       this.setupTotal = (this.pricing.setupFee + this.pricing.deliveryFee) * this.configuration.quantity;
       this.firstPayment = this.monthlyTotal + this.setupTotal;
+      this.tween('monthly', this.monthlyTotal);
+      this.tween('setup', this.setupTotal);
+      this.tween('first', this.firstPayment);
 
       this.$emit('pricing-update', {
         monthlyTotal: this.monthlyTotal,
@@ -111,11 +122,18 @@ export default {
         return;
       }
 
+      // pinia store (there is no Vuex $store here); never submit as another account
+      const { ok, userId } = requireUserId(useAuthStore().user);
+      if (!ok) {
+        this.$toast.add({ severity: 'error', summary: this.$t('common.error'), detail: this.$t('rental.checkout.signInRequired'), life: 5000 });
+        return;
+      }
+
       try {
         this.isSubmitting = true;
 
         const requestData = {
-          userId: useAuthStore().user?.id ?? 1, // pinia store (there is no Vuex $store here)
+          userId,
           rentalEquipmentId: this.equipment.id,
           quantity: this.configuration.quantity,
           rentalPeriodMonths: this.configuration.rentalMonths,
@@ -141,14 +159,7 @@ export default {
           if (checkoutResponse.data.checkoutUrl && checkoutResponse.data.checkoutUrl !== '#payment-simulation') {
             window.location.href = checkoutResponse.data.checkoutUrl;
           } else {
-            // For demo purposes, show success message
-            this.$toast.add({
-              severity: 'success',
-              summary: this.$t('rental.summary.sentTitle'),
-              detail: this.$t('rental.summary.sentDetail'),
-              life: 5000
-            });
-
+            // the checkout page swaps in its inline success screen, so no toast on top of it
             this.$emit('checkout-submit', response.data);
           }
         }
@@ -163,6 +174,15 @@ export default {
       } finally {
         this.isSubmitting = false;
       }
+    },
+
+    tween(key, to) {
+      this.cancels[key]?.();
+      this.cancels[key] = animateNumber(this.shown[key], to, (v) => { this.shown[key] = v; }, 450);
+    },
+
+    money(n) {
+      return `$${Number(n).toFixed(2)}`;
     },
 
     showValidationErrors() {
@@ -191,215 +211,79 @@ export default {
 </script>
 
 <template>
-  <div class="summary-card">
-    <div class="card-header">
-      <h2>{{ $t('rental.summary.costSummary') }}</h2>
-    </div>
+  <section class="summary-card" :aria-labelledby="'cost-heading'">
+    <h2 id="cost-heading" class="summary-title">{{ $t('rental.summary.costSummary') }}</h2>
 
-    <div class="price-breakdown">
+    <dl class="price-breakdown">
       <div class="price-item">
-        <span>{{ $t('rental.summary.monthlyRent') }}</span>
-        <div class="price-value">
-              <span v-if="discountPercentage > 0" class="original-price">
-             ${{ originalMonthlyPrice.toFixed(2) }}
-          </span>
-          <span class="current-price">${{ monthlyTotal.toFixed(2) }}</span>
-        </div>
+        <dt>{{ $t('rental.summary.monthlyRent') }}</dt>
+        <dd class="price-value">
+          <span v-if="discountPercentage > 0" class="original-price">{{ money(originalMonthlyPrice) }}</span>
+          <span class="current-price">{{ money(shown.monthly) }}</span>
+        </dd>
       </div>
 
       <div class="price-item">
-        <span>{{ $t('rental.summary.setupAndDelivery') }}</span>
-        <span class="price-value current-price">${{ setupTotal.toFixed(2) }}</span>
+        <dt>{{ $t('rental.summary.setupAndDelivery') }}</dt>
+        <dd class="price-value current-price">{{ money(shown.setup) }}</dd>
       </div>
 
       <div v-if="discountPercentage > 0" class="discount-applied">
-        <i class="pi pi-tag"></i>
+        <i class="pi pi-tag" aria-hidden="true"></i>
         <span>{{ $t('rental.summary.discount') }} {{ discountPercentage }}%</span>
       </div>
 
-      <div class="price-divider"></div>
-
       <div class="price-item total">
-        <span>{{ $t('rental.summary.firstMonthTotal') }}</span>
-        <span class="price-value total-price">${{ firstPayment.toFixed(2) }}</span>
+        <dt>{{ $t('rental.summary.firstMonthTotal') }}</dt>
+        <dd class="price-value total-price" aria-live="polite">{{ money(shown.first) }}</dd>
       </div>
-    </div>
+    </dl>
 
-    <div class="payment-info">
-      <div class="info-badge">
-        <i class="pi pi-info-circle"></i>
-        <span>{{ $t('rental.summary.monthlyCharge', { amount: monthlyTotal.toFixed(2) }) }}</span>
-      </div>
-    </div>
+    <p v-if="!isDemo" class="monthly-note">
+      <i class="pi pi-info-circle" aria-hidden="true"></i>
+      <span>{{ $t('rental.summary.monthlyCharge', { amount: monthlyTotal.toFixed(2) }) }}</span>
+    </p>
 
-    <button
-        @click="submitCheckout"
-        :disabled="!canSubmit"
+    <op-inline-alert v-if="isDemo" severity="info" :message="$t('rental.checkout.simulated')" class="demo-alert" />
+
+    <pv-button
         class="proceed-button"
-    >
-      <span v-if="isSubmitting">{{ $t('rental.summary.processing') }}</span>
-      <span v-else>{{ $t('rental.summary.proceedToPayment') }}</span>
-      <i v-if="!isSubmitting" class="pi pi-arrow-right"></i>
-      <div v-else class="button-spinner"></div>
-    </button>
-  </div>
+        :disabled="!canSubmit"
+        :loading="isSubmitting"
+        :label="isSubmitting ? $t('rental.summary.processing') : (isDemo ? $t('rental.summary.proceedDemo') : $t('rental.summary.proceedToPayment'))"
+        icon="pi pi-arrow-right"
+        iconPos="right"
+        @click="submitCheckout"
+    />
+    <p v-if="!canSubmit && !isSubmitting" class="hint">{{ $t('rental.summary.fillToContinue') }}</p>
+  </section>
 </template>
 
 <style scoped>
-.demo-note { margin-top: 0.75rem; font-size: 0.85rem; color: var(--op-text-muted, #5f6b76); display: flex; gap: 0.5rem; align-items: flex-start; }
 .summary-card {
-  background: white;
-  border-radius: 16px;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-  border: 1px solid var(--op-border);
-  overflow: hidden;
+  background: var(--op-surface);
+  border-radius: var(--op-radius-lg);
+  box-shadow: var(--op-clay-2);
+  border: 1px solid var(--op-border-strong);
+  padding: var(--op-space-6);
+  display: grid;
+  gap: var(--op-space-4);
 }
+.summary-title { margin: 0; font-size: 1.15rem; color: var(--op-text-strong); }
 
-.card-header {
-  background: linear-gradient(135deg, var(--op-brand) 0%, #005a94 100%);
-  color: white;
-  padding: 1.5rem 2rem;
-}
+.price-breakdown { margin: 0; display: grid; }
+.price-item { display: flex; justify-content: space-between; align-items: baseline; gap: var(--op-space-3); padding: var(--op-space-3) 0; border-bottom: 1px solid var(--op-border); }
+.price-item dt { color: var(--op-text); }
+.price-item dd { margin: 0; }
+.price-value { display: flex; flex-direction: column; align-items: flex-end; gap: 0.2rem; font-variant-numeric: tabular-nums; }
+.original-price { font-size: 0.85rem; color: var(--op-text-muted); text-decoration: line-through; }
+.current-price { font-weight: 700; color: var(--op-text-strong); }
+.discount-applied { display: flex; align-items: center; gap: var(--op-space-2); color: var(--op-success-text); font-size: 0.9rem; font-weight: 700; padding: var(--op-space-3) 0 0; }
+.price-item.total { border-bottom: 0; border-top: 2px solid var(--op-border-strong); margin-top: var(--op-space-3); padding-top: var(--op-space-4); font-weight: 700; }
+.total-price { font-size: 1.6rem; color: var(--op-text-strong); font-weight: 800; }
 
-.card-header h2 {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: 600;
-}
-
-.price-breakdown {
-  padding: 2rem;
-}
-
-.price-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 1rem 0;
-  border-bottom: 1px solid #f1f3f4;
-}
-
-.price-item:last-child {
-  border-bottom: none;
-}
-
-.price-value {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.25rem;
-}
-
-.original-price {
-  font-size: 0.85rem;
-  color: #999;
-  text-decoration: line-through;
-}
-
-.current-price {
-  font-weight: 600;
-  color: #333;
-}
-
-.discount-applied {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: #27ae60;
-  font-size: 0.9rem;
-  font-weight: 500;
-  padding: 0.75rem 0;
-}
-
-.price-divider {
-  border-top: 2px solid var(--op-border);
-  margin: 1rem 0;
-}
-
-.price-item.total {
-  font-size: 1.1rem;
-  font-weight: 600;
-  padding-top: 1rem;
-}
-
-.total-price {
-  font-size: 1.5rem;
-  color: var(--op-brand);
-  font-weight: 700;
-}
-
-.payment-info {
-  padding: 0 2rem 2rem;
-}
-
-.info-badge {
-  background: #f0f8ff;
-  border: 1px solid #cce7ff;
-  border-radius: 12px;
-  padding: 1rem;
-  display: flex;
-  gap: 0.75rem;
-  align-items: flex-start;
-}
-
-.info-badge i {
-  color: var(--op-brand);
-  margin-top: 0.125rem;
-  flex-shrink: 0;
-}
-
-.info-badge span {
-  font-size: 0.9rem;
-  color: #333;
-  line-height: 1.4;
-}
-
-.proceed-button {
-  width: 100%;
-  background: linear-gradient(135deg, #27ae60 0%, #219a52 100%);
-  color: white;
-  border: none;
-  padding: 1rem 2rem;
-  border-radius: 12px;
-  font-size: 1.1rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  margin: 0 2rem 2rem;
-  box-shadow: 0 4px 12px rgba(39, 174, 96, 0.3);
-}
-
-.proceed-button:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(39, 174, 96, 0.4);
-}
-
-.proceed-button:active {
-  transform: translateY(0);
-}
-
-.proceed-button:disabled {
-  opacity: 0.7;
-  cursor: not-allowed;
-  transform: none;
-  background: #ccc;
-}
-
-.button-spinner {
-  width: 16px;
-  height: 16px;
-  border: 2px solid transparent;
-  border-top: 2px solid white;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
+.monthly-note { margin: 0; display: flex; gap: var(--op-space-2); align-items: flex-start; font-size: 0.9rem; color: var(--op-text-muted); }
+.monthly-note i { margin-top: 0.15rem; color: var(--op-primary); }
+.proceed-button { width: 100%; min-height: 48px; }
+.hint { margin: 0; font-size: var(--op-text-sm); color: var(--op-text-muted); text-align: center; }
 </style>

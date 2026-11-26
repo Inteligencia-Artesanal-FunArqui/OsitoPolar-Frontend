@@ -34,19 +34,18 @@ export default {
       <p>{{ $t('technician.orders.subtitle') }}</p>
     </div>
 
-    <div class="filters" role="group" :aria-label="$t('technician.orders.filterLabel')">
-      <button v-for="o in options" :key="o.value" type="button" class="filter" :class="{ 'is-on': filter === o.value }" :aria-pressed="filter === o.value" @click="pick(o.value)">{{ o.label }}</button>
+    <div class="op-seg filters" role="group" :aria-label="$t('technician.orders.filterLabel')">
+      <button v-for="o in options" :key="o.value" type="button" :aria-pressed="filter === o.value" @click="pick(o.value)">{{ o.label }}</button>
     </div>
 
     <op-loading-state v-if="loading" :label="$t('technician.common.loading')" />
     <op-error-state v-else-if="failed" :title="$t('technician.common.errorTitle')" :message="$t('technician.common.errorMessage')" @retry="load" />
-    <op-empty-state v-else-if="!orders.length" icon="pi pi-clipboard" :title="$t('technician.orders.emptyTitle')" :message="$t('technician.orders.emptyMessage')" />
+    <op-empty-state v-else-if="!orders.length" :mascot="filter === 'all' ? 'sleep' : 'search'" :title="$t('technician.orders.emptyTitle')" :message="$t('technician.orders.emptyMessage')" />
     <div v-else class="tp-grid"><technician-order-card v-for="o in orders" :key="o.id" :order="o" /></div>
   </div>
 </template>
 
 <style scoped>
-.filters { display: flex; gap: var(--op-space-2); overflow-x: auto; padding-bottom: var(--op-space-2); margin-bottom: var(--op-space-3); }
-.filter { flex: 0 0 auto; min-height: 44px; padding: 0 var(--op-space-4); border-radius: var(--op-radius-pill); border: 1px solid var(--op-border-strong); background: var(--op-surface); color: var(--op-text); font: inherit; font-weight: 600; cursor: pointer; }
-.filter.is-on { background: var(--op-brand-strong); border-color: var(--op-brand-strong); color: #fff; }
+.filters { flex-wrap: nowrap; overflow-x: auto; padding: 2px 2px var(--op-space-2); }
+.filters button { flex: 0 0 auto; }
 </style>

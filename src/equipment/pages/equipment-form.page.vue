@@ -85,15 +85,12 @@ export default {
 
       savePromise
           .then(() => {
-            const message = this.isEditMode
-                ? this.$t('equipment.form.updated', { name: equipmentData.name })
-                : this.$t('equipment.form.created', { name: equipmentData.name });
-
+            // short confirmation, then straight back to the list
             this.$toast.add({
               severity: 'success',
-              summary: this.$t('common.success'),
-              detail: message,
-              life: 3000
+              summary: this.$t('equipment.form.saved'),
+              detail: equipmentData.name,
+              life: 4000
             });
 
             this.$router.push('/equipment');

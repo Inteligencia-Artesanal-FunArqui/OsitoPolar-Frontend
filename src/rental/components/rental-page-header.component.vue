@@ -31,7 +31,7 @@ export default {
           @click="handleBack"
           class="back-link"
       >
-        <i class="pi pi-arrow-left"></i>
+        <i class="pi pi-arrow-left" aria-hidden="true"></i>
         <span>{{ backText || $t('rental.header.backToCatalog') }}</span>
       </button>
       <h1>{{ title }}</h1>
@@ -41,7 +41,7 @@ export default {
 
 <style scoped>
 .page-header {
-  background: white;
+  background: var(--op-surface);
   border-bottom: 1px solid var(--op-border);
   padding: 1.5rem 2rem;
 }
@@ -58,18 +58,18 @@ export default {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  color: #666;
+  color: var(--op-text-muted);
   background: none;
   border: 1px solid var(--op-border);
   padding: 0.5rem 1rem;
   border-radius: 8px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color var(--op-dur-fast) var(--op-ease-out), color var(--op-dur-fast) var(--op-ease-out), border-color var(--op-dur-fast) var(--op-ease-out), box-shadow var(--op-dur-fast) var(--op-ease-out), transform var(--op-dur-fast) var(--op-ease-out), opacity var(--op-dur-fast) var(--op-ease-out);
   text-decoration: none;
 }
 
 .back-link:hover {
-  background: #f0f8ff;
+  background: var(--op-clay-tint);
   color: var(--op-brand);
   border-color: var(--op-brand);
 }

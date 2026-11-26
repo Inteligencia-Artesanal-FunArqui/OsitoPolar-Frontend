@@ -15,7 +15,7 @@ export default {
 .hero-section {
   text-align: center;
   padding: 3rem 0;
-  background: linear-gradient(135deg, var(--op-bg) 0%, #c3cfe2 100%);
+  background: var(--op-hero-surface);
   border-radius: 12px;
   margin-bottom: 2rem;
 }
@@ -29,7 +29,7 @@ export default {
 
 .hero-subtitle {
   font-size: 1.1rem;
-  color: #666;
+  color: var(--op-text-muted);
   max-width: 600px;
   margin: 0 auto;
 }

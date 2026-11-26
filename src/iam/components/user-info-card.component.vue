@@ -72,6 +72,17 @@ export default {
       return a.maxClients != null ? `${a.currentClientCount ?? 0} / ${a.maxClients}` : this.$t('profile.unlimited');
     },
 
+    // plan usage meter: units for owners, clients for providers; unlimited plans get no bar
+    usage() {
+      const a = this.account;
+      if (!a) return null;
+      const isOwner = a.maxEquipment != null;
+      const max = isOwner ? a.maxEquipment : a.maxClients;
+      if (max == null || max <= 0) return null;
+      const value = (isOwner ? a.currentEquipmentCount : a.currentClientCount) ?? 0;
+      return { value, max, pct: Math.min(100, Math.round((value / max) * 100)), full: value >= max };
+    },
+
     balanceText() {
       return this.account?.balance != null ? `$ ${Number(this.account.balance).toFixed(2)}` : '';
     },
@@ -115,17 +126,13 @@ export default {
         message: this.$t('profile.confirmSignOut'),
         header: this.$t('profile.confirmSignOutHeader'),
         icon: 'pi pi-exclamation-triangle',
-        acceptLabel: this.$t('common.yes'),
-        rejectLabel: this.$t('common.no'),
+        acceptLabel: this.$t('profile.signOutAction'),
+        rejectLabel: this.$t('profile.staySignedIn'),
+        acceptProps: { severity: 'danger' },
         accept: () => {
+          const name = this.authStore.user?.username;
           this.authStore.signOut();
-          this.$toast.add({
-            severity: 'success',
-            summary: this.$t('nav.signedOutTitle'),
-            detail: this.$t('nav.signedOutDetail'),
-            life: 3000
-          });
-          this.$router.push('/home');
+          this.$router.push({ name: 'signed-out', state: { name } });
         }
       });
     }
@@ -136,9 +143,7 @@ export default {
 <template>
   <section class="user-info-card op-card">
     <header class="user-header">
-      <div class="user-avatar" aria-hidden="true">
-        <i class="pi pi-user"></i>
-      </div>
+      <op-osito-mascot class="user-avatar" state="idle" :size="72" />
       <div class="user-title">
         <h2>{{ user.username }}</h2>
         <span class="user-id">ID: {{ user.id }}</span>
@@ -164,15 +169,29 @@ export default {
         <template v-if="account">
           <div class="detail-item">
             <dt class="label">{{ $t('profile.plan') }}</dt>
-            <dd class="value">{{ account.plan?.planName }} · $ {{ account.plan?.price }}/{{ $t('profile.perMonth') }}</dd>
+            <dd class="value">{{ account.plan?.planName }} <span class="muted">· $ {{ account.plan?.price }}/{{ $t('profile.perMonth') }}</span></dd>
           </div>
           <div class="detail-item">
             <dt class="label">{{ account.maxEquipment != null ? $t('profile.equipmentUsage') : $t('profile.clientUsage') }}</dt>
-            <dd class="value">{{ planLimitText }}</dd>
+            <dd class="value">
+              {{ planLimitText }}
+              <span
+                  v-if="usage"
+                  class="meter"
+                  :class="{ 'is-full': usage.full }"
+                  role="meter"
+                  :aria-valuenow="usage.value"
+                  aria-valuemin="0"
+                  :aria-valuemax="usage.max"
+                  :aria-label="account.maxEquipment != null ? $t('profile.equipmentUsage') : $t('profile.clientUsage')"
+                  :aria-valuetext="planLimitText">
+                <span class="meter__fill" :style="{ transform: `scaleX(${usage.pct / 100})` }"></span>
+              </span>
+            </dd>
           </div>
           <div class="detail-item" v-if="balanceText">
             <dt class="label">{{ $t('profile.balance') }}</dt>
-            <dd class="value">{{ balanceText }}</dd>
+            <dd class="value num">{{ balanceText }}</dd>
           </div>
         </template>
       </dl>
@@ -213,32 +232,35 @@ export default {
 .user-info-card { display: flex; flex-direction: column; gap: var(--op-space-6); }
 
 .user-header { display: flex; align-items: center; gap: var(--op-space-4); flex-wrap: wrap; }
-.user-avatar {
-  width: 4rem; height: 4rem; border-radius: 50%;
-  display: grid; place-items: center;
-  background: var(--op-brand-soft); color: var(--op-brand); font-size: 1.8rem;
-}
+.user-avatar { flex: none; }
 .user-title { flex: 1; min-width: 0; }
-.user-title h2 { font-size: 1.4rem; color: var(--op-text-strong); overflow-wrap: anywhere; }
+.user-title h2 { font-size: 1.4rem; color: var(--op-text-strong); overflow-wrap: anywhere; margin: 0; }
 .user-id { color: var(--op-text-muted); font-size: 0.85rem; }
 
-.section-title {
-  display: flex; align-items: center; gap: var(--op-space-2);
-  font-size: 1rem; color: var(--op-brand-strong);
-  margin-bottom: var(--op-space-3); padding-bottom: var(--op-space-2);
-  border-bottom: 1px solid var(--op-border);
-}
+/* sections inside the clay card stay flat: hairline divider, no nested cards */
+.info-section + .info-section, .info-section:first-of-type { border-top: 1px solid var(--op-border); padding-top: var(--op-space-5); }
+.section-title { display: flex; align-items: center; gap: var(--op-space-2); font-size: 1rem; color: var(--op-text-strong); margin: 0 0 var(--op-space-3); }
+.section-title .pi { color: var(--op-primary); }
 
-.detail-list { display: grid; gap: var(--op-space-2); margin: 0; }
-.detail-item { display: flex; justify-content: space-between; gap: var(--op-space-4); flex-wrap: wrap; }
+.detail-list { display: grid; margin: 0; }
+.detail-item { display: grid; grid-template-columns: minmax(120px, 200px) 1fr; gap: var(--op-space-4); padding: var(--op-space-2) 0; }
+.detail-item + .detail-item { border-top: 1px solid var(--op-border); }
 .label { color: var(--op-text-muted); }
-.value { margin: 0; font-weight: 500; color: var(--op-text-strong); overflow-wrap: anywhere; }
+.value { margin: 0; font-weight: 600; color: var(--op-text-strong); overflow-wrap: anywhere; display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--op-space-2); row-gap: var(--op-space-2); }
+.value .muted { color: var(--op-text-muted); font-weight: 600; }
+.value.num { font-variant-numeric: tabular-nums; }
+
+.meter { display: block; flex: 1 0 100%; height: 10px; border-radius: 999px; background: var(--op-clay-tint); border: 1px solid var(--op-border-strong); overflow: hidden; max-width: 320px; }
+.meter__fill { display: block; width: 100%; height: 100%; background: var(--op-primary); transform-origin: left; transition: transform var(--op-dur-slow) var(--op-ease-out); }
+.meter.is-full .meter__fill { background: var(--op-warning); }
+@media (prefers-reduced-motion: reduce) { .meter__fill { transition: none; } }
 
 .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: var(--op-space-3); }
-.stat-item { text-align: center; background: var(--op-surface-muted); border: 1px solid var(--op-border); border-radius: var(--op-radius-md); padding: var(--op-space-3); }
-.stat-value { font-size: 1.7rem; font-weight: 700; color: var(--op-brand); line-height: 1.1; }
-.stat-label { font-size: 0.8rem; color: var(--op-text-muted); }
+.stat-item { text-align: center; background: var(--op-clay-tint); border-radius: var(--op-radius-md); padding: var(--op-space-3); }
+.stat-value { font-size: 1.7rem; font-weight: 800; color: var(--op-text-strong); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stat-label { font-size: 0.8rem; color: var(--op-text-muted); font-weight: 600; }
 .stats-error { color: var(--op-text-muted); }
 
 .action-buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--op-space-3); }
+@media (max-width: 560px) { .detail-item { grid-template-columns: 1fr; gap: var(--op-space-1); } }
 </style>

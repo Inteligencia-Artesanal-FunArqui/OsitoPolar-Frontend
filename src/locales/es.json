@@ -18,6 +18,63 @@
       "addEquipment": "Agregar equipo",
       "noRentalEquipment": "No hay equipos disponibles para alquiler",
       "available": "Disponible"
+    },
+    "hero": {
+      "title": "Tus cámaras de frío bajo control, antes de que se pierda la mercadería",
+      "lead": "OsitoPolar vigila la temperatura de tus equipos de refrigeración, te avisa cuando algo se sale de rango y te conecta con un técnico para repararlo.",
+      "sales": "Hablar con ventas",
+      "demoNote": "Esta es una demostración con datos de ejemplo.",
+      "ositoLabel": "Osito, la mascota de OsitoPolar, saludando"
+    },
+    "fleet": {
+      "title": "Así se ve tu flota",
+      "sample": "Ejemplo ilustrativo",
+      "ok": "En rango",
+      "warm": "Sobre el máximo",
+      "units": {
+        "frozen": "Cámara de congelados",
+        "dairy": "Vitrina de lácteos",
+        "meat": "Cámara de carnes"
+      },
+      "alertTitle": "Cámara de carnes sobre el máximo",
+      "alertText": "Marca más de 4 °C. Revisa la puerta y crea una orden de trabajo si sigue subiendo."
+    },
+    "how": {
+      "title": "De la alerta al técnico, sin llamadas de por medio",
+      "register": {
+        "title": "Registra tus equipos",
+        "text": "Agrega cada cámara o vitrina y define el rango de temperatura que debe mantener."
+      },
+      "alert": {
+        "title": "Recibe el aviso a tiempo",
+        "text": "Si un equipo se sale de rango, la alerta aparece en tu panel con el nombre del equipo."
+      },
+      "service": {
+        "title": "Pide el servicio",
+        "text": "Crea la solicitud y la empresa de servicio asigna un técnico con su orden de trabajo."
+      }
+    },
+    "roles": {
+      "title": "Cada rol ve lo que necesita para trabajar",
+      "owner": {
+        "title": "Dueños de equipos",
+        "text": "Tu negocio depende del frío. Mira el estado de cada equipo y actúa antes de que falle.",
+        "p1": "Estado y temperatura de todos tus equipos en un panel.",
+        "p2": "Solicitudes de servicio y su avance.",
+        "p3": "Alquiler de equipos y planes de suscripción."
+      },
+      "provider": {
+        "title": "Empresas de servicio",
+        "text": "Recibe solicitudes, asigna técnicos y sigue cada orden de trabajo hasta cerrarla."
+      },
+      "technician": {
+        "title": "Técnicos",
+        "text": "Un portal pensado para el celular, con tu jornada, tus órdenes y los equipos asignados."
+      }
+    },
+    "closing": {
+      "title": "¿Quieres ver tus equipos en un solo lugar?",
+      "text": "Inicia sesión o escríbenos y te contamos cómo empezar."
     }
   },
   "equipment": {
@@ -43,7 +100,10 @@
       "currentTemperature": "Temperatura actual",
       "temperatureOverTime": "Temperatura en el tiempo",
       "viewFullAnalytics": "Ver analítica completa",
-      "updateError": "No se pudo actualizar el equipo. Inténtalo de nuevo."
+      "updateError": "No se pudo actualizar el equipo. Inténtalo de nuevo.",
+      "tapToOff": "Toca para apagar",
+      "tapToOn": "Toca para encender",
+      "offNote": "El equipo está apagado: la temperatura objetivo no se puede cambiar."
     },
     "edit": "Editar",
     "delete": "Eliminar",
@@ -105,6 +165,7 @@
       "subtitle": "Completa los datos del equipo. Los campos con * son obligatorios.",
       "fixErrors": "Corrige los errores del formulario.",
       "prepareError": "No se pudieron preparar los datos del equipo.",
+      "signInRequired": "Inicia sesión para guardar equipos",
       "selectType": "-- Selecciona un tipo de equipo --",
       "create": "Crear equipo",
       "update": "Actualizar equipo",
@@ -121,18 +182,18 @@
         "additional": "Información adicional"
       },
       "labels": {
-        "name": "Nombre*",
-        "type": "Tipo*",
-        "model": "Modelo*",
-        "manufacturer": "Fabricante*",
-        "serialNumber": "Número de serie*",
-        "code": "Código del equipo*",
+        "name": "Nombre",
+        "type": "Tipo",
+        "model": "Modelo",
+        "manufacturer": "Fabricante",
+        "serialNumber": "Número de serie",
+        "code": "Código del equipo",
         "currentTemperature": "Temperatura actual (°C)",
         "setTemperature": "Temperatura objetivo (°C)",
         "optimalMin": "Mínimo óptimo (°C)",
         "optimalMax": "Máximo óptimo (°C)",
-        "locationName": "Nombre del local*",
-        "locationAddress": "Dirección*",
+        "locationName": "Nombre del local",
+        "locationAddress": "Dirección",
         "latitude": "Latitud (opcional)",
         "longitude": "Longitud (opcional)",
         "energyCurrent": "Consumo actual",
@@ -163,7 +224,38 @@
         "locationName": "El nombre del local es obligatorio",
         "locationAddress": "La dirección es obligatoria",
         "optimalRange": "El mínimo debe ser menor que el máximo"
-      }
+      },
+      "saved": "Equipo guardado"
+    },
+    "deleteAction": "Eliminar equipo",
+    "keep": "Conservar",
+    "alert": {
+      "drift": "Temperatura fuera de rango",
+      "offline": "Equipo fuera de servicio"
+    },
+    "list": {
+      "searchLabel": "Buscar equipo",
+      "searchPlaceholder": "Nombre, modelo, código o ubicación",
+      "filterLabel": "Estado",
+      "sortLabel": "Ordenar por",
+      "filter": {
+        "all": "Todos",
+        "attention": "Necesitan atención",
+        "ok": "En rango",
+        "maintenance": "En mantenimiento",
+        "offline": "Fuera de servicio"
+      },
+      "sort": {
+        "attention": "Primero los críticos",
+        "name": "Nombre",
+        "temp": "Temperatura (mayor a menor)",
+        "location": "Ubicación"
+      },
+      "results": "{n} de {total} equipos",
+      "noResultsTitle": "Ningún equipo coincide",
+      "noResultsText": "Prueba con otra búsqueda o quita los filtros.",
+      "clearFilters": "Quitar filtros",
+      "range": "Rango {range}"
     }
   },
   "service": {
@@ -246,7 +338,19 @@
       "urgent": "Urgente",
       "emergency": "Emergencia",
       "validationErrors": "Hay errores de validación:",
-      "validationTitle": "Error de validación"
+      "validationTitle": "Error de validación",
+      "confirmSend": "Enviar solicitud",
+      "keepEditing": "Seguir editando",
+      "equipmentRequired": "Elige un equipo.",
+      "typeRequired": "Elige el tipo de servicio.",
+      "descriptionRequired": "Cuéntanos qué pasa con el equipo.",
+      "errorSummary": "Revisa los campos marcados para continuar.",
+      "dateRequired": "Elige una fecha.",
+      "slotRequired": "Elige una franja horaria.",
+      "doneTitle": "Solicitud enviada",
+      "doneText": "El proveedor la revisará pronto. Te avisaremos cuando la acepte.",
+      "viewRequests": "Ver mis solicitudes",
+      "another": "Crear otra"
     },
     "status": {
       "pending": "pendiente",
@@ -262,7 +366,23 @@
     "emptyMessage": "Crea una solicitud cuando un equipo necesite mantenimiento o revisión.",
     "priority": "Prioridad",
     "requestId": "ID de la solicitud",
-    "statusLabel": "Estado"
+    "statusLabel": "Estado",
+    "filters": {
+      "label": "Filtrar por estado",
+      "all": "Todas",
+      "pending": "Pendientes",
+      "active": "En curso",
+      "done": "Resueltas",
+      "closed": "Cerradas",
+      "noneTitle": "Ninguna solicitud en este estado",
+      "noneText": "Prueba con otro filtro para ver el resto.",
+      "showAll": "Ver todas"
+    },
+    "cancelConfirmHeader": "Cancelar solicitud",
+    "cancelConfirmMessage": "Se cancelará \"{title}\" y el proveedor dejará de verla.",
+    "cancelConfirmAction": "Cancelar solicitud",
+    "cancelConfirmKeep": "Conservar",
+    "prefillNotice": "Equipo elegido desde la alerta. Puedes cambiarlo."
   },
   "company": {
     "serviceRequests": {
@@ -287,7 +407,10 @@
       "waitingForRating": "Esperando calificación del cliente",
       "rated": "Calificado",
       "subtitle": "Solicitudes de servicio recibidas de tus clientes.",
-      "emptyMessage": "Cuando un cliente envíe una solicitud, aparecerá aquí para que la aceptes o la rechaces."
+      "emptyMessage": "Cuando un cliente envíe una solicitud, aparecerá aquí para que la aceptes o la rechaces.",
+      "rejectAction": "Rechazar solicitud",
+      "resolveAction": "Marcar como resuelta",
+      "keepRequest": "Volver"
     }
   },
   "serviceRequests": {
@@ -305,7 +428,8 @@
   "language": {
     "english": "Inglés",
     "spanish": "Español",
-    "selectLanguage": "Seleccionar Idioma"
+    "selectLanguage": "Seleccionar Idioma",
+    "change": "Cambiar idioma"
   },
   "mobile": {
     "menu": "Menú",
@@ -327,6 +451,7 @@
   },
   "rental": {
     "catalog": {
+      "unavailable": "Sin stock",
       "title": "Alquilar Equipos",
       "subtitle": "Haz crecer tu negocio con nuestras soluciones de alquiler de equipos",
       "loading": "Cargando recursos",
@@ -387,7 +512,9 @@
       "requiredTitle": "Campos obligatorios",
       "requiredAddress": "Ingresa una dirección de entrega.",
       "requiredDate": "Selecciona una fecha de inicio preferida.",
-      "demoNote": "Demostración: la solicitud se guarda solo en este navegador y no se realiza ningún cobro."
+      "demoNote": "Demostración: la solicitud se guarda solo en este navegador y no se realiza ningún cobro.",
+      "proceedDemo": "Enviar solicitud",
+      "fillToContinue": "Completa la fecha y la dirección para continuar."
     },
     "payment": {
       "confirmRental": "Confirmar Alquiler",
@@ -412,7 +539,24 @@
     "checkout": {
       "title": "Configurar alquiler",
       "loadError": "No pudimos cargar el equipo. Inténtalo de nuevo.",
-      "notFound": "No encontramos el equipo solicitado."
+      "notFound": "No encontramos el equipo solicitado.",
+      "simulated": "Esta compra es simulada: la solicitud se guarda solo en este navegador y no se cobra nada.",
+      "signInRequired": "Inicia sesión para enviar la solicitud."
+    },
+    "steps": {
+      "label": "Pasos del alquiler",
+      "configure": "Configurar",
+      "review": "Revisar",
+      "confirm": "Confirmar"
+    },
+    "success": {
+      "title": "Alquiler solicitado",
+      "heading": "¡Solicitud enviada!",
+      "lead": "Recibimos tu solicitud de alquiler. En la demostración no se hace ningún cobro ni se agenda entrega real.",
+      "equipment": "Equipo",
+      "period": "Periodo",
+      "address": "Entrega en",
+      "goDashboard": "Ir al panel"
     }
   },
   "contact": {
@@ -429,6 +573,11 @@
     "addressValue": "Av. La Marina 123, Lima, Perú"
   },
   "plans": {
+    "current": "Plan actual",
+    "switchTo": "Cambiar a este plan",
+    "upgradeTo": "Mejorar plan",
+    "demoBlocked": "En la demostración no se pueden cambiar planes.",
+    "audience": "Tipo de plan",
     "title": "Actualiza tu Plan",
     "upgrade": "Actualizar",
     "currentPlan": "Tu Plan Actual",
@@ -482,7 +631,8 @@
       "predictive_maintenance_alerts": "Alertas de mantenimiento predictivo",
       "historical_data_exports": "Exportación de datos históricos",
       "custom_reporting_branding": "Reportes y marca personalizados"
-    }
+    },
+    "signInRequired": "Inicia sesión para continuar con el pago."
   },
   "technicians": {
     "title": "Nuestros Técnicos",
@@ -540,9 +690,16 @@
     "confirmDelete": "¿Eliminar a {name}? Esta acción no se puede deshacer.",
     "confirmDeleteHeader": "Eliminar técnico",
     "saveError": "No se pudo guardar el técnico.",
-    "deleteError": "No se pudo eliminar el técnico."
+    "deleteError": "No se pudo eliminar el técnico.",
+    "deleteAction": "Eliminar técnico",
+    "keep": "Conservar",
+    "detailsAction": "Ver detalle"
   },
   "workOrders": {
+    "flag": {
+      "on_hold": "En pausa",
+      "cancelled": "Cancelada"
+    },
     "workOrderDetails": "Detalles de la Orden de Trabajo",
     "workOrderNumber": "Número de Orden de Trabajo",
     "newWorkOrder": "Nueva orden de trabajo",
@@ -587,6 +744,7 @@
       "subtitle": "Programa un trabajo de campo para uno de tus equipos.",
       "linkToServiceRequest": "Vincular a una solicitud de servicio (opcional)",
       "createIndependentWorkOrder": "Crear orden independiente",
+      "missingHint": "Para continuar completa: {fields}",
       "title": "Título",
       "description": "Descripción",
       "issueDetails": "Detalles del problema",
@@ -611,7 +769,9 @@
       "success": "Orden enviada",
       "successMessage": "La orden de trabajo se creó correctamente.",
       "cancelledMessage": "Envío cancelado.",
-      "errorMessageGeneric": "Ocurrió un error al enviar la orden de trabajo."
+      "errorMessageGeneric": "Ocurrió un error al enviar la orden de trabajo.",
+      "confirmCreate": "Crear orden",
+      "keepEditing": "Seguir editando"
     },
     "subtitle": "Seguimiento de los trabajos de campo.",
     "emptyTitle": "Aún no hay órdenes de trabajo",
@@ -637,7 +797,8 @@
       "selectRatingPrompt": "Por favor, seleccione una calificación.",
       "required": "La calificación es obligatoria.",
       "yourRating": "Tu Calificación",
-      "viewRating": "Ver Calificación"
+      "viewRating": "Ver Calificación",
+      "starsLabel": "{n} de 5 estrellas"
     }
   },
   "common": {
@@ -665,7 +826,8 @@
     "networkErrorDetail": "No pudimos conectar con el servidor. Revisa tu conexión.",
     "noCode": "sin código",
     "validationError": "Error de validación",
-    "save": "Guardar"
+    "save": "Guardar",
+    "dismiss": "Descartar"
   },
   "nav": {
     "home": "Inicio",
@@ -759,7 +921,8 @@
     "temperature": {
       "normal": "Normal",
       "warning": "Alerta",
-      "critical": "Crítica"
+      "critical": "Crítica",
+      "idle": "Apagado"
     }
   },
   "technician": {
@@ -798,7 +961,21 @@
       "rating": "Calificación",
       "completedMonth": "Completadas este mes",
       "byStatus": "Mis órdenes por estado",
-      "total": "Total"
+      "total": "Total",
+      "tileToday": "Para hoy",
+      "tileProgress": "En curso",
+      "tileDone": "Completadas este mes",
+      "nextTitle": "Tu siguiente orden",
+      "moreToday": "Más para hoy",
+      "emptyDay": "No tienes órdenes para hoy",
+      "emptyDayMessage": "Tu día está libre. Cuando te asignen una visita aparecerá aquí.",
+      "refresh": "Actualizar",
+      "action": {
+        "start": "Iniciar",
+        "continue": "Continuar",
+        "resume": "Reanudar",
+        "view": "Ver orden"
+      }
     },
     "orders": {
       "title": "Mis órdenes",
@@ -831,7 +1008,16 @@
       "resumed": "Trabajo reanudado.",
       "notesSaved": "Notas guardadas.",
       "updateFailed": "No se pudo actualizar la orden",
-      "notFound": "No encontramos esta orden entre tus asignaciones."
+      "notFound": "No encontramos esta orden entre tus asignaciones.",
+      "confirmHeader": "Finalizar orden",
+      "confirmMessage": "Vas a cerrar la orden {number}. Después ya no podrás editar el checklist ni las notas.",
+      "keepWorking": "Seguir trabajando",
+      "doneTitle": "Orden finalizada",
+      "doneMessage": "Buen trabajo. El cliente ya puede ver el resultado de la visita.",
+      "backToday": "Volver a Mi jornada",
+      "criticalTitle": "Equipo en estado crítico",
+      "criticalMessage": "{name} está a {temp} °C, fuera de su rango. Revísalo antes de intervenir.",
+      "pendingHint": "Te falta {n} paso del checklist para finalizar. | Te faltan {n} pasos del checklist para finalizar."
     },
     "equipment": {
       "title": "Equipos asignados",
@@ -844,7 +1030,8 @@
       "serial": "Serie",
       "openOrders": "Órdenes abiertas",
       "lastService": "Último servicio",
-      "never": "Sin servicios cerrados"
+      "never": "Sin servicios cerrados",
+      "searchPlaceholder": "Nombre, modelo, serie o ubicación"
     },
     "inventory": {
       "title": "Inventario y herramientas",
@@ -855,7 +1042,8 @@
       "quantity": "Cantidad",
       "minimum": "Mínimo",
       "emptyTitle": "Sin inventario",
-      "emptyMessage": "No tienes herramientas ni repuestos registrados."
+      "emptyMessage": "No tienes herramientas ni repuestos registrados.",
+      "searchPlaceholder": "Nombre o código"
     },
     "profile": {
       "title": "Mi perfil",
@@ -873,6 +1061,14 @@
       "history": "Historial de trabajos",
       "historyEmpty": "Aún no tienes trabajos cerrados.",
       "cost": "Costo"
+    },
+    "header": {
+      "hello": "Hola, {name}"
+    },
+    "search": {
+      "label": "Buscar",
+      "noneTitle": "Sin resultados",
+      "noneMessage": "Prueba con otra palabra o borra la búsqueda."
     }
   },
   "routeTitle": {
@@ -902,7 +1098,8 @@
     "work-orders-list": "Órdenes de trabajo",
     "new-work-order": "Nueva orden de trabajo",
     "technician-list": "Técnicos",
-    "not-found": "Página no encontrada"
+    "not-found": "Página no encontrada",
+    "signed-out": "Hasta pronto"
   },
   "about": {
     "title": "Sobre OsitoPolar",
@@ -913,9 +1110,12 @@
     "vision": "Ser la empresa líder en gestión y mantenimiento de equipos de refrigeración, empezando en Lima y llegando pronto a más lugares del Perú."
   },
   "notFound": {
-    "title": "Página no encontrada",
-    "message": "La ruta {path} no existe o ya no está disponible.",
-    "goHome": "Ir al inicio"
+    "title": "Esta página se derritió",
+    "message": "No encontramos {path}. Puede que el enlace haya cambiado o ya no exista.",
+    "goHome": "Ir al inicio",
+    "goDashboard": "Ir al panel",
+    "goTechnician": "Ir a mi jornada",
+    "ositoLabel": "Osito perdido con un mapa"
   },
   "analytics": {
     "title": "Analítica de {name}",
@@ -945,7 +1145,52 @@
     "temperatureByLocation": "Temperatura por ubicación",
     "temperatureHistory": "Historial de temperatura",
     "averageTemperature": "Temperatura promedio",
-    "temperature": "Temperatura"
+    "temperature": "Temperatura",
+    "summary": "{ok} de {total} equipos en rango",
+    "allEquipment": "Ver todos los equipos",
+    "detailTitle": "Detalle por equipo",
+    "pickUnit": "Equipo en los gráficos",
+    "byLocation": "Equipos por ubicación",
+    "state": {
+      "normal": "En rango",
+      "warning": "Alerta",
+      "critical": "Crítica",
+      "maintenance": "En mantenimiento",
+      "offline": "Fuera de servicio",
+      "idle": "Apagado"
+    },
+    "noReadings": "Todavía no hay lecturas de este equipo.",
+    "noHistory": "Todavía no hay promedios diarios de este equipo.",
+    "chartSummary": "{count} lecturas entre {min} y {max} °C, {out} fuera del rango.",
+    "historySummary": "Promedio diario de {count} días, {out} fuera del rango.",
+    "gaugeLabel": "Temperatura actual {value} °C. Rango óptimo de {min} a {max} °C.",
+    "target": "Objetivo",
+    "optimalRange": "Rango",
+    "legendRange": "Rango óptimo {min} a {max} °C",
+    "legendOut": "Lecturas fuera del rango: {n}",
+    "legendBarIn": "Promedio en rango",
+    "legendBarOut": "Promedio fuera del rango: {n}",
+    "attention": {
+      "title": "Necesita atención",
+      "offline": "Fuera de servicio en {place}. No está enfriando ni midiendo.",
+      "high": "Marca {value} °C, por encima del rango óptimo ({range}).",
+      "low": "Marca {value} °C, por debajo del rango óptimo ({range}).",
+      "to": "a",
+      "createOrder": "Crear orden de trabajo",
+      "view": "Ver equipo",
+      "more": "Ver {n} más",
+      "less": "Ver menos",
+      "allGood": "Todo en rango",
+      "allGoodText": "Ningún equipo necesita atención por ahora."
+    },
+    "kpi": {
+      "inRange": "Equipos en rango",
+      "inRangeHint": "de {n} equipos monitoreados",
+      "attention": "Críticos",
+      "attentionHint": "{critical} fuera de rango, {offline} fuera de servicio, {warning} en alerta",
+      "maintenance": "En mantenimiento",
+      "openRequests": "Solicitudes abiertas"
+    }
   },
   "auth": {
     "signInTitle": "Iniciar sesión",
@@ -988,11 +1233,27 @@
     "unread": "No tienes avisos sin leer | Tienes {count} aviso sin leer | Tienes {count} avisos sin leer",
     "loading": "Cargando notificaciones...",
     "errorLoading": "No pudimos cargar tus notificaciones.",
-    "emptyTitle": "Sin notificaciones",
+    "emptyTitle": "Sin notificaciones nuevas",
     "emptyMessage": "Cuando haya alertas de tus equipos o novedades de servicio, las verás aquí.",
     "markRead": "Marcar como leída",
     "read": "Leída",
-    "markError": "No se pudo marcar la notificación como leída."
+    "markError": "No se pudo marcar la notificación como leída.",
+    "markPartial": "No se pudieron marcar {count} aviso. Inténtalo de nuevo. | No se pudieron marcar {count} avisos. Inténtalo de nuevo.",
+    "markPartialInline": "Algunos avisos no se marcaron como leídos. Lo que sí se guardó ya está actualizado.",
+    "markAll": "Marcar todas como leídas",
+    "allMarked": "Todo al día",
+    "groups": {
+      "today": "Hoy",
+      "week": "Esta semana",
+      "older": "Anteriores"
+    },
+    "severity": {
+      "critical": "Crítica",
+      "warning": "Alerta"
+    },
+    "viewUnit": "Ver equipo",
+    "unreadLabel": "Sin leer",
+    "bell": "Notificaciones, {count} sin leer"
   },
   "profile": {
     "title": "Mi perfil",
@@ -1021,7 +1282,9 @@
     "equipmentUsage": "Equipos usados",
     "clientUsage": "Clientes atendidos",
     "balance": "Saldo",
-    "unlimited": "Ilimitado"
+    "unlimited": "Ilimitado",
+    "signOutAction": "Cerrar sesión",
+    "staySignedIn": "Seguir conectado"
   },
   "map": {
     "title": "Ubicación de los equipos",
@@ -1041,5 +1304,48 @@
     "demoNote": "Mapa de ubicaciones de sus equipos.",
     "iframeTitle": "Mapa con {count} ubicaciones de equipos",
     "demoLocation": "Lima, Perú"
+  },
+  "alert": {
+    "info": "Información",
+    "success": "Listo",
+    "warning": "Atención",
+    "danger": "Crítico"
+  },
+  "signedOut": {
+    "title": "¡Hasta pronto, {name}!",
+    "titleAnon": "¡Hasta pronto!",
+    "text": "Cerraste sesión. Te llevamos al inicio.",
+    "skip": "Ir al inicio ahora",
+    "ositoLabel": "Osito despidiéndose"
+  },
+  "signIn": {
+    "failedInline": "No pudimos iniciar sesión. Revisa tu usuario y contraseña e inténtalo de nuevo.",
+    "ositoLabel": "Osito, la mascota de OsitoPolar"
+  },
+  "contactForm": {
+    "title": "Escríbenos",
+    "intro": "Cuéntanos qué necesitas. Se abrirá tu app de correo con el mensaje listo para enviar.",
+    "name": "Nombre",
+    "email": "Correo electrónico",
+    "message": "Mensaje",
+    "send": "Preparar mensaje",
+    "required": "Este campo es obligatorio.",
+    "emailInvalid": "Escribe un correo válido, por ejemplo nombre@empresa.com.",
+    "summary": "Revisa {count} campo(s) antes de continuar.",
+    "subject": "Consulta desde OsitoPolar",
+    "successTitle": "Mensaje listo",
+    "successText": "Intentamos abrir tu app de correo con el mensaje para contacto@coolfreeze.com. Si no se abrió, escríbenos directamente a esa dirección; tu texto sigue guardado aquí.",
+    "again": "Escribir otro mensaje",
+    "edit": "Editar mensaje"
+  },
+  "nav2": {
+    "confirmHeader": "Cerrar sesión",
+    "confirmMessage": "¿Quieres cerrar sesión? Tendrás que iniciar sesión de nuevo para ver tus equipos.",
+    "menuClose": "Cerrar menú"
+  },
+  "about2": {
+    "who": "Qué hacemos",
+    "whoText": "Reunimos en un solo lugar el monitoreo de equipos, las solicitudes de servicio y el trabajo de los técnicos.",
+    "cta": "¿Hablamos?"
   }
 }

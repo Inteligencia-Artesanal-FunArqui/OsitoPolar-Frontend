@@ -7,7 +7,7 @@ export default {
   <div class="contact-info">
     <div class="info-item">
       <div class="icon">
-        <i class="pi pi-map-marker"></i>
+        <i class="pi pi-map-marker" aria-hidden="true"></i>
       </div>
       <div class="content">
         <h3>{{ $t('contact.address') }}</h3>
@@ -17,7 +17,7 @@ export default {
 
     <div class="info-item">
       <div class="icon">
-        <i class="pi pi-phone"></i>
+        <i class="pi pi-phone" aria-hidden="true"></i>
       </div>
       <div class="content">
         <h3>{{ $t('contact.phone') }}</h3>
@@ -29,7 +29,7 @@ export default {
 
     <div class="info-item">
       <div class="icon">
-        <i class="pi pi-envelope"></i>
+        <i class="pi pi-envelope" aria-hidden="true"></i>
       </div>
       <div class="content">
         <h3>{{ $t('contact.email') }}</h3>
@@ -41,7 +41,7 @@ export default {
 
     <div class="info-item">
       <div class="icon">
-        <i class="pi pi-clock"></i>
+        <i class="pi pi-clock" aria-hidden="true"></i>
       </div>
       <div class="content">
         <h3>{{ $t('contact.businessHours') }}</h3>
@@ -54,62 +54,50 @@ export default {
 
 <style scoped>
 .contact-info {
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
-  flex: 1;
+  display: grid;
+  gap: var(--op-space-5);
   min-width: 0;
 }
 
 .info-item {
   display: flex;
   align-items: flex-start;
-  gap: 1rem;
+  gap: var(--op-space-3);
 }
 
+/* flat tinted tile, no filled circle */
 .icon {
-  background: var(--op-brand);
-  color: white;
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  background: var(--op-clay-tint);
+  color: var(--op-brand-strong);
+  width: 44px;
+  height: 44px;
+  border-radius: var(--op-radius-md);
+  display: grid;
+  place-items: center;
   flex-shrink: 0;
 }
 
-.icon i {
-  font-size: 1.5rem;
-}
+.icon i { font-size: 1.15rem; }
 
 .content h3 {
-  margin: 0 0 0.5rem;
-  color: #333;
-  font-size: 1.2rem;
-  font-weight: 600;
+  margin: 0 0 2px;
+  color: var(--op-text-strong);
+  font-size: var(--op-text-base);
+  font-weight: 800;
 }
 
 .content p {
   margin: 0;
-  color: #666;
+  color: var(--op-text);
   line-height: 1.5;
 }
 
 .contact-link {
+  display: inline-flex; align-items: center; min-height: 44px;
   color: var(--op-brand);
-  text-decoration: none;
-  transition: color 0.2s;
+  font-weight: 700;
+  text-underline-offset: 3px;
 }
 
-.contact-link:hover {
-  color: #005a94;
-  text-decoration: underline;
-}
-
-@media (max-width: 768px) {
-  .contact-info {
-    width: 100%;
-  }
-}
+.contact-link:hover { color: var(--op-brand-strong); }
 </style>

@@ -25,6 +25,7 @@ export default {
   <footer class="footer-container">
     <div class="footer-content">
       <div class="footer-copyright">
+        <span class="footer-brand">OsitoPolar</span>
         &copy; {{ currentYear }} {{ $t('footer.company') }}. {{ $t('footer.rights') }}.
       </div>
       <nav class="footer-links">
@@ -60,19 +61,26 @@ export default {
 
 .footer-links {
   display: flex;
-  gap: var(--op-space-5);
+  gap: var(--op-space-2);
 }
+
+.footer-brand { display: block; font-family: var(--op-font-display); font-weight: 600; font-size: var(--op-text-lg); color: var(--op-brand-strong); }
 
 .footer-link {
-  color: var(--op-brand);
+  color: var(--op-brand-strong);
   font-size: 0.9rem;
+  font-weight: 700;
   text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--op-space-4);
+  border-radius: var(--op-radius-pill);
+  transition: background-color var(--op-dur-fast) var(--op-ease-out), box-shadow var(--op-dur-fast) var(--op-ease-out);
 }
 
-.footer-link:hover {
-  text-decoration: underline;
-  color: var(--op-brand-strong);
-}
+.footer-link:hover { background: var(--op-clay-tint); }
+.footer-link.router-link-active { background: var(--op-clay-tint); box-shadow: var(--op-clay-pressed); }
 
 @media (max-width: 640px) {
   .footer-content {

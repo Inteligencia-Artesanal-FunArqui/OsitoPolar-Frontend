@@ -117,7 +117,7 @@ export default {
 .tech-form__row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--op-space-4); }
 .tech-form__field { display: flex; flex-direction: column; gap: var(--op-space-2); min-width: 0; }
 .tech-form__field label { font-weight: 600; font-size: 0.9rem; color: var(--op-text-strong); }
-.tech-form__error { color: var(--op-danger, #c0392b); }
+.tech-form__error { color: var(--op-danger, var(--op-danger)); }
 .tech-form__actions { display: flex; justify-content: flex-end; gap: var(--op-space-3); margin-top: var(--op-space-2); }
 @media (max-width: 520px) { .tech-form__row { grid-template-columns: 1fr; } }
 </style>
