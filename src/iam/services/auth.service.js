@@ -1,6 +1,7 @@
 import httpInstance from "../../shared/http.instance.js";
 import { AuthResponse } from '../models/auth-response.entity';
 import { signUpPayload, signUpOutcome } from './auth.mapper.js';
+import { classifySignIn, verifyPayload, setupInfo, statusInfo } from './two-factor.flow.js';
 
 const authStorageKey = key => import.meta.env.VITE_DEMO_MODE === 'true'
     ? `ositopolar-vue-demo-${key}`
@@ -32,12 +33,55 @@ class AuthService {
             password
         });
 
-        const authResponse = new AuthResponse(response.data);
+        return this._completeSession(response.data);
+    }
 
+    /**
+     * Sign-in step 1 with 2FA awareness. Resolves to the session, or to a pending step:
+     * `{ kind: 'session', session }` | `{ kind: 'verify'|'setup', username, challengeToken, ... }`.
+     */
+    async signInStep(username, password) {
+        if (!username?.trim() || !password?.trim()) {
+            throw new Error('Username and password are required');
+        }
+        const response = await httpInstance.post(`${this._authEndpoint}/sign-in`, { username: username.trim(), password });
+        const outcome = classifySignIn(response.data);
+        return outcome.kind === 'session' ? { kind: 'session', session: this._completeSession(response.data) } : outcome;
+    }
+
+    /** POST /authentication/verify-2fa (anonymous): code step for sign-in and for first-time setup. Saves the session. */
+    async verifyTwoFactor({ username, code, challengeToken }) {
+        const response = await httpInstance.post(`${this._authEndpoint}/verify-2fa`, verifyPayload({ username, code, challengeToken }));
+        return this._completeSession(response.data);
+    }
+
+    /** GET /authentication/2fa-status (authenticated) -> { enabled, configured } */
+    async getTwoFactorStatus() {
+        const response = await httpInstance.get(`${this._authEndpoint}/2fa-status`);
+        return statusInfo(response.data);
+    }
+
+    /** POST /authentication/initiate-2fa (authenticated) -> { qrCodeDataUrl, manualKey, rawKey } */
+    async initiateTwoFactor(username) {
+        const response = await httpInstance.post(`${this._authEndpoint}/initiate-2fa`, { username });
+        return setupInfo(response.data);
+    }
+
+    /** POST /authentication/enable-2fa (authenticated): the code proves the authenticator is set up. */
+    async enableTwoFactor(username, code) {
+        await httpInstance.post(`${this._authEndpoint}/enable-2fa`, { username, code });
+    }
+
+    /** POST /authentication/disable-2fa (authenticated). `code` is sent for forward compatibility; the backend does not read it yet. */
+    async disableTwoFactor(username, code) {
+        await httpInstance.post(`${this._authEndpoint}/disable-2fa`, { username, code });
+    }
+
+    _completeSession(data) {
+        const authResponse = new AuthResponse(data);
         if (authResponse.token) {
             this._saveAuthData(authResponse);
         }
-
         return authResponse;
     }
 

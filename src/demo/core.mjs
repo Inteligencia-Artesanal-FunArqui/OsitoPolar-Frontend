@@ -1,9 +1,9 @@
 // Tiny toolbox shared by the demo adapter: errors, enum normalisers, route table compiler.
 
 export class DemoHttpError extends Error {
-  constructor(status, message) { super(message); this.status = status; }
+  constructor(status, message, headers = {}) { super(message); this.status = status; this.headers = headers; }
 }
-export const fail = (status, message) => { throw new DemoHttpError(status, message); };
+export const fail = (status, message, headers) => { throw new DemoHttpError(status, message, headers); };
 /** Wrap a handler result so the adapter answers 201. */
 export const created = data => ({ __status: 201, data });
 export const clone = value => JSON.parse(JSON.stringify(value));

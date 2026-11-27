@@ -85,7 +85,9 @@ export function sessionAction(error, config = {}) {
   const status = error?.response?.status;
   const method = String(config.method || 'get').toLowerCase();
   const url = String(config.url || '');
-  if (status === 401) return /\/authentication\/sign-(in|up)/.test(url) ? null : 'sign-out';
+  // the code step shows its own inline errors (wrong code, expired challenge, lock-out countdown)
+  if (/\/authentication\/(sign-(in|up)|verify-2fa)/.test(url) && (status === 401 || status === 429)) return null;
+  if (status === 401) return 'sign-out';
   if (status === 409) return WRITES.has(method) ? 'refetch' : null;
   if (status === 429) return 'retry-after';
   if (status === 402) return 'checkout';
