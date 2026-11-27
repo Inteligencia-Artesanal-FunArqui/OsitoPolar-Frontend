@@ -130,6 +130,7 @@
       "critical": "Critical"
     },
     "subtitle": "Status and temperature of all your refrigeration equipment.",
+    "loading": "Loading anomalies…",
     "emptyTitle": "You haven't registered any equipment yet",
     "emptyMessage": "Add your first unit to start monitoring its temperature.",
     "equipment": "Equipment",

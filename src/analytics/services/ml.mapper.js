@@ -108,7 +108,10 @@ export function forecastSeries({ history = [], forecast = null, anomalies = [], 
   const last = hist.length ? hist[hist.length - 1] : null;
   const anchor = last ? { x: now, y: last.y } : null;
   const nearest = ts => hist.reduce((best, p) => (best === null || Math.abs(p.x - ts) < Math.abs(best.x - ts) ? p : best), null);
-  const marks = anomalies.map(a => { const p = nearest(a.ts); return p ? { x: a.ts, y: p.y, anomaly: a } : null; }).filter(Boolean);
+  // only anomalies inside the plotted window sit on the line; older ones would be snapped to an unrelated reading
+  const from = hist.length ? hist[0].x : Infinity;
+  const marks = anomalies.filter(a => a.ts >= from && a.ts <= now)
+    .map(a => { const p = nearest(a.ts); return p ? { x: a.ts, y: p.y, anomaly: a } : null; }).filter(Boolean);
   return {
     now,
     history: hist,
@@ -118,4 +121,14 @@ export function forecastSeries({ history = [], forecast = null, anomalies = [], 
     anomalies: marks,
     hasBand: usable
   };
+}
+
+/**
+ * Runs the three ML fetchers side by side; each part falls back to null on its own so one 5xx never blanks the rest.
+ * @param {{forecast: Function, anomalies: Function, risk: Function}} fetchers
+ */
+export async function settleUnitMl({ forecast, anomalies, risk }) {
+  const [f, a, r] = await Promise.allSettled([forecast(), anomalies(), risk()]);
+  const ok = x => (x.status === 'fulfilled' ? x.value : null);
+  return { forecast: ok(f), anomalies: ok(a), risk: ok(r) };
 }

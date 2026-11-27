@@ -1,6 +1,6 @@
 import httpInstance from "../../shared/http.instance.js";
 import { statusColor } from "../../shared/theme/palette.js";
-import { forecastFromApi, anomaliesFromApi, riskFromApi, overviewFromApi } from "./ml.mapper.js";
+import { forecastFromApi, anomaliesFromApi, riskFromApi, overviewFromApi, settleUnitMl } from "./ml.mapper.js";
 
 /**
  * @class AnalyticsService
@@ -143,11 +143,11 @@ export class AnalyticsService {
      * @returns {Promise<{forecast: object|null, anomalies: Array|null, risk: object|null}>}
      */
     async loadUnitMl(equipmentId, { days = 7 } = {}) {
-        const [forecast, anomalies, risk] = await Promise.allSettled([
-            this.getForecast(equipmentId), this.getAnomalies(equipmentId, days), this.getMaintenanceRisk(equipmentId)
-        ]);
-        const ok = r => (r.status === 'fulfilled' ? r.value : null);
-        return { forecast: ok(forecast), anomalies: ok(anomalies), risk: ok(risk) };
+        return settleUnitMl({
+            forecast: () => this.getForecast(equipmentId),
+            anomalies: () => this.getAnomalies(equipmentId, days),
+            risk: () => this.getMaintenanceRisk(equipmentId)
+        });
     }
 
     /**

@@ -65,3 +65,22 @@ test('unreadStillPending: success means zero, failure reports what is really sti
   assert.equal(unreadStillPending(false, 4), 4);
   assert.equal(unreadStillPending(false, 0), 1, 'a rejected call with nothing visible unread still counts as one failure');
 });
+
+import { forecastSeries, settleUnitMl } from '../analytics/services/ml.mapper.js';
+const T0 = Date.parse('2026-11-01T12:00:00Z');
+const iso = ms => new Date(ms).toISOString();
+
+test('settleUnitMl: each ML part degrades to null on its own', async () => {
+  const boom = () => Promise.reject(new Error('503'));
+  const out = await settleUnitMl({ forecast: () => Promise.resolve({ points: [] }), anomalies: boom, risk: () => Promise.resolve({ riskScore: 0.2 }) });
+  assert.deepEqual(out, { forecast: { points: [] }, anomalies: null, risk: { riskScore: 0.2 } });
+  assert.deepEqual(await settleUnitMl({ forecast: boom, anomalies: boom, risk: boom }), { forecast: null, anomalies: null, risk: null });
+});
+
+test('forecastSeries: anomaly markers outside the history window are not snapped onto it', () => {
+  const history = [0, 1, 2].map(i => ({ timestamp: iso(T0 - (2 - i) * 3600e3), temperature: -18 + i }));
+  const inside = { ts: T0 - 3600e3, kind: 'spike', score: 0.9, severity: 'critical', id: 'in' };
+  const tooOld = { ts: T0 - 48 * 3600e3, kind: 'drift', score: 0.5, severity: 'warning', id: 'old' };
+  const s = forecastSeries({ history, forecast: null, anomalies: [inside, tooOld], now: T0 });
+  assert.deepEqual(s.anomalies.map(m => m.anomaly.id), ['in']);
+});

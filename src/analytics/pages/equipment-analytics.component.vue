@@ -14,6 +14,7 @@ import { AnalyticsService} from "../services/analytics.service.js";
 import { EquipmentService} from "../../equipment/services/equipment.service.js";
 import httpInstance from "../../shared/http.instance.js";
 import { Equipment } from "../../equipment/models/equipment.entity.js";
+import { createLatest } from "../../shared/api-contract.js";
 
 export default {
   name: 'equipment-analytics',
@@ -31,6 +32,8 @@ export default {
 
       // ML (forecast / anomalies / risk); each part is null when it failed to load
       ml: { forecast: null, anomalies: null, risk: null },
+      mlLoading: true,
+      now: Date.now(),
 
       // for the map
       allEquipment: [],
@@ -79,6 +82,8 @@ export default {
      * IMPROVED: Each section loads independently, failures don't break the whole page
      */
     async loadAll() {
+      this.ml = { forecast: null, anomalies: null, risk: null };
+      this.mlLoading = true;
 
       this.loading = true;
       this.hasError = false;
@@ -187,8 +192,8 @@ export default {
 
         }
 
-        this.ml = await this.analyticsService.loadUnitMl(this.equipmentId);
-        this.loading = false;
+        this.loading = false; // readings first; the ML parts arrive on their own with their loading states
+        this.loadMl();
 
         // Show success message based on what we got
         const loadedFeatures = [];
@@ -204,8 +209,19 @@ export default {
         this.errorMessage = this.$t('analytics.unexpectedError');
       }
     }
+    /** Not awaited by loadAll: a slow or failing ML service never holds the readings back. */
+    async loadMl() {
+      const request = this.latestMl.next();
+      this.mlLoading = true;
+      const ml = await this.analyticsService.loadUnitMl(this.equipmentId); // never rejects: each part is null on failure
+      if (!request.isCurrent()) return;
+      this.ml = ml;
+      this.now = Date.now();
+      this.mlLoading = false;
+    }
   },
   created() {
+    this.latestMl = createLatest();
     this.analyticsService = new AnalyticsService();
     this.equipmentService = new EquipmentService();
     this.loadAll();
@@ -249,10 +265,10 @@ export default {
         </article>
       </div>
 
-      <unit-telemetry :equipment="equipment" :readings="readings" :daily-averages="dailyAverages" :ml="ml">
+      <unit-telemetry :equipment="equipment" :readings="readings" :daily-averages="dailyAverages" :ml="mlLoading ? null : ml">
         <div class="analytics-ml">
-          <risk-card :risk="ml.risk" />
-          <anomaly-list :anomalies="ml.anomalies" />
+          <risk-card :risk="ml.risk" :loading="mlLoading" />
+          <anomaly-list :anomalies="ml.anomalies" :loading="mlLoading" :now="now" />
         </div>
       </unit-telemetry>
 

@@ -16,6 +16,7 @@ export default {
   components: { AnomalyGlyph },
   props: {
     anomalies: { type: Array, default: null },
+    loading: { type: Boolean, default: false },
     days: { type: Number, default: 7 },
     limit: { type: Number, default: 8 },
     now: { type: Number, default: () => Date.now() }
@@ -41,7 +42,8 @@ export default {
       <p class="anomalies__sub">{{ $t('ml.anomaly.subtitle', { days }) }}</p>
     </header>
 
-    <p v-if="anomalies === null" class="anomalies__error"><i class="pi pi-exclamation-circle" aria-hidden="true"></i>{{ $t('ml.anomaly.loadError') }}</p>
+    <op-loading-state v-if="loading && anomalies === null" inline :label="$t('ml.anomaly.loading')" />
+    <p v-else-if="anomalies === null" class="anomalies__error"><i class="pi pi-exclamation-circle" aria-hidden="true"></i>{{ $t('ml.anomaly.loadError') }}</p>
     <op-empty-state v-else-if="!anomalies.length" mascot="sleep" :title="$t('ml.anomaly.emptyTitle', { days })" :message="$t('ml.anomaly.emptyMessage')" />
     <template v-else>
       <ul class="anomalies__list">

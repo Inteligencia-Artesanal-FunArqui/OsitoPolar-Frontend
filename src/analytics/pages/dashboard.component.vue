@@ -34,7 +34,8 @@ export default {
       ml: { forecast: null, anomalies: null, risk: null },
       overview: null,
       loading: true,
-      unitLoading: false,
+      unitLoading: true, // the first unit load starts right after the fleet; until then the ML cards read 'loading', not 'error'
+      now: Date.now(), // one clock for the anomaly timestamps, refreshed with every unit load
       hasError: false,
       analyticsService: new AnalyticsService(),
       equipmentService: new EquipmentService(),
@@ -132,6 +133,7 @@ export default {
       const ml = await this.analyticsService.loadUnitMl(id);
       if (token !== this.loadToken) return; // a newer selection won the race
       this.ml = ml;
+      this.now = Date.now();
       this.temperatureReadings = readings;
       this.dailyAverages = averages;
       this.unitLoading = false;
@@ -195,7 +197,7 @@ export default {
           <unit-telemetry :equipment="equipment" :readings="temperatureReadings" :daily-averages="dailyAverages" :ml="ml">
             <div class="dashboard__ml">
               <risk-card :risk="ml.risk" :loading="unitLoading" />
-              <anomaly-list :anomalies="ml.anomalies" />
+              <anomaly-list :anomalies="ml.anomalies" :loading="unitLoading" :now="now" />
             </div>
           </unit-telemetry>
         </div>

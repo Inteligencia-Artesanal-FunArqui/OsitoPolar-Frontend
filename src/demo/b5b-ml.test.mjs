@@ -134,7 +134,7 @@ test('forecastSeries: history solid + band + forecast continuing from now, anoma
   const s = forecastSeries({ history, forecast, anomalies, now: NOW });
   assert.equal(s.history.length, 3);
   assert.ok(s.history.every((p, i, a) => i === 0 || a[i - 1].x < p.x), 'sorted ascending');
-  assert.equal(s.forecast[0].x, history[2] ? NOW : NOW, 'forecast line is anchored on the last real reading so there is no gap');
+  assert.equal(s.forecast[0].x, NOW, 'forecast line is anchored on the last real reading so there is no gap');
   assert.equal(s.forecast.length, 3);
   assert.equal(s.lower.length, s.upper.length);
   assert.equal(s.upper[2].y, -16.6);
