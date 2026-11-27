@@ -1,6 +1,7 @@
 // /equipments (+operations, readings) and /analytics/equipments
 import { fail, created, norm, nextId, isBlank, num, tempStatus } from '../core.mjs';
 import { temperatureSeries, energySeries, dailySummaries } from '../analytics.mjs';
+import { forecast, anomalies, maintenanceRisk, overviewRow } from '../ml.mjs';
 
 const TYPES = { freezer: 'Freezer', cold_room: 'ColdRoom', refrigerator: 'Refrigerator' };
 const STATUSES = { active: 'Active', inactive: 'Inactive', maintenance: 'Maintenance', out_of_service: 'OutOfService', error: 'OutOfService' };
@@ -115,9 +116,28 @@ function summaries({ state, params, query, now }) {
 function overview({ state, query, now }) {
   const ids = String(query('ids') || '').split(',').filter(Boolean);
   const list = ids.length ? state.equipment.filter(e => ids.includes(String(e.id))) : state.equipment;
-  const equipments = list.map(e => ({ equipmentId: e.id, lastTemperature: e.currentTemperature, lastEnergyReading: e.energyConsumptionCurrent, status: tempStatus(e.currentTemperature, e), lastReadingTime: now.toISOString() }));
+  const equipments = list.map(e => overviewRow(e, now));
   const count = s => equipments.filter(x => x.status === s).length;
-  return { equipments, summary: { totalEquipments: equipments.length, normalCount: count('normal'), warningCount: count('warning'), criticalCount: count('critical') } };
+  const rated = equipments.filter(x => x.timeInRangePct !== null);
+  return {
+    equipments,
+    summary: {
+      totalEquipments: equipments.length, normalCount: count('normal'), warningCount: count('warning'), criticalCount: count('critical'), unknownCount: count('unknown'),
+      avgTimeInRangePct: rated.length ? Math.round(rated.reduce((a, x) => a + x.timeInRangePct, 0) / rated.length) : null,
+      totalReadings: equipments.reduce((a, x) => a + x.readingsCount, 0)
+    }
+  };
+}
+function forecastRoute({ state, params, query, now }) {
+  const e = findEq(state, params.id);
+  const horizonHours = query('horizonHours') == null ? 24 : Math.floor(num(query('horizonHours'), 'horizonHours', { min: 1, max: 48 }));
+  const confidence = query('confidence') == null ? 0.9 : num(query('confidence'), 'confidence', { min: 0.5, max: 0.99 });
+  return forecast(e, { horizonHours, confidence, now });
+}
+function anomaliesRoute({ state, params, query, now }) {
+  const e = findEq(state, params.id);
+  const days = query('days') == null ? 7 : Math.floor(num(query('days'), 'days', { min: 1, max: 30 }));
+  return anomalies(e, { days, now });
 }
 
 export default [
@@ -135,5 +155,8 @@ export default [
   ['GET', '/equipments/:id/readings', readings],
   ['GET', '/analytics/equipments/overview', overview],
   ['GET', '/analytics/equipments/:id/readings', readings],
-  ['GET', '/analytics/equipments/:id/summaries', summaries]
+  ['GET', '/analytics/equipments/:id/summaries', summaries],
+  ['GET', '/analytics/equipments/:id/forecast', forecastRoute],
+  ['GET', '/analytics/equipments/:id/anomalies', anomaliesRoute],
+  ['GET', '/analytics/equipments/:id/maintenance-forecast', ({ state, params, now }) => maintenanceRisk(findEq(state, params.id), { now })]
 ];
