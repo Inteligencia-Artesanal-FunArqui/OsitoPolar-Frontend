@@ -10,3 +10,8 @@ export function markAllFeedback(failed) {
     ? { severity: 'warn', key: 'notifications.markPartial', partial: true, count: failed }
     : { severity: 'success', key: 'notifications.allMarked', partial: false };
 }
+
+/** How many notifications are still unread after a one-shot "mark all": none on success, else the real count (min 1). */
+export function unreadStillPending(ok, unreadLeft) {
+  return ok ? 0 : Math.max(1, unreadLeft);
+}

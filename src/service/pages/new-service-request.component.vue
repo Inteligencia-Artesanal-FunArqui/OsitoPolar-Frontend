@@ -134,7 +134,7 @@ export default {
               serviceAddress: this.formData.serviceAddress || ''
             };
 
-            const response = await this.serviceRequestService.createRequest(payload, { idempotencyKey: this.submission.key() });
+            const response = await this.serviceRequestService.createRequest(payload, { idempotencyKey: this.submission.key(payload) });
             this.submission.done();
 
             this.$toast.add({
@@ -172,7 +172,7 @@ export default {
                 this.$toast.add({
                   severity: 'error',
                   summary: this.$t('common.submissionFailed'),
-                  detail: problemMessage(error, this.$t) || this.$t('service.form.errorMessage'),
+                  detail: problemMessage(error, this.$t),
                   life: 3000
                 });
               }

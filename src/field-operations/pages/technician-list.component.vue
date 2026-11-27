@@ -1,5 +1,5 @@
 <script>
-import { problemMessage, totalCount } from '../../shared/api-contract.js';
+import { problemMessage, totalCount, mergeById } from '../../shared/api-contract.js';
 import { TechnicianService } from "../services/technician.service.js";
 import TechnicianDetailComponent from "../components/technician-detail.component.vue";
 import TechnicianFormDialog from "../components/technician-form-dialog.component.vue";
@@ -53,7 +53,7 @@ export default {
         const response = await this.technicianService.getAll({ page: this.page + 1, pageSize: 50 });
         this.page += 1;
         this.total = totalCount(response.headers, this.total);
-        this.technicians = [...this.technicians, ...response.data.map(item => new Technician(item))];
+        this.technicians = mergeById(this.technicians, response.data.map(item => new Technician(item)));
       } catch (error) {
         console.warn('Error loading more technicians:', error);
         this.$toast.add({ severity: 'error', summary: this.$t('common.error'), detail: this.$t('common.errorLoadingData'), life: 4000 });

@@ -2,6 +2,9 @@
 import { assertCapability } from "../../shared/capabilities.js";
 import { RentalContract } from "../models/rental-contract.entity.js";
 
+// demo-only (json-server style) path; the real backend has no contract model, see capabilities.js
+const CONTRACTS_PATH = '/rentalContracts';
+
 /**
  * @class RentalContractService
  * @description Service for managing rental contracts
@@ -14,7 +17,7 @@ export class RentalContractService {
      */
     getUserContracts(userId) {
         assertCapability('rentalContracts'); // GAP: no contract model in the real backend
-        return httpInstance.get('/rentalContracts', { params: { userId, status: 'active' } });
+        return httpInstance.get(CONTRACTS_PATH, { params: { userId, status: 'active' } });
     }
 
     /**
@@ -24,7 +27,7 @@ export class RentalContractService {
      */
     getContractById(contractId) {
         assertCapability('rentalContracts');
-        return httpInstance.get(`/rentalContracts/${contractId}`);
+        return httpInstance.get(`${CONTRACTS_PATH}/${contractId}`);
     }
 
     /**
@@ -35,7 +38,7 @@ export class RentalContractService {
      */
     terminateContract(contractId, terminationData) {
         assertCapability('rentalContracts');
-        return httpInstance.post(`/rentalContracts/${contractId}/terminate`, terminationData);
+        return httpInstance.post(`${CONTRACTS_PATH}/${contractId}/terminate`, terminationData);
     }
 
     /**
@@ -46,7 +49,7 @@ export class RentalContractService {
      */
     extendContract(contractId, additionalMonths) {
         assertCapability('rentalContracts');
-        return httpInstance.post(`/rentalContracts/${contractId}/extend`, {
+        return httpInstance.post(`${CONTRACTS_PATH}/${contractId}/extend`, {
             additionalMonths
         });
     }

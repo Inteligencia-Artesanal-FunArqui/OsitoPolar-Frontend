@@ -14,16 +14,47 @@ export function newIdempotencyKey() {
 /** axios request config carrying the Idempotency-Key header. */
 export const idempotencyConfig = key => ({ headers: { 'Idempotency-Key': key } });
 
+/** Order-independent JSON so `{a,b}` and `{b,a}` hash alike. */
+const stable = v => JSON.stringify(v, (_, x) => x && typeof x === 'object' && !Array.isArray(x)
+  ? Object.fromEntries(Object.keys(x).sort().map(k => [k, x[k]])) : x);
+
 /**
- * One submission attempt = one key: key() is stable across retries until done() is called (after success),
- * so a double click or a retry after a timeout never creates / charges twice.
+ * One submission attempt = one key: key(payload) is stable across identical retries until done() is called
+ * (after success), so a double click or a retry after a timeout never creates / charges twice. The key is bound
+ * to the payload: edit the form between attempts and the next key(payload) rotates, so the server never replays
+ * the old request for a different body.
  */
 export function createSubmission() {
   let current = null;
+  let bound;
   return {
-    key() { current ??= newIdempotencyKey(); return current; },
-    done() { current = null; }
+    key(payload) {
+      const hash = payload === undefined ? undefined : stable(payload);
+      if (current && hash !== bound && hash !== undefined) current = null;
+      current ??= newIdempotencyKey();
+      if (hash !== undefined) bound = hash;
+      return current;
+    },
+    done() { current = null; bound = undefined; }
   };
+}
+
+/** Last-request-wins guard: next() invalidates every earlier token, so a slow stale response can be ignored. */
+export function createLatest() {
+  let n = 0;
+  return { next() { const id = ++n; return { isCurrent: () => id === n }; } };
+}
+
+/** Appends `incoming` rows whose id is not already present (offset paging can overlap when rows shift). */
+export function mergeById(existing, incoming) {
+  const seen = new Set(existing.map(r => String(r.id)));
+  const out = [...existing];
+  for (const row of incoming) {
+    const id = String(row.id);
+    if (seen.has(id)) continue;
+    seen.add(id); out.push(row);
+  }
+  return out;
 }
 
 export const PAGE_SIZE = 50;
@@ -76,11 +107,20 @@ export function problemMessage(error, t) {
   const p = parseProblem(error);
   if (DETAIL_WINS.has(p.status) && (p.detail || p.title)) return p.detail || p.title;
   const kind = problemKind(p.status);
-  return p.status === 429 && p.retryAfter ? t('errors.http.429', { seconds: p.retryAfter }) : t(`errors.http.${kind}`);
+  if (p.status === 429) return p.retryAfter ? t('errors.http.429', { seconds: p.retryAfter }) : t('errors.http.429Generic');
+  return t(`errors.http.${kind}`);
 }
 
 const WRITES = new Set(['put', 'patch', 'delete']);
-/** What the shell should do about a failed request: 'sign-out' | 'refetch' | 'retry-after' | 'checkout' | null. */
+
+/** Axios config for status-transition calls: a 409 means the screen is stale, so the shell refetches it. */
+export const refetchOn409 = () => ({ meta: { refetchOn409: true } });
+
+/**
+ * What the shell should do about a failed request: 'sign-out' | 'refetch' | 'retry-after' | null.
+ * A 409 only refetches for requests that opted in (refetchOn409); every other caller handles its own conflict
+ * (e.g. a duplicate-email 409 keeps the form open with the user's input).
+ */
 export function sessionAction(error, config = {}) {
   const status = error?.response?.status;
   const method = String(config.method || 'get').toLowerCase();
@@ -88,8 +128,10 @@ export function sessionAction(error, config = {}) {
   // the code step shows its own inline errors (wrong code, expired challenge, lock-out countdown)
   if (/\/authentication\/(sign-(in|up)|verify-2fa)/.test(url) && (status === 401 || status === 429)) return null;
   if (status === 401) return 'sign-out';
-  if (status === 409) return WRITES.has(method) ? 'refetch' : null;
+  if (status === 409) return WRITES.has(method) && config.meta?.refetchOn409 === true ? 'refetch' : null;
   if (status === 429) return 'retry-after';
-  if (status === 402) return 'checkout';
   return null;
 }
+
+/** True when the shell already toasted this failure; callers then skip their own toast (one toast only). */
+export const handledGlobally = error => ['refetch', 'retry-after'].includes(sessionAction(error, error?.config));

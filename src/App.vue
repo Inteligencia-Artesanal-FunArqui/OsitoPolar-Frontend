@@ -26,7 +26,7 @@ export default {
         this.$toast.add({ severity: 'warn', summary: this.$t('errors.sessionExpired'), life: 6000 });
         if (this.$route.name !== 'sign-in') this.$router.push({ path: '/sign-in', query: redirect && redirect !== '/' ? { redirect } : {} });
       } else if (action === 'refetch') {
-        this.$toast.add({ severity: 'warn', summary: this.$t('common.warning'), detail: problemMessage(error, this.$t) || this.$t('errors.conflictRefreshed'), life: 6000 });
+        this.$toast.add({ severity: 'warn', summary: this.$t('common.warning'), detail: problemMessage(error, this.$t), life: 6000 });
         this.refreshKey++; // remount the routed page so it reloads the fresh state
       } else if (action === 'retry-after') {
         this.$toast.add({ severity: 'warn', summary: this.$t('common.warning'), detail: problemMessage(error, this.$t), life: 6000 });

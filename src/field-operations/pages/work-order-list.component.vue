@@ -1,6 +1,6 @@
 <script>
 import { formatDateTime, formatWhen } from "../../shared/format.js";
-import { totalCount } from "../../shared/api-contract.js";
+import { totalCount, mergeById } from "../../shared/api-contract.js";
 import { WorkOrderService } from "../services/work-order.service.js";
 import { EquipmentService } from "../../equipment/services/equipment.service.js";
 import { TechnicianService} from "../services/technician.service.js";
@@ -44,7 +44,7 @@ export default {
         const response = await this.workOrderService.getAll({ page: this.page + 1, pageSize: 50 });
         this.page += 1;
         this.total = totalCount(response.headers, this.total);
-        this.workOrders = [...this.workOrders, ...this.workOrderService.mapWorkOrders(response.data)]
+        this.workOrders = mergeById(this.workOrders, this.workOrderService.mapWorkOrders(response.data))
           .sort((a, b) => String(b.creationTime).localeCompare(String(a.creationTime)));
       } catch (error) {
         console.warn('Error loading more work orders:', error);

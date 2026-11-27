@@ -4,7 +4,8 @@ import NotificationList from '../components/notification-list.component.vue';
 import { setUnread, refreshUnread } from '../unread.js';
 import authService from '../../iam/services/auth.service.js';
 import { resolveUserId } from '../../shared/user-id.js';
-import { markAllFeedback } from '../inbox.js';
+import { markAllFeedback, unreadStillPending } from '../inbox.js';
+import { mergeById } from '../../shared/api-contract.js';
 
 /**
  * @component notifications-page
@@ -61,7 +62,7 @@ export default {
       try {
         const { items, total } = await this.service.getPage({ page: this.page + 1 });
         this.page += 1;
-        this.notifications = [...this.notifications, ...items];
+        this.notifications = mergeById(this.notifications, items);
         this.total = total;
       } catch (error) {
         console.warn('Error loading more notifications:', error);
@@ -76,24 +77,26 @@ export default {
       if (!ids.length) return;
       this.markingAll = true;
       this.partialFail = false;
-      let failed = ids.length;
+      let ok = false;
       try {
-        ({ failed } = await this.service.markAllAsRead(ids));
+        ({ ok } = await this.service.markAllAsRead());
       } catch (error) {
         console.error('Error marking all as read:', error);
       }
+      let unreadLeft = ids.length; // what we knew was unread; replaced by the reloaded truth below
       // reload either way so the list and the bell tell the truth after a partial failure
       try {
         this.page = 1;
         const reloaded = await this.service.getPage({ page: 1 });
         this.notifications = reloaded.items;
         this.total = reloaded.total;
+        unreadLeft = reloaded.items.filter(i => i.isUnread()).length;
         refreshUnread(this.service, this.userId); // the server count also covers unloaded pages
       } catch (error) {
         console.warn('Error reloading notifications:', error);
         refreshUnread(this.service, this.userId);
       }
-      const fb = markAllFeedback(failed);
+      const fb = markAllFeedback(unreadStillPending(ok, unreadLeft));
       this.partialFail = fb.partial;
       this.$toast.add({ severity: fb.severity, summary: fb.partial ? this.$t(fb.key, { count: fb.count }, fb.count) : this.$t(fb.key), life: fb.partial ? 6000 : 3000 });
       this.markingAll = false;

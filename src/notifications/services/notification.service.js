@@ -44,16 +44,15 @@ export class NotificationService {
 
     /**
      * Mark every notification of the caller as read with one call (PATCH /notifications/read-all).
-     * @param {Array<string|number>} ids only used to report how many failed when the call is rejected
-     * @returns {Promise<{failed: number}>}
+     * @returns {Promise<{ok: boolean}>} ok=false when the call was rejected (the caller re-reads to learn what is still unread)
      */
-    async markAllAsRead(ids = []) {
+    async markAllAsRead() {
         try {
             await httpInstance.patch(`${NOTIFICATIONS_PATH}/read-all`);
-            return { failed: 0 };
+            return { ok: true };
         } catch (error) {
             console.warn('Error marking all notifications as read:', error);
-            return { failed: ids.length || 1 };
+            return { ok: false };
         }
     }
 }

@@ -2,6 +2,7 @@
 import { EquipmentService } from "../services/equipment.service.js";
 import { equipmentTypeKey } from "../../shared/badge-tokens.js";
 import { formatTemp, formatTempRange } from "../../shared/format.js";
+import { mergeById, MAX_PAGE_SIZE } from "../../shared/api-contract.js";
 import { STATE_WEIGHT, unitState } from "../fleet-status.js";
 
 // filter buckets map to unitState(): "attention" = critical + warning + offline (idle is not an alert)
@@ -66,7 +67,7 @@ export default {
       this.loading = true;
       this.hasError = false;
       // the local search / sort needs the whole fleet, so ask for the biggest page; "load more" covers anything beyond it
-      this.equipmentService.getEquipmentsPage({ page: 1, pageSize: 200 })
+      this.equipmentService.getEquipmentsPage({ page: 1, pageSize: MAX_PAGE_SIZE })
           .then(({ items, total }) => {
             this.equipment = items;
             this.total = total;
@@ -84,10 +85,10 @@ export default {
       if (this.loadingMore) return;
       this.loadingMore = true;
       try {
-        const { items, total } = await this.equipmentService.getEquipmentsPage({ page: this.page + 1, pageSize: 200 });
+        const { items, total } = await this.equipmentService.getEquipmentsPage({ page: this.page + 1, pageSize: MAX_PAGE_SIZE });
         this.page += 1;
         this.total = total;
-        this.equipment = [...this.equipment, ...items];
+        this.equipment = mergeById(this.equipment, items);
       } catch (error) {
         console.warn('Error loading more equipment:', error);
         this.$toast.add({ severity: 'error', summary: this.$t('common.error'), detail: this.$t('equipment.errorMessage'), life: 4000 });

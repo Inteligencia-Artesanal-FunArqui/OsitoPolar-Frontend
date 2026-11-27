@@ -4,7 +4,7 @@ import { EquipmentService } from "../../equipment/services/equipment.service.js"
 import ServiceRequestDetailComponent from "../components/service-request/service-request-detail.component.vue";
 import RatingDialog from "../components/rating/rating-dialog.component.vue";
 import { formatDateTime, formatWhen } from "../../shared/format.js";
-import { totalCount } from "../../shared/api-contract.js";
+import { totalCount, mergeById, handledGlobally } from "../../shared/api-contract.js";
 
 const GROUPS = {
   all: null,
@@ -88,7 +88,7 @@ export default {
         const response = await this.serviceRequestService.getAll({ page: this.page + 1, pageSize: 50 });
         this.page += 1;
         this.total = totalCount(response.headers, this.total);
-        this.serviceRequests = [...this.serviceRequests, ...this.serviceRequestService.mapServiceRequests(response.data || [])]
+        this.serviceRequests = mergeById(this.serviceRequests, this.serviceRequestService.mapServiceRequests(response.data || []))
             .sort((a, b) => String(b.requestTime).localeCompare(String(a.requestTime)));
       } catch (error) {
         console.warn('Error loading more requests:', error);
@@ -157,6 +157,7 @@ export default {
         this.loadRequests();
       } catch (error) {
         console.error('Error cancelling request:', error);
+        if (handledGlobally(error)) return; // the shell already toasted and refreshed the page
         this.$toast.add({
           severity: 'error',
           summary: this.$t('common.error'),

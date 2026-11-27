@@ -1374,6 +1374,7 @@
       "409": "El registro cambió o la acción no es válida en este estado.",
       "422": "Los datos no son válidos.",
       "429": "Demasiadas solicitudes. Espera {seconds} s e inténtalo de nuevo.",
+      "429Generic": "Demasiadas solicitudes. Espera un momento e inténtalo de nuevo.",
       "server": "Algo falló de nuestro lado. Inténtalo en unos minutos.",
       "network": "Sin conexión con el servidor. Revisa tu red.",
       "other": "No se pudo completar la acción."

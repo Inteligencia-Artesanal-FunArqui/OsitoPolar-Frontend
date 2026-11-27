@@ -1,7 +1,7 @@
 ﻿import httpInstance from "../../shared/http.instance.js";
 import { RentalRequest } from "../models/rental-request.entity.js";
 import { RENTAL_PATHS, rentalRequestToApi, checkoutRedirectOf, myRentalsFromApi } from "./rental.mapper.js";
-import { idempotencyConfig } from "../../shared/api-contract.js";
+import { idempotencyConfig, refetchOn409 } from "../../shared/api-contract.js";
 
 /**
  * @class RentalRequestService
@@ -66,7 +66,7 @@ export class RentalRequestService {
         return httpInstance.patch(`/rentalRequests/${requestId}`, {
             status: 'submitted',
             updatedAt: new Date().toISOString()
-        });
+        }, refetchOn409());
     }
 
     /**
@@ -79,7 +79,7 @@ export class RentalRequestService {
         return httpInstance.patch(`/rentalRequests/${requestId}`, {
             status: 'cancelled',
             updatedAt: new Date().toISOString()
-        });
+        }, refetchOn409());
     }
 
     /**

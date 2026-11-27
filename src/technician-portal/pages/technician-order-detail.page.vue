@@ -1,5 +1,5 @@
 <script>
-import { problemMessage } from '../../shared/api-contract.js';
+import { problemMessage, handledGlobally } from '../../shared/api-contract.js';
 import { rollbackChecklistItem } from '../checklist.js';
 import service from '../services/technician-portal.service.js';
 import { canTransition } from '../../shared/status-transitions.js';
@@ -16,11 +16,11 @@ export default {
   computed: {
     closed() { return CLOSED.includes(this.order?.status); },
     active() { return this.order?.status === 'in_progress'; },
-    // the UI only offers transitions the backend table allows
+    // the transition table is the authority; start / resume only differ by where the order comes from
     canStart() { return canTransition('workOrder', this.order?.status, 'in_progress') && this.order?.status === 'assigned'; },
     canResume() { return canTransition('workOrder', this.order?.status, 'in_progress') && this.order?.status === 'on_hold'; },
-    canHold() { return this.active && canTransition('workOrder', this.order?.status, 'on_hold'); },
-    canFinish() { return this.active && canTransition('workOrder', this.order?.status, 'completed'); },
+    canHold() { return canTransition('workOrder', this.order?.status, 'on_hold'); },
+    canFinish() { return canTransition('workOrder', this.order?.status, 'completed'); },
     progress() { return checklistProgress(this.order?.checklist); },
     pending() { return this.progress.total - this.progress.done; },
     timeline() { return workOrderSteps(this.order?.status); },
@@ -51,7 +51,7 @@ export default {
         return true;
       } catch (error) {
         rollback?.(); // undo the optimistic change locally first; the reload below only re-syncs
-        this.$toast.add({ severity: 'warn', summary: this.$t('technician.detail.updateFailed'), detail: problemMessage(error, this.$t) });
+        if (!handledGlobally(error)) this.$toast.add({ severity: 'warn', summary: this.$t('technician.detail.updateFailed'), detail: problemMessage(error, this.$t) });
         await this.load(); // re-sync with the server version so the screen never lies
         return false;
       } finally { this.saving = false; }

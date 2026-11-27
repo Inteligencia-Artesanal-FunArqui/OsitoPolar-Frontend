@@ -71,14 +71,13 @@ test('problem messages: es/en keys per status, detail wins for 400/409/422, retr
   assert.equal(problemMessage({ message: 'Network Error' }, t), 'errors.http.network');
 });
 
-test('session actions: 401 signs out, 409 on writes refetches, 429 waits, 402 goes to checkout', () => {
+test('session actions: 401 signs out, opted-in 409 refetches, 429 waits', () => {
   assert.equal(sessionAction(problem(401, 'Unauthorized'), { method: 'get', url: '/equipments' }), 'sign-out');
   assert.equal(sessionAction(problem(401, 'Unauthorized'), { method: 'post', url: '/authentication/sign-in' }), null, 'wrong password is not an expired session');
-  assert.equal(sessionAction(problem(409, 'Conflict'), { method: 'put', url: '/work-orders/1/status' }), 'refetch');
-  assert.equal(sessionAction(problem(409, 'Conflict'), { method: 'patch', url: '/technician/me/work-orders/1' }), 'refetch');
+  assert.equal(sessionAction(problem(409, 'Conflict'), { method: 'put', url: '/work-orders/1/status', meta: { refetchOn409: true } }), 'refetch');
+  assert.equal(sessionAction(problem(409, 'Conflict'), { method: 'patch', url: '/technician/me/work-orders/1' }), null);
   assert.equal(sessionAction(problem(409, 'Conflict'), { method: 'post', url: '/service-requests' }), null);
   assert.equal(sessionAction(problem(429, 'Too many'), { method: 'get', url: '/x' }), 'retry-after');
-  assert.equal(sessionAction(problem(402, 'Payment required'), { method: 'post', url: '/subscriptions/upgrade' }), 'checkout');
   assert.equal(sessionAction(problem(404, 'Not found'), { method: 'get', url: '/x' }), null);
 });
 

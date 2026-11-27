@@ -1,6 +1,7 @@
 <script>
 import { ServiceRequestService } from '../../services/service-request.service';
 import { formatDateTime, formatWhen } from "../../../shared/format.js";
+import { handledGlobally } from "../../../shared/api-contract.js";
 import { canTransition } from "../../../shared/status-transitions.js";
 import { capabilities } from "../../../shared/capabilities.js";
 
@@ -66,6 +67,7 @@ export default {
             this.$emit('request-updated');
           } catch (error) {
             console.error('Error rejecting request:', error);
+            if (handledGlobally(error)) return; // the shell already toasted and refreshed the page
             this.$toast.add({
               severity: 'error',
               summary: this.$t('common.error'),
@@ -130,6 +132,7 @@ export default {
             this.$emit('request-updated');
           } catch (error) {
             console.error('Error resolving request:', error);
+            if (handledGlobally(error)) return;
             this.$toast.add({
               severity: 'error',
               summary: this.$t('common.error'),

@@ -143,7 +143,7 @@ export default {
             cancelUrl: `${origin}/rental?payment=cancelled`
           },
           {
-            idempotencyKey: this.submission.key(),
+            idempotencyKey: this.submission.key({ equipmentId: this.equipment.id, months: this.configuration.rentalMonths }),
             // the demo adapter stores these locally; the real endpoint ignores them
             demoExtras: this.isDemo ? {
               quantity: this.configuration.quantity,

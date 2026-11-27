@@ -6,7 +6,7 @@ export function capabilitiesFor(demo) {
   return {
     rentalCheckout: true,            // POST /rental-equipment/request (pay first) in real mode, simulated in demo
     rentalDrafts: !!demo,            // PUT/PATCH /rentalRequests/{id}: GAP
-    rentalContracts: !!demo,         // /rental-contracts: GAP
+    rentalContracts: !!demo,         // /rentalContracts (json-server style path, demo only): GAP
     rentalPayments: !!demo,          // /rentalPayments: GAP
     resolveServiceRequest: !!demo    // PUT /service-requests/{id}/status only accepts rejected|cancelled
   };

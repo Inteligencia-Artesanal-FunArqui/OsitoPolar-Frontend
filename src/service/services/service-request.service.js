@@ -1,7 +1,7 @@
 import httpInstance from "../../shared/http.instance.js";
 import { ServiceRequest } from "../models/service-request.entity.js";
 import { serviceRequestListParams, serviceRequestFromApi } from "./service-request.mapper.js";
-import { idempotencyConfig } from "../../shared/api-contract.js";
+import { idempotencyConfig, refetchOn409 } from "../../shared/api-contract.js";
 
 /**
  * @class ServiceRequestService
@@ -92,7 +92,7 @@ export class ServiceRequestService {
      * @returns {Promise} A promise resolving to the updated service request
      */
     rejectRequest(serviceRequestId) {
-        return httpInstance.put(`${this.baseUrl}/${serviceRequestId}/reject`);
+        return httpInstance.put(`${this.baseUrl}/${serviceRequestId}/reject`, undefined, refetchOn409());
     }
 
     /**
@@ -101,7 +101,7 @@ export class ServiceRequestService {
      * @returns {Promise} A promise resolving to the updated service request
      */
     cancelRequest(serviceRequestId) {
-        return httpInstance.put(`${this.baseUrl}/${serviceRequestId}/cancel`);
+        return httpInstance.put(`${this.baseUrl}/${serviceRequestId}/cancel`, undefined, refetchOn409());
     }
 
     /**
@@ -137,7 +137,8 @@ export class ServiceRequestService {
     updateStatus(serviceRequestId, newStatus) {
         return httpInstance.put(
             `${this.baseUrl}/${serviceRequestId}/status`,
-            { newStatus }
+            { newStatus },
+            refetchOn409()
         );
     }
 

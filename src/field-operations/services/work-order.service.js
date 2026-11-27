@@ -1,4 +1,5 @@
 import httpInstance from "../../shared/http.instance.js";
+import { refetchOn409 } from "../../shared/api-contract.js";
 import { WorkOrder } from "../models/work-order.entity.js";
 import { WORK_ORDERS_PATH, workOrderListParams, workOrderFromApi } from "./work-order.mapper.js";
 
@@ -69,7 +70,7 @@ export class WorkOrderService {
      * @returns {Promise} A promise resolving to the updated work order.
      */
     updateStatus(workOrderId, newStatus) {
-        return httpInstance.put(`${WORK_ORDERS_PATH}/${workOrderId}/status`, { newStatus });
+        return httpInstance.put(`${WORK_ORDERS_PATH}/${workOrderId}/status`, { newStatus }, refetchOn409());
     }
 
     /**

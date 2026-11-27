@@ -1,6 +1,6 @@
 ﻿import httpInstance from "../../shared/http.instance.js";
 import { Equipment } from "../models/equipment.entity.js";
-import { idempotencyConfig, pageParams, totalCount } from "../../shared/api-contract.js";
+import { idempotencyConfig, pageParams, totalCount, MAX_PAGE_SIZE } from "../../shared/api-contract.js";
 import { readingOutcome } from "./equipment.mapper.js";
 
 /**
@@ -14,10 +14,11 @@ export class EquipmentService {
     }
 
     /**
-     * Get all equipments
+     * Get the caller's equipment, capped at ONE page of MAX_PAGE_SIZE units (not truly "all": use getEquipmentsPage
+     * when the fleet can exceed it). Name kept because every picker and summary already calls it.
      * @returns {Promise<Array<Equipment>>} List of Equipment instances
      */
-    async getAllEquipments({ page = 1, pageSize = 200 } = {}) {
+    async getAllEquipments({ page = 1, pageSize = MAX_PAGE_SIZE } = {}) {
         try {
             const response = await httpInstance.get(this.baseUrl, { params: pageParams(page, pageSize) });
 
