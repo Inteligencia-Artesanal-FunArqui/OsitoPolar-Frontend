@@ -1,5 +1,6 @@
 ﻿<script>
 import { subscriptionService } from '../../subscriptions/services/subscription.service.js';
+import { createLatest } from '../../shared/api-contract.js';
 
 export default {
   name: 'SignUpForm',
@@ -25,7 +26,7 @@ export default {
       plansFailed: false
     };
   },
-  created() { this.loadPlans(); },
+  created() { this.latestPlans = createLatest(); this.loadPlans(); }, // not reactive on purpose: a plain guard
 
   computed: {
     isFormValid() {
@@ -38,12 +39,16 @@ export default {
 
   methods: {
     async loadPlans() {
+      const request = this.latestPlans.next(); // toggling the account type fast must not let a slow earlier answer win
       this.plansFailed = false;
       this.planId = null;
       try {
-        this.plans = await subscriptionService.getPlans(this.userType === 'Provider' ? 'provider' : 'user');
-        this.planId = this.plans[0]?.id ?? null;
+        const plans = await subscriptionService.getPlans(this.userType === 'Provider' ? 'provider' : 'user');
+        if (!request.isCurrent()) return;
+        this.plans = plans;
+        this.planId = plans[0]?.id ?? null;
       } catch {
+        if (!request.isCurrent()) return;
         this.plans = [];
         this.plansFailed = true;
       }
