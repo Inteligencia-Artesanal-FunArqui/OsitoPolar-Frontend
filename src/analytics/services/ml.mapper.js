@@ -42,11 +42,11 @@ export function anomaliesFromApi(raw) {
   }).filter(Boolean).sort((a, b) => b.ts - a.ts);
 }
 
-const SHAPE = { spike: 'triangle', change_point: 'rectRot', drift: 'star', door_open: 'rect' };
+const SHAPE = { spike: 'triangle', change_point: 'rectRot', drift: 'circle', door_open: 'rect' };
 const TOKEN = { critical: '--op-danger', warning: '--op-warn', info: '--op-info' };
 /** Chart marker for an anomaly: the shape carries the kind, the colour token carries the severity. */
 export function anomalyMarker(kind, severity) {
-  return { pointStyle: SHAPE[kind] ?? 'circle', token: TOKEN[severity] ?? TOKEN.info };
+  return { pointStyle: SHAPE[kind] ?? 'rectRounded', token: TOKEN[severity] ?? TOKEN.info };
 }
 
 const levelOf = score => (score < 0.25 ? 'low' : score < 0.5 ? 'moderate' : score < 0.75 ? 'high' : 'critical');

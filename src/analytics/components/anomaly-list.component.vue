@@ -66,6 +66,7 @@ export default {
 
 <style scoped>
 .anomalies { padding: var(--op-space-5); min-width: 0; }
+.anomalies :deep(.op-state) { box-shadow: none; border: 0; background: transparent; }
 .anomalies__head { margin-bottom: var(--op-space-3); }
 .anomalies__title { font-size: var(--op-text-lg); font-weight: 700; color: var(--op-text-strong); }
 .anomalies__sub { font-size: var(--op-text-sm); color: var(--op-text-muted); }
