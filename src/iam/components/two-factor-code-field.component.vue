@@ -5,7 +5,7 @@
  * (spaces and dashes are dropped), optional auto-submit on the sixth digit, inline error and a lock-out countdown.
  * The input keeps focus semantics: errors clear the field and put the caret back so the next attempt is one keystroke away.
  */
-import { normalizeCode, isCompleteCode, remainingSeconds, formatWait } from '../services/two-factor.flow.js';
+import { normalizeCode, remainingSeconds, formatWait, canSubmit } from '../services/two-factor.flow.js';
 
 let seq = 0;
 
@@ -33,8 +33,8 @@ export default {
   computed: {
     wait() { return remainingSeconds(this.lockedUntil, this.now); },
     locked() { return this.wait > 0; },
-    complete() { return isCompleteCode(this.code); },
-    canSend() { return this.complete && !this.busy && !this.locked; },
+    // the one submit gate (tested in two-factor.flow.js): complete code, not busy, not locked
+    canSend() { return canSubmit({ lockedUntil: this.lockedUntil }, this.code, this.now, this.busy); },
     errorText() { return this.error && this.error !== 'locked' ? this.$t(`twoFactor.errors.${this.error}`) : ''; },
     describedBy() { return [this.hint ? `${this.uid}-hint` : '', this.error ? `${this.uid}-err` : ''].filter(Boolean).join(' ') || undefined; }
   },

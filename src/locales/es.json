@@ -1491,7 +1491,7 @@
     "verifyAction": "Verificar",
     "confirmAction": "Confirmar y entrar",
     "back": "Volver",
-    "demoHint": "Modo demostración: cualquier app sirve, el código válido es 123456.",
+    "demoHint": "Modo demostración: cualquier app sirve, el código válido es {code}.",
     "errors": {
       "invalid": "Ese código no es correcto. Revisa que sea el de OsitoPolar y escríbelo de nuevo: cambia cada 30 segundos.",
       "lockedTitle": "Demasiados intentos fallidos",

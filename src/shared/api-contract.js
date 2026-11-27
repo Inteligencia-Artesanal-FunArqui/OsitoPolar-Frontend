@@ -126,7 +126,9 @@ export function sessionAction(error, config = {}) {
   const method = String(config.method || 'get').toLowerCase();
   const url = String(config.url || '');
   // the code step shows its own inline errors (wrong code, expired challenge, lock-out countdown)
-  if (/\/authentication\/(sign-(in|up)|verify-2fa)/.test(url) && (status === 401 || status === 429)) return null;
+  // (sign-in / sign-up keep their inline 401 too, but a 429 there is not handled locally, so it still gets the Retry-After toast)
+  if (/\/authentication\/(sign-(in|up)|verify-2fa)/.test(url) && status === 401) return null;
+  if (/\/authentication\/verify-2fa/.test(url) && status === 429) return null;
   if (status === 401) return 'sign-out';
   if (status === 409) return WRITES.has(method) && config.meta?.refetchOn409 === true ? 'refetch' : null;
   if (status === 429) return 'retry-after';

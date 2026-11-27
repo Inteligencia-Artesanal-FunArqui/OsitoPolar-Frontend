@@ -24,16 +24,9 @@ class AuthService {
      * @returns {Promise<AuthResponse>}
      */
     async signIn(username, password) {
-        if (!username?.trim() || !password?.trim()) {
-            throw new Error('Username and password are required');
-        }
-
-        const response = await httpInstance.post(`${this._authEndpoint}/sign-in`, {
-            username: username.trim(),
-            password
-        });
-
-        return this._completeSession(response.data);
+        const outcome = await this.signInStep(username, password);
+        if (outcome.kind !== 'session') throw new Error('Two-factor verification required: use signInStep');
+        return outcome.session;
     }
 
     /**
@@ -72,7 +65,7 @@ class AuthService {
         await httpInstance.post(`${this._authEndpoint}/enable-2fa`, { username, code });
     }
 
-    /** POST /authentication/disable-2fa (authenticated). `code` is sent for forward compatibility; the backend does not read it yet. */
+    /** POST /authentication/disable-2fa (authenticated). The backend validates the current `code` before turning 2FA off. */
     async disableTwoFactor(username, code) {
         await httpInstance.post(`${this._authEndpoint}/disable-2fa`, { username, code });
     }

@@ -7,7 +7,7 @@
 import TwoFactorCodeField from './two-factor-code-field.component.vue';
 import TwoFactorSecret from './two-factor-secret.component.vue';
 import authService from '../services/auth.service.js';
-import { failureKind } from '../services/two-factor.flow.js';
+import { failureFromError } from '../services/two-factor.flow.js';
 
 export default {
   name: 'TwoFactorSecurity',
@@ -22,9 +22,7 @@ export default {
       codeError: null,
       lockedUntil: 0,
       setupError: '',
-      disableOpen: false,
-      disableCode: '',
-      disableValid: false
+      disableOpen: false
     };
   },
   mounted() { this.load(); },
@@ -55,7 +53,7 @@ export default {
       this.$nextTick(() => this.$refs.enableButton?.$el?.focus());
     },
     failure(error) {
-      const f = failureKind({ status: error.response?.status ?? 0, retryAfter: error.problem?.retryAfter });
+      const f = failureFromError(error);
       if (f.kind === 'locked') this.lockedUntil = Date.now() + f.retryAfter * 1000;
       this.codeError = f.kind === 'expired' ? 'other' : f.kind;
     },
@@ -74,7 +72,7 @@ export default {
         this.busy = false;
       }
     },
-    openDisable() { this.disableOpen = true; this.codeError = null; this.disableCode = ''; },
+    openDisable() { this.disableOpen = true; this.codeError = null; },
     closeDisable() { this.disableOpen = false; this.codeError = null; },
     async confirmDisable(code) {
       if (this.busy) return;

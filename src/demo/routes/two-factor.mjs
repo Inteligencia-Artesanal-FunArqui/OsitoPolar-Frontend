@@ -3,7 +3,7 @@
 // Per-account state lives in state.twoFactor[accountId] = { enabled, configured, fails: [epochMs] } (created lazily, persisted with the rest).
 import { fail } from '../core.mjs';
 import { accounts } from '../seed/catalog.mjs';
-import { sessionPayload } from './iam.mjs';
+import { sessionPayload, challengeFor } from './iam.mjs';
 
 export const DEMO_CODE = '123456';
 const MAX_FAILS = 5;
@@ -26,16 +26,15 @@ function caller({ config }, username) {
 const verify = ({ state, body, now }) => {
   const acc = byLogin(body.username);
   const e = acc && entry(state, acc);
-  if (e) {
-    e.fails = e.fails.filter(t => now.getTime() - t < WINDOW_MS);
-    if (e.fails.length >= MAX_FAILS) fail(429, 'Too many failed verification attempts. Try again later.', { 'retry-after': String(WINDOW_MS / 1000) });
-  }
-  if (!acc || String(body.code ?? '') !== DEMO_CODE) {
-    e?.fails.push(now.getTime());
+  // like the real backend: no valid challenge, or an account that never turned 2FA on, is an invalid challenge (never a silent enable)
+  if (!acc || !e.enabled || body.challengeToken !== challengeFor(acc)) fail(401, 'Invalid or expired challenge.');
+  e.fails = e.fails.filter(t => now.getTime() - t < WINDOW_MS);
+  if (e.fails.length >= MAX_FAILS) fail(429, 'Too many failed verification attempts. Try again later.', { 'retry-after': String(WINDOW_MS / 1000) });
+  if (String(body.code ?? '') !== DEMO_CODE) {
+    e.fails.push(now.getTime());
     fail(400, 'Failed to verify 2FA code');
   }
   e.fails = [];
-  e.enabled = true; e.configured = true;
   return sessionPayload(acc);
 };
 
@@ -54,6 +53,8 @@ export default [
   }],
   ['POST', '/authentication/disable-2fa', ctx => {
     const acc = caller(ctx, ctx.body.username);
+    // the backend validates the current code before turning 2FA off
+    if (String(ctx.body.code ?? '') !== DEMO_CODE) fail(400, 'Failed to disable 2FA');
     entry(ctx.state, acc).enabled = false;
     return { message: 'Two-factor authentication disabled successfully' };
   }],

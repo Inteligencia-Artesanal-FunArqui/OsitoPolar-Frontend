@@ -1,5 +1,5 @@
 ﻿<script>
-import { problemMessage } from '../../shared/api-contract.js';
+import { problemMessage, handledGlobally } from '../../shared/api-contract.js';
 /**
  * @component SignInPage
  * @description Page component for user authentication with store integration
@@ -8,7 +8,7 @@ import SignInForm from '../components/sign-in-form.component.vue';
 import AdminKeyForm from '../components/admin-key-form.component.vue';
 import SignUpForm from '../components/sign-up-form.component.vue';
 import TwoFactorStep from '../components/two-factor-step.component.vue';
-import { initialFlow, reduceFlow, failureKind } from '../services/two-factor.flow.js';
+import { initialFlow, reduceFlow, failureFromError } from '../services/two-factor.flow.js';
 import authService from '../services/auth.service';
 import { useAuthStore } from '../store/auth.store';
 import { resolvePostLoginTarget } from '../../shared/safe-redirect.js';
@@ -122,12 +122,13 @@ export default {
     async handleCode(code) {
       if (this.loading) return;
       this.loading = true;
+      this.flow = reduceFlow(this.flow, { type: 'attempt' }); // same wrong code twice must still clear + refocus the field
       try {
         const response = await authService.verifyTwoFactor({ username: this.flow.username, code, challengeToken: this.flow.challengeToken });
         this.flow = reduceFlow(this.flow, { type: 'ok' });
         this.finishSession(response);
       } catch (error) {
-        const failure = failureKind({ status: error.response?.status ?? 0, retryAfter: error.problem?.retryAfter });
+        const failure = failureFromError(error);
         this.flow = reduceFlow(this.flow, { type: 'fail', failure, now: Date.now() });
         if (failure.kind === 'expired') {
           // the challenge lives 5 minutes: back to step 1 with the reason, caret on the username
@@ -220,6 +221,7 @@ export default {
       } catch (error) {
         const errorMessage = error.response ? problemMessage(error, this.$t) : this.$t('auth.createFailedDetail');
 
+        if (handledGlobally(error)) return; // 429: the shell already toasted the Retry-After message
         this.$toast.add({
           severity: 'error',
           summary: this.$t('auth.createFailed'),
@@ -256,7 +258,7 @@ export default {
           <transition name="fade" mode="out-in">
             <two-factor-step
                 v-if="currentView === 'sign-in' && flow.step !== 'credentials'"
-                :key="flow.step"
+                :key="flow.step === 'setup' ? 'setup' : 'verify'"
                 :mode="flow.step === 'setup' ? 'setup' : 'verify'"
                 :username="flow.username"
                 :setup="flow.setup"

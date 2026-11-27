@@ -14,13 +14,16 @@ export const sessionPayload = acc => {
   return acc.userType === 'Owner' ? { ...common, maxUnits: acc.maxUnits } : { ...common, maxClients: acc.maxClients, companyName: acc.companyName };
 };
 
+/** The challenge sign-in issues for an account with 2FA on; verify-2fa (routes/two-factor.mjs) only accepts that one. */
+export const challengeFor = acc => `demo-challenge-${acc.id}`;
+
 const signIn = ({ state, body }) => {
   const login = String(body.username ?? '').trim().toLowerCase();
   if (!login || !body.password) fail(400, 'Usuario y contraseña son obligatorios.');
   const acc = accounts.find(a => a.login === login);
   if (!acc || body.password !== DEMO_PASSWORD) fail(401, 'Usuario o contraseña incorrectos.');
   // accounts that turned 2FA on (see routes/two-factor.mjs) get the code step, like the real backend
-  if (state.twoFactor?.[acc.id]?.enabled) return { requires2FA: true, username: acc.login, challengeToken: `demo-challenge-${acc.id}`, message: 'Please enter your 6-digit code.' };
+  if (state.twoFactor?.[acc.id]?.enabled) return { requires2FA: true, username: acc.login, challengeToken: challengeFor(acc), message: 'Please enter your 6-digit code.' };
   return sessionPayload(acc);
 };
 

@@ -49,8 +49,9 @@ test('five wrong codes lock verify-2fa with 429 + Retry-After; a correct code is
   await call('post', '/authentication/enable-2fa', { username: login.username, code: '123456' }, s.token).catch(() => {});
   await call('post', '/authentication/initiate-2fa', { username: login.username }, s.token);
   await call('post', '/authentication/enable-2fa', { username: login.username, code: '123456' }, s.token);
-  for (let i = 0; i < 5; i++) await assert.rejects(call('post', '/authentication/verify-2fa', { username: login.username, code: '999999' }), e => e.response.status === 400);
-  await assert.rejects(call('post', '/authentication/verify-2fa', { username: login.username, code: '123456' }), e => e.response.status === 429 && e.response.headers['retry-after'] === '600');
+  const { challengeToken } = (await call('post', '/authentication/sign-in', login)).data;
+  for (let i = 0; i < 5; i++) await assert.rejects(call('post', '/authentication/verify-2fa', { username: login.username, code: '999999', challengeToken }), e => e.response.status === 400);
+  await assert.rejects(call('post', '/authentication/verify-2fa', { username: login.username, code: '123456', challengeToken }), e => e.response.status === 429 && e.response.headers['retry-after'] === '600');
 });
 
 test('disable turns 2FA off and sign-in returns a session again; other users are refused', async () => {
@@ -58,7 +59,26 @@ test('disable turns 2FA off and sign-in returns a session again; other users are
   const { data: s } = await call('post', '/authentication/sign-in', login);
   await call('post', '/authentication/initiate-2fa', { username: login.username }, s.token);
   await call('post', '/authentication/enable-2fa', { username: login.username, code: '123456' }, s.token);
-  await assert.rejects(call('post', '/authentication/disable-2fa', { username: 'lucia@demo.local' }, s.token), e => e.response.status === 403);
-  await call('post', '/authentication/disable-2fa', { username: login.username }, s.token);
+  await assert.rejects(call('post', '/authentication/disable-2fa', { username: 'lucia@demo.local', code: '123456' }, s.token), e => e.response.status === 403);
+  await assert.rejects(call('post', '/authentication/disable-2fa', { username: login.username, code: '000000' }, s.token), e => e.response.status === 400, 'wrong code keeps 2FA on');
+  await assert.rejects(call('post', '/authentication/disable-2fa', { username: login.username }, s.token), e => e.response.status === 400, 'a code is required');
+  assert.equal((await call('get', '/authentication/2fa-status', undefined, s.token)).data.twoFactorEnabled, true);
+  await call('post', '/authentication/disable-2fa', { username: login.username, code: '123456' }, s.token);
   assert.ok((await call('post', '/authentication/sign-in', login)).data.token);
+});
+
+test('verify-2fa needs the challenge issued for that user and never turns 2FA on by itself', async () => {
+  const { call } = rig();
+  const { data: s } = await call('post', '/authentication/sign-in', login);
+  // account never set 2FA up: a correct code alone must not mint a session nor enable anything
+  await assert.rejects(call('post', '/authentication/verify-2fa', { username: login.username, code: '123456', challengeToken: 'demo-challenge-1' }), e => e.response.status === 401);
+  assert.equal((await call('get', '/authentication/2fa-status', undefined, s.token)).data.twoFactorEnabled, false);
+  assert.ok((await call('post', '/authentication/sign-in', login)).data.token, 'sign-in still returns a plain session');
+
+  await call('post', '/authentication/initiate-2fa', { username: login.username }, s.token);
+  await call('post', '/authentication/enable-2fa', { username: login.username, code: '123456' }, s.token);
+  const { challengeToken } = (await call('post', '/authentication/sign-in', login)).data;
+  await assert.rejects(call('post', '/authentication/verify-2fa', { username: login.username, code: '123456' }), e => e.response.status === 401, 'challenge is required');
+  await assert.rejects(call('post', '/authentication/verify-2fa', { username: login.username, code: '123456', challengeToken: 'demo-challenge-999' }), e => e.response.status === 401, 'challenge of another user');
+  assert.ok((await call('post', '/authentication/verify-2fa', { username: login.username, code: '123456', challengeToken })).data.token);
 });

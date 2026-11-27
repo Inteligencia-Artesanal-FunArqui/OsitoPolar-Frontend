@@ -208,7 +208,7 @@ export default {
         this.hasError = true;
         this.errorMessage = this.$t('analytics.unexpectedError');
       }
-    }
+    },
     /** Not awaited by loadAll: a slow or failing ML service never holds the readings back. */
     async loadMl() {
       const request = this.latestMl.next();

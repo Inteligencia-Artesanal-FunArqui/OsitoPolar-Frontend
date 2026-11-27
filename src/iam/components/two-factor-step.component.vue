@@ -7,6 +7,7 @@
  */
 import TwoFactorCodeField from './two-factor-code-field.component.vue';
 import TwoFactorSecret from './two-factor-secret.component.vue';
+import { DEMO_CODE } from '../../demo/routes/two-factor.mjs';
 
 export default {
   name: 'TwoFactorStep',
@@ -21,6 +22,7 @@ export default {
     demo: { type: Boolean, default: false }
   },
   emits: ['submit', 'back', 'code-focus'],
+  data() { return { demoCode: DEMO_CODE }; },
   mounted() {
     if (this.mode === 'setup') this.$nextTick(() => this.$refs.title?.focus());
   }
@@ -40,7 +42,7 @@ export default {
     </ol>
     <two-factor-secret v-if="mode === 'setup' && setup" v-bind="setup" :username="username" />
 
-    <op-inline-alert v-if="demo" severity="info" :message="$t('twoFactor.demoHint')" />
+    <op-inline-alert v-if="demo" severity="info" :message="$t('twoFactor.demoHint', { code: demoCode })" />
 
     <two-factor-code-field
         :label="mode === 'setup' ? $t('twoFactor.confirmLabel') : $t('twoFactor.codeLabel')"

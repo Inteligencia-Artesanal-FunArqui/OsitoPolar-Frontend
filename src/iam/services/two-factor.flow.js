@@ -1,6 +1,8 @@
 // Pure two-factor logic (no Vue, no axios): sign-in outcome classifier, code normaliser, payload/response mappers,
 // failure classifier, countdown helpers and the step reducer the sign-in page drives. Node-testable.
 
+import { parseProblem } from '../../shared/api-contract.js';
+
 const PNG_DATA_URL = /^data:image\/png;base64,[A-Za-z0-9+/=]+$/;
 
 /** Digits only, at most 6: typed, pasted ("123 456") or autofilled by the OS. */
@@ -53,6 +55,9 @@ export function failureKind({ status = 0, retryAfter = null } = {}) {
   return { kind: status >= 500 ? 'server' : 'other' };
 }
 
+/** failureKind for an axios error: the lock-out length comes straight from the Retry-After response header. */
+export const failureFromError = error => failureKind({ status: error?.response?.status ?? 0, retryAfter: parseProblem(error).retryAfter });
+
 export const remainingSeconds = (until, now) => (until > now ? Math.ceil((until - now) / 1000) : 0);
 export function formatWait(seconds) {
   const s = Math.max(0, Math.floor(Number(seconds) || 0));
@@ -61,7 +66,7 @@ export function formatWait(seconds) {
 
 export const initialFlow = () => ({ step: 'credentials', username: '', challengeToken: '', setup: null, error: null, lockedUntil: 0 });
 
-/** steps: credentials | verify | setup | done. error: null | invalid | locked | expired | network | server | other. */
+/** steps: credentials | verify | setup | done. events: signin | back | attempt | ok | fail. error: null | invalid | locked | expired | network | server | other. */
 export function reduceFlow(state, event) {
   switch (event.type) {
     case 'signin': {
@@ -72,6 +77,8 @@ export function reduceFlow(state, event) {
       return initialFlow();
     }
     case 'back': return initialFlow();
+    // a new code attempt starts: drop the previous error so the same failure twice still changes state (field reset + refocus)
+    case 'attempt': return { ...state, error: null };
     case 'ok': return { ...state, step: 'done', error: null, lockedUntil: 0 };
     case 'fail': {
       const f = event.failure;

@@ -84,3 +84,37 @@ test('forecastSeries: anomaly markers outside the history window are not snapped
   const s = forecastSeries({ history, forecast: null, anomalies: [inside, tooOld], now: T0 });
   assert.deepEqual(s.anomalies.map(m => m.anomaly.id), ['in']);
 });
+
+test('sessionAction: only verify-2fa handles its 429 inline; sign-in / sign-up 429 still show the Retry-After toast', () => {
+  assert.equal(sessionAction(problem(429), { method: 'post', url: '/authentication/verify-2fa' }), null);
+  assert.equal(sessionAction(problem(429), { method: 'post', url: '/authentication/sign-in' }), 'retry-after');
+  assert.equal(sessionAction(problem(429), { method: 'post', url: '/authentication/sign-up' }), 'retry-after');
+  assert.equal(sessionAction(problem(401), { method: 'post', url: '/authentication/sign-in' }), null, 'wrong password is not an expired session');
+  assert.equal(sessionAction(problem(401), { method: 'post', url: '/authentication/verify-2fa' }), null);
+});
+
+import { reduceFlow, initialFlow, failureFromError, canSubmit } from '../iam/services/two-factor.flow.js';
+test('reduceFlow attempt clears the previous error so an identical wrong code re-triggers the field reset', () => {
+  let s = { ...initialFlow(), step: 'verify', username: 'u', challengeToken: 'c' };
+  s = reduceFlow(s, { type: 'fail', failure: { kind: 'invalid' }, now: 0 });
+  assert.equal(s.error, 'invalid');
+  const next = reduceFlow(s, { type: 'attempt' });
+  assert.equal(next.error, null);
+  assert.equal(next.step, 'verify');
+  const locked = reduceFlow({ ...s, lockedUntil: 99 }, { type: 'attempt' });
+  assert.equal(locked.lockedUntil, 99, 'a lock-out survives the reset');
+});
+
+test('failureFromError reads Retry-After from the response headers (plain or Headers-like) with a fallback', () => {
+  assert.deepEqual(failureFromError({ response: { status: 429, headers: { 'Retry-After': '90' } } }), { kind: 'locked', retryAfter: 90 });
+  assert.deepEqual(failureFromError({ response: { status: 429, headers: { get: n => (n === 'retry-after' ? '45' : undefined) } } }), { kind: 'locked', retryAfter: 45 });
+  assert.deepEqual(failureFromError({ response: { status: 429, headers: {} } }), { kind: 'locked', retryAfter: 60 });
+  assert.deepEqual(failureFromError({ response: { status: 400 } }), { kind: 'invalid' });
+  assert.deepEqual(failureFromError({ message: 'Network Error' }), { kind: 'network' });
+});
+
+test('canSubmit is the single submit gate: complete code, not busy, not locked', () => {
+  const state = { lockedUntil: 5000 };
+  assert.equal(canSubmit(state, '123456', 1000, false), false, 'locked');
+  assert.equal(canSubmit(state, '123456', 6000, false), true);
+});
