@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   classifySignIn, normalizeCode, isCompleteCode, verifyPayload, setupInfo, groupSecret, statusInfo,
-  failureKind, remainingSeconds, formatWait, initialFlow, reduceFlow, canSubmit
+  failureKind, otpauthUri, remainingSeconds, formatWait, initialFlow, reduceFlow, canSubmit
 } from '../iam/services/two-factor.flow.js';
 import { sessionAction } from '../shared/api-contract.js';
 
@@ -128,4 +128,10 @@ test('interceptor does not sign the user out or toast on code-step failures', ()
   assert.equal(sessionAction({ response: { status: 429 } }, cfg), null);
   assert.equal(sessionAction({ response: { status: 401 } }, { method: 'post', url: '/authentication/enable-2fa' }), 'sign-out');
   assert.equal(sessionAction({ response: { status: 429 } }, { method: 'get', url: '/equipments' }), 'retry-after');
+});
+
+test('otpauthUri rebuilds the provisioning link the backend QR encodes, or nothing without a key', () => {
+  assert.equal(otpauthUri('a b@c.d', 'JBSWY3DP'), 'otpauth://totp/OsitoPolar:a%20b%40c.d?secret=JBSWY3DP&issuer=OsitoPolar');
+  assert.equal(otpauthUri('u', ''), '');
+  assert.equal(otpauthUri('u', 'bad key!'), '');
 });

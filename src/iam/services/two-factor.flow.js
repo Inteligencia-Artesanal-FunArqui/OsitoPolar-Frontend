@@ -35,6 +35,12 @@ export function verifyPayload({ username, code, challengeToken }) {
   return body;
 }
 
+/** Same provisioning URI the backend encodes in the QR: lets a phone user open the authenticator app with one tap. */
+export function otpauthUri(username, rawKey) {
+  if (!/^[A-Z2-7]+$/i.test(String(rawKey ?? ''))) return '';
+  return `otpauth://totp/OsitoPolar:${encodeURIComponent(String(username ?? ''))}?secret=${rawKey.toUpperCase()}&issuer=OsitoPolar`;
+}
+
 /** GET /authentication/2fa-status */
 export const statusInfo = data => ({ enabled: data?.twoFactorEnabled === true, configured: data?.twoFactorConfigured === true });
 

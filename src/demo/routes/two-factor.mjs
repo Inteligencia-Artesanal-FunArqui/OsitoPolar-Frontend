@@ -19,7 +19,7 @@ function caller({ config }, username) {
   const m = /^Bearer demo-only-(\d+)$/.exec(header(config, 'Authorization').trim());
   const acc = m && accounts.find(a => String(a.id) === m[1]);
   if (!acc) fail(401, 'Inicia sesión para continuar.');
-  if (username && String(username).trim().toLowerCase() !== acc.login) fail(403, 'Two-factor settings can only be changed for the authenticated user.');
+  if (username && ![acc.login, acc.username.toLowerCase()].includes(String(username).trim().toLowerCase())) fail(403, 'Two-factor settings can only be changed for the authenticated user.');
   return acc;
 }
 

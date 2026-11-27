@@ -15,6 +15,11 @@ export default {
     error: {
       type: String,
       default: ''
+    },
+    // caret on the username when we come back from the 2FA step
+    autofocus: {
+      type: Boolean,
+      default: false
     }
   },
   emits: ['submit', 'admin-mode', 'password-focus'],
@@ -36,6 +41,10 @@ export default {
         this.submitted = false;
       }
     }
+  },
+
+  mounted() {
+    if (this.autofocus) this.$nextTick(() => document.getElementById('username')?.focus());
   },
 
   methods: {
