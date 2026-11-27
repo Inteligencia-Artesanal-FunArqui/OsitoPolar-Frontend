@@ -3,6 +3,8 @@ import FleetAttention from "../components/fleet-attention.component.vue";
 import FleetKpis from "../components/fleet-kpis.component.vue";
 import UnitTelemetry from "../components/unit-telemetry.component.vue";
 import LocationGroups from "../components/location-groups.component.vue";
+import RiskCard from "../components/risk-card.component.vue";
+import AnomalyList from "../components/anomaly-list.component.vue";
 
 import { AnalyticsService } from "../services/analytics.service.js";
 import { EquipmentService } from "../../equipment/services/equipment.service.js";
@@ -19,7 +21,7 @@ const OPEN_REQUEST = ['pending', 'accepted', 'in_progress'];
  */
 export default {
   name: "dashboard",
-  components: { FleetAttention, FleetKpis, UnitTelemetry, LocationGroups },
+  components: { FleetAttention, FleetKpis, UnitTelemetry, LocationGroups, RiskCard, AnomalyList },
   data() {
     return {
       allEquipment: [],
@@ -28,6 +30,9 @@ export default {
       selectedEquipmentId: null,
       temperatureReadings: [],
       dailyAverages: [],
+      // ML for the selected unit (each part null when it failed) and the fleet overview summary (null = unavailable)
+      ml: { forecast: null, anomalies: null, risk: null },
+      overview: null,
       loading: true,
       unitLoading: false,
       hasError: false,
@@ -69,6 +74,7 @@ export default {
         return;
       }
       this.loadRequests();
+      this.loadOverview();
       if (!this.allEquipment.length) {
         this.loading = false;
         return;
@@ -89,6 +95,15 @@ export default {
       } catch (error) {
         console.warn('Could not load service requests for the KPI:', error.message);
         this.openRequests = null;
+      }
+    },
+
+    async loadOverview() {
+      try {
+        this.overview = (await this.analyticsService.getFleetOverview()).summary;
+      } catch (error) {
+        console.warn('Could not load the fleet overview:', error.message);
+        this.overview = null;
       }
     },
 
@@ -114,7 +129,9 @@ export default {
       } catch (error) {
         console.warn('Could not load daily averages:', error.message);
       }
+      const ml = await this.analyticsService.loadUnitMl(id);
       if (token !== this.loadToken) return; // a newer selection won the race
+      this.ml = ml;
       this.temperatureReadings = readings;
       this.dailyAverages = averages;
       this.unitLoading = false;
@@ -155,7 +172,7 @@ export default {
 
     <div v-else class="dashboard__body">
       <fleet-attention :equipment="allEquipment" />
-      <fleet-kpis :equipment="allEquipment" :open-requests="openRequests" />
+      <fleet-kpis :equipment="allEquipment" :open-requests="openRequests" :overview="overview" />
 
       <section class="dashboard__detail" aria-labelledby="detail-title">
         <div class="dashboard__detail-head">
@@ -175,7 +192,12 @@ export default {
               @click="$router.push({ name: 'equipment-analytics', params: { id: equipment.id } })" />
         </div>
         <div v-if="equipment" class="dashboard__charts" :class="{ 'is-busy': unitLoading }" :aria-busy="unitLoading">
-          <unit-telemetry :equipment="equipment" :readings="temperatureReadings" :daily-averages="dailyAverages" />
+          <unit-telemetry :equipment="equipment" :readings="temperatureReadings" :daily-averages="dailyAverages" :ml="ml">
+            <div class="dashboard__ml">
+              <risk-card :risk="ml.risk" :loading="unitLoading" />
+              <anomaly-list :anomalies="ml.anomalies" />
+            </div>
+          </unit-telemetry>
         </div>
       </section>
 
@@ -203,6 +225,8 @@ export default {
 }
 .dashboard__charts { transition: opacity var(--op-dur-base) var(--op-ease-out); }
 .dashboard__charts.is-busy { opacity: 0.55; }
+.dashboard__ml { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--op-space-5); align-items: start; }
+@media (max-width: 900px) { .dashboard__ml { grid-template-columns: minmax(0, 1fr); } }
 .dashboard__locations { padding: var(--op-space-5); }
 .dashboard__locations .dashboard__h2 { margin-bottom: var(--op-space-4); }
 @media (min-width: 1100px) {

@@ -7,6 +7,8 @@
 import UnitTelemetry from "../components/unit-telemetry.component.vue";
 import LocationGroups from "../components/location-groups.component.vue";
 import UnitAlert from "../../equipment/components/unit-alert.component.vue";
+import RiskCard from "../components/risk-card.component.vue";
+import AnomalyList from "../components/anomaly-list.component.vue";
 import { formatTemp, formatTempRange } from "../../shared/format.js";
 import { AnalyticsService} from "../services/analytics.service.js";
 import { EquipmentService} from "../../equipment/services/equipment.service.js";
@@ -15,7 +17,7 @@ import { Equipment } from "../../equipment/models/equipment.entity.js";
 
 export default {
   name: 'equipment-analytics',
-  components: { UnitTelemetry, LocationGroups, UnitAlert },
+  components: { UnitTelemetry, LocationGroups, UnitAlert, RiskCard, AnomalyList },
   data() {
     return {
       // Equipment details
@@ -26,6 +28,9 @@ export default {
       energyReadings: [],
       dailyAverages: [],
       summariesAvailable: true,
+
+      // ML (forecast / anomalies / risk); each part is null when it failed to load
+      ml: { forecast: null, anomalies: null, risk: null },
 
       // for the map
       allEquipment: [],
@@ -182,6 +187,7 @@ export default {
 
         }
 
+        this.ml = await this.analyticsService.loadUnitMl(this.equipmentId);
         this.loading = false;
 
         // Show success message based on what we got
@@ -243,7 +249,12 @@ export default {
         </article>
       </div>
 
-      <unit-telemetry :equipment="equipment" :readings="readings" :daily-averages="dailyAverages" />
+      <unit-telemetry :equipment="equipment" :readings="readings" :daily-averages="dailyAverages" :ml="ml">
+        <div class="analytics-ml">
+          <risk-card :risk="ml.risk" />
+          <anomaly-list :anomalies="ml.anomalies" />
+        </div>
+      </unit-telemetry>
 
       <section class="op-card analytics-locations">
         <h2 class="card-title">{{ $t('analytics.location') }}</h2>
@@ -268,8 +279,10 @@ export default {
 .power-status.on { color: var(--op-success-text); }
 .summary-info { font-size: var(--op-text-sm); color: var(--op-text-muted); font-variant-numeric: tabular-nums; }
 
+.analytics-ml { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--op-space-5); align-items: start; }
 .card-title { font-size: var(--op-text-xl); color: var(--op-text-strong); margin-bottom: var(--op-space-4); }
 
+@media (max-width: 900px) { .analytics-ml { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 900px) { .summary-section { grid-template-columns: 1fr 1fr; } .summary-card--lead { grid-column: 1 / -1; } }
 @media (max-width: 480px) { .summary-section { grid-template-columns: 1fr; } .summary-card--lead .summary-value { font-size: var(--op-text-3xl); } }
 </style>

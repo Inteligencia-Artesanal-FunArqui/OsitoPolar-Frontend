@@ -212,3 +212,20 @@ test('demo: overview carries timeInRangePct, readingsCount, nullable temperature
   assert.ok(o.summary.avgTimeInRangePct > 0 && o.summary.avgTimeInRangePct < 100);
   assert.ok(o.summary.totalReadings > 0);
 });
+
+// ---- small shared helpers ----
+import { formatRelative } from '../shared/format.js';
+import { badgeMeta } from '../shared/badge-tokens.js';
+
+test('formatRelative: minutes / hours / days, locale aware, bad input empty', () => {
+  const now = new Date(NOW);
+  assert.equal(formatRelative(NOW - 5 * 60e3, 'es', now), 'hace 5 min');
+  assert.equal(formatRelative(NOW - 3 * 3600e3, 'es', now), 'hace 3 h');
+  assert.equal(formatRelative(NOW - 2 * 86400e3, 'en', now), '2 days ago');
+  assert.equal(formatRelative(NOW - 10e3, 'es', now), 'ahora');
+  assert.equal(formatRelative('nope', 'es', now), '');
+});
+
+test('temperature badge knows the unknown status (neutral, own label)', () => {
+  assert.deepEqual(badgeMeta('temperature', 'unknown'), { key: 'badge.temperature.unknown', severity: 'neutral' });
+});

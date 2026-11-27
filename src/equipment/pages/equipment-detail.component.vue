@@ -5,6 +5,7 @@ import EquipmentInfoCard from "../components/equipment-info-card.component.vue";
 import EquipmentControlPanel from "../components/equipment-control-panel.component.vue";
 import EquipmentFormComponent from "../components/equipment-form.component.vue";
 import UnitAlert from "../components/unit-alert.component.vue";
+import UnitMlSection from "../../analytics/components/unit-ml-section.component.vue";
 
 export default {
   name: "equipment-detail",
@@ -12,7 +13,8 @@ export default {
     EquipmentInfoCard,
     EquipmentControlPanel,
     EquipmentFormComponent,
-    UnitAlert
+    UnitAlert,
+    UnitMlSection
   },
   data() {
     return {
@@ -223,6 +225,7 @@ export default {
             />
           </div>
         </div>
+        <unit-ml-section class="detail-ml" :equipment="equipment" />
       </div>
     </div>
   </div>
@@ -232,6 +235,7 @@ export default {
 .form-view { max-width: 900px; margin: 0 auto; }
 
 .detail-alert { margin-bottom: var(--op-space-5); }
+.detail-ml { margin-top: var(--op-space-5); }
 
 .detail-view .content-grid {
   display: grid;

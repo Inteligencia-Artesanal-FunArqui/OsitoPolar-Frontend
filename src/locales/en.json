@@ -925,7 +925,8 @@
       "normal": "Normal",
       "warning": "Warning",
       "critical": "Critical",
-      "idle": "Powered off"
+      "idle": "Powered off",
+      "unknown": "No data"
     }
   },
   "technician": {
@@ -1160,7 +1161,8 @@
       "critical": "Critical",
       "maintenance": "In maintenance",
       "offline": "Out of service",
-      "idle": "Powered off"
+      "idle": "Powered off",
+      "unknown": "No data"
     },
     "noReadings": "No readings for this unit yet.",
     "noHistory": "No daily averages for this unit yet.",
@@ -1192,7 +1194,11 @@
       "attention": "Critical",
       "attentionHint": "{critical} out of range, {offline} out of service, {warning} warning",
       "maintenance": "In maintenance",
-      "openRequests": "Open requests"
+      "openRequests": "Open requests",
+      "timeInRange": "Time in range (24 h)",
+      "timeInRangeHint": "Fleet average, only units with data",
+      "timeInRangeNone": "Not enough data",
+      "unknownUnits": "{n} unit without data | {n} units without data"
     }
   },
   "auth": {
@@ -1371,6 +1377,78 @@
       "server": "Something failed on our side. Try again in a few minutes.",
       "network": "No connection to the server. Check your network.",
       "other": "The action could not be completed."
+    }
+  },
+  "ml": {
+    "chart": {
+      "title": "Temperature and forecast",
+      "history": "History",
+      "forecast": "Forecast",
+      "band": "{pct}% confidence band",
+      "now": "Now",
+      "optimal": "Optimal range {min} to {max} °C",
+      "summary": "Temperature chart: {count} recent readings, a {hours} h forecast and {anomalies} anomalies.",
+      "summaryNoForecast": "Temperature chart: {count} recent readings and {anomalies} anomalies. No forecast available.",
+      "forecastTip": "Forecast {value} °C (between {lower} and {upper})",
+      "valueTip": "{value} °C",
+      "insufficientTitle": "No forecast yet",
+      "insufficientFallback": "We need more recent telemetry to project the temperature.",
+      "legend": "Chart legend",
+      "loading": "Computing forecast...",
+      "hoursAhead": "next {n} h"
+    },
+    "anomaly": {
+      "title": "Anomalies",
+      "subtitle": "Last {days} days, newest first.",
+      "emptyTitle": "No anomalies in {days} days",
+      "emptyMessage": "The unit behaved as expected.",
+      "score": "Score {score}",
+      "acknowledged": "Reviewed",
+      "loadError": "We couldn't load the anomalies.",
+      "kind": {
+        "spike": "Temperature spike",
+        "change_point": "Behaviour change",
+        "drift": "Sustained drift",
+        "door_open": "Door open",
+        "other": "Anomaly"
+      },
+      "kindShort": {
+        "spike": "Spike",
+        "change_point": "Change",
+        "drift": "Drift",
+        "door_open": "Door",
+        "other": "Other"
+      },
+      "severity": {
+        "info": "Info",
+        "warning": "Warning",
+        "critical": "Critical"
+      },
+      "tooltip": "{kind} · {severity} · score {score} · {time}"
+    },
+    "risk": {
+      "title": "Maintenance risk",
+      "meter": "Maintenance risk",
+      "level": {
+        "low": "Low risk",
+        "moderate": "Moderate risk",
+        "high": "High risk",
+        "critical": "Critical risk"
+      },
+      "percent": "{pct}%",
+      "window": "Estimated window: about {n} days",
+      "factors": "Top factors",
+      "modelMl": "Model: ML",
+      "modelRules": "Model: Rules",
+      "modelTip": "Version {version} · trained {date}",
+      "modelTipNoDate": "Version {version}",
+      "modelTipRules": "Fixed rules, version {version}. There is no trained model for this unit.",
+      "insufficientTitle": "Not enough data yet",
+      "insufficientMessage": "Once the unit reports more readings we will compute its maintenance risk.",
+      "loadError": "We couldn't compute this unit's risk.",
+      "synthetic": "Model trained on simulated data; it improves with real history",
+      "loading": "Computing risk...",
+      "viewUnit": "View unit"
     }
   }
 }

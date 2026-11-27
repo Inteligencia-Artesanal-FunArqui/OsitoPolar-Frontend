@@ -925,7 +925,8 @@
       "normal": "Normal",
       "warning": "Alerta",
       "critical": "Crítica",
-      "idle": "Apagado"
+      "idle": "Apagado",
+      "unknown": "Sin datos"
     }
   },
   "technician": {
@@ -1160,7 +1161,8 @@
       "critical": "Crítica",
       "maintenance": "En mantenimiento",
       "offline": "Fuera de servicio",
-      "idle": "Apagado"
+      "idle": "Apagado",
+      "unknown": "Sin datos"
     },
     "noReadings": "Todavía no hay lecturas de este equipo.",
     "noHistory": "Todavía no hay promedios diarios de este equipo.",
@@ -1192,7 +1194,11 @@
       "attention": "Críticos",
       "attentionHint": "{critical} fuera de rango, {offline} fuera de servicio, {warning} en alerta",
       "maintenance": "En mantenimiento",
-      "openRequests": "Solicitudes abiertas"
+      "openRequests": "Solicitudes abiertas",
+      "timeInRange": "Tiempo en rango (24 h)",
+      "timeInRangeHint": "Promedio de la flota, solo unidades con datos",
+      "timeInRangeNone": "Sin datos suficientes",
+      "unknownUnits": "{n} unidad sin datos | {n} unidades sin datos"
     }
   },
   "auth": {
@@ -1371,6 +1377,78 @@
       "server": "Algo falló de nuestro lado. Inténtalo en unos minutos.",
       "network": "Sin conexión con el servidor. Revisa tu red.",
       "other": "No se pudo completar la acción."
+    }
+  },
+  "ml": {
+    "chart": {
+      "title": "Temperatura y pronóstico",
+      "history": "Historial",
+      "forecast": "Pronóstico",
+      "band": "Banda de confianza {pct}%",
+      "now": "Ahora",
+      "optimal": "Rango óptimo {min} a {max} °C",
+      "summary": "Gráfico de temperatura: {count} lecturas recientes, pronóstico de las próximas {hours} h y {anomalies} anomalías.",
+      "summaryNoForecast": "Gráfico de temperatura: {count} lecturas recientes y {anomalies} anomalías. Sin pronóstico disponible.",
+      "forecastTip": "Pronóstico {value} °C (entre {lower} y {upper})",
+      "valueTip": "{value} °C",
+      "insufficientTitle": "Aún no hay pronóstico",
+      "insufficientFallback": "Necesitamos más telemetría reciente para proyectar la temperatura.",
+      "legend": "Leyenda del gráfico",
+      "loading": "Calculando pronóstico...",
+      "hoursAhead": "próximas {n} h"
+    },
+    "anomaly": {
+      "title": "Anomalías",
+      "subtitle": "Últimos {days} días, las más recientes primero.",
+      "emptyTitle": "Sin anomalías en {days} días",
+      "emptyMessage": "La unidad se comportó dentro de lo esperado.",
+      "score": "Puntaje {score}",
+      "acknowledged": "Revisada",
+      "loadError": "No pudimos cargar las anomalías.",
+      "kind": {
+        "spike": "Pico de temperatura",
+        "change_point": "Cambio de comportamiento",
+        "drift": "Deriva sostenida",
+        "door_open": "Puerta abierta",
+        "other": "Anomalía"
+      },
+      "kindShort": {
+        "spike": "Pico",
+        "change_point": "Cambio",
+        "drift": "Deriva",
+        "door_open": "Puerta",
+        "other": "Otra"
+      },
+      "severity": {
+        "info": "Informativa",
+        "warning": "Advertencia",
+        "critical": "Crítica"
+      },
+      "tooltip": "{kind} · {severity} · puntaje {score} · {time}"
+    },
+    "risk": {
+      "title": "Riesgo de mantenimiento",
+      "meter": "Riesgo de mantenimiento",
+      "level": {
+        "low": "Riesgo bajo",
+        "moderate": "Riesgo moderado",
+        "high": "Riesgo alto",
+        "critical": "Riesgo crítico"
+      },
+      "percent": "{pct}%",
+      "window": "Ventana estimada: unos {n} días",
+      "factors": "Principales factores",
+      "modelMl": "Modelo: ML",
+      "modelRules": "Modelo: Reglas",
+      "modelTip": "Versión {version} · entrenado {date}",
+      "modelTipNoDate": "Versión {version}",
+      "modelTipRules": "Reglas fijas, versión {version}. No hay un modelo entrenado para esta unidad.",
+      "insufficientTitle": "Aún no hay datos suficientes",
+      "insufficientMessage": "Cuando la unidad envíe más lecturas, calcularemos su riesgo de mantenimiento.",
+      "loadError": "No pudimos calcular el riesgo de esta unidad.",
+      "synthetic": "Modelo entrenado con datos simulados; mejora con historial real",
+      "loading": "Calculando riesgo...",
+      "viewUnit": "Ver unidad"
     }
   }
 }
