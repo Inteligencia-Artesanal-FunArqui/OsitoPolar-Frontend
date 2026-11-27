@@ -7,7 +7,7 @@
  */
 import TwoFactorCodeField from './two-factor-code-field.component.vue';
 import TwoFactorSecret from './two-factor-secret.component.vue';
-import { DEMO_CODE } from '../../demo/routes/two-factor.mjs';
+import { DEMO_CODE } from '../../demo/demo-code.js';
 
 export default {
   name: 'TwoFactorStep',

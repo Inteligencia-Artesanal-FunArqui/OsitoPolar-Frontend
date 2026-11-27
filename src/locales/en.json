@@ -130,7 +130,6 @@
       "critical": "Critical"
     },
     "subtitle": "Status and temperature of all your refrigeration equipment.",
-    "loading": "Loading anomalies…",
     "emptyTitle": "You haven't registered any equipment yet",
     "emptyMessage": "Add your first unit to start monitoring its temperature.",
     "equipment": "Equipment",
@@ -1400,6 +1399,7 @@
       "hoursAhead": "next {n} h"
     },
     "anomaly": {
+      "loading": "Loading anomalies…",
       "title": "Anomalies",
       "subtitle": "Last {days} days, newest first.",
       "emptyTitle": "No anomalies in {days} days",

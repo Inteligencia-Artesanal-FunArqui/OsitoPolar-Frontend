@@ -207,6 +207,8 @@ export default {
         this.loading = false;
         this.hasError = true;
         this.errorMessage = this.$t('analytics.unexpectedError');
+        // loadMl never ran, so drop the spinner and let the cards show their load-error state
+        this.mlLoading = false;
       }
     },
     /** Not awaited by loadAll: a slow or failing ML service never holds the readings back. */

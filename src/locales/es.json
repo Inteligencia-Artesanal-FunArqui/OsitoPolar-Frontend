@@ -130,7 +130,6 @@
       "critical": "Crítico"
     },
     "subtitle": "Estado y temperatura de todos tus equipos de refrigeración.",
-    "loading": "Cargando anomalías…",
     "emptyTitle": "Todavía no registraste equipos",
     "emptyMessage": "Agrega tu primer equipo para monitorear su temperatura.",
     "equipment": "Equipo",
@@ -1400,6 +1399,7 @@
       "hoursAhead": "próximas {n} h"
     },
     "anomaly": {
+      "loading": "Cargando anomalías…",
       "title": "Anomalías",
       "subtitle": "Últimos {days} días, las más recientes primero.",
       "emptyTitle": "Sin anomalías en {days} días",

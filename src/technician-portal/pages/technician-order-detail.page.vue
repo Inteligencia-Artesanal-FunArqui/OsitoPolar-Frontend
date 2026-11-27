@@ -19,8 +19,8 @@ export default {
     // the transition table is the authority; start / resume only differ by where the order comes from
     canStart() { return canTransition('workOrder', this.order?.status, 'in_progress') && this.order?.status === 'assigned'; },
     canResume() { return canTransition('workOrder', this.order?.status, 'in_progress') && this.order?.status === 'on_hold'; },
-    canHold() { return canTransition('workOrder', this.order?.status, 'on_hold'); },
-    canFinish() { return canTransition('workOrder', this.order?.status, 'completed'); },
+    canHold() { return this.active && canTransition('workOrder', this.order?.status, 'on_hold'); },
+    canFinish() { return this.active && canTransition('workOrder', this.order?.status, 'completed'); },
     progress() { return checklistProgress(this.order?.checklist); },
     pending() { return this.progress.total - this.progress.done; },
     timeline() { return workOrderSteps(this.order?.status); },

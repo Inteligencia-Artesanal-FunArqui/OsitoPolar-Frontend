@@ -5,7 +5,8 @@ import { fail } from '../core.mjs';
 import { accounts } from '../seed/catalog.mjs';
 import { sessionPayload, challengeFor } from './iam.mjs';
 
-export const DEMO_CODE = '123456';
+export { DEMO_CODE } from '../demo-code.js';
+import { DEMO_CODE } from '../demo-code.js';
 const MAX_FAILS = 5;
 const WINDOW_MS = 10 * 60 * 1000;
 const DEMO_KEY = 'JBSWY3DPEHPK3PXP';
