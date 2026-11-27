@@ -1,4 +1,5 @@
 <script>
+import { problemMessage } from '../../shared/api-contract.js';
 /**
  * @component TechnicianFormDialog
  * @description Create / edit dialog for a technician (PrimeVue Dialog + native-validated form).
@@ -62,7 +63,7 @@ export default {
         this.$emit('update:visible', false);
       } catch (error) {
         // 409 (duplicate email) and 400 messages come from the API; fall back to a generic text
-        this.$toast.add({ severity: 'error', summary: this.$t('common.error'), detail: error.response?.data?.message || this.$t('technicians.saveError'), life: 5000 });
+        this.$toast.add({ severity: 'error', summary: this.$t('common.error'), detail: error.problem?.detail || problemMessage(error, this.$t), life: 5000 });
       } finally {
         this.saving = false;
       }

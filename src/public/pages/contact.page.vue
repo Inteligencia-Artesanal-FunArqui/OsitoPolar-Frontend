@@ -2,10 +2,16 @@
 import ContactInfo from '../components/contact/contact-info.component.vue';
 import SocialLinks from '../components/contact/social-links.component.vue';
 import ContactForm from '../components/contact/contact-form.component.vue';
+import { fetchContact } from '../services/contact.service.js';
 
 export default {
   name: 'contact-page',
-  components: { ContactInfo, SocialLinks, ContactForm }
+  components: { ContactInfo, SocialLinks, ContactForm },
+  data() { return { contact: null }; },
+  async created() {
+    // static copy stays on screen if the backend is unreachable
+    try { this.contact = await fetchContact(); } catch { this.contact = null; }
+  }
 }
 </script>
 <template>
@@ -15,8 +21,8 @@ export default {
     <div class="contact-container">
       <contact-form />
       <aside class="contact-side">
-        <contact-info />
-        <social-links />
+        <contact-info :contact="contact" />
+        <social-links :social="contact?.social" />
       </aside>
     </div>
   </div>

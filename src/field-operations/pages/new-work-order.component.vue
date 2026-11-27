@@ -1,4 +1,5 @@
 <script>
+import { problemMessage } from '../../shared/api-contract.js';
 import { EquipmentService } from '../../equipment/services/equipment.service';
 import { WorkOrderService } from '../services/work-order.service';
 import { missingFields } from '../work-order-form.js';
@@ -121,10 +122,7 @@ export default {
           } catch (error) {
             console.error('Error submitting:', error);
 
-            let errorMessage = this.$t('workOrders.form.errorMessageGeneric');
-            if (error.response && error.response.data && error.response.data.message) {
-              errorMessage = error.response.data.message;
-            }
+            const errorMessage = error.response ? problemMessage(error, this.$t) : this.$t('workOrders.form.errorMessageGeneric');
 
             this.$toast.add({
               severity: 'error',
@@ -166,7 +164,7 @@ export default {
           });
         });
 
-    this.serviceRequestService.getAll()
+    this.serviceRequestService.getAll({ pageSize: 200 })
         .then(response => {
           this.serviceRequests = this.serviceRequestService.mapServiceRequests(response.data)
               .filter(sr => sr.status === 'pending' || sr.status === 'accepted');

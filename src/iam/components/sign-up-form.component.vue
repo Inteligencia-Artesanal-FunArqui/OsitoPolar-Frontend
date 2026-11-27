@@ -1,4 +1,6 @@
 ﻿<script>
+import { subscriptionService } from '../../subscriptions/services/subscription.service.js';
+
 export default {
   name: 'SignUpForm',
 
@@ -15,19 +17,42 @@ export default {
         username: '',
         password: '',
         confirmPassword: ''
-      }
+      },
+      // registration is paid: the account type + plan start the Stripe checkout
+      userType: 'Owner',
+      plans: [],
+      planId: null,
+      plansFailed: false
     };
   },
+  created() { this.loadPlans(); },
 
   computed: {
     isFormValid() {
       return this.newUser.username?.trim() &&
           this.newUser.password?.trim() &&
-          this.newUser.confirmPassword?.trim();
+          this.newUser.confirmPassword?.trim() &&
+          this.planId !== null;
     }
   },
 
   methods: {
+    async loadPlans() {
+      this.plansFailed = false;
+      this.planId = null;
+      try {
+        this.plans = await subscriptionService.getPlans(this.userType === 'Provider' ? 'provider' : 'user');
+        this.planId = this.plans[0]?.id ?? null;
+      } catch {
+        this.plans = [];
+        this.plansFailed = true;
+      }
+    },
+    setType(type) {
+      if (this.userType === type) return;
+      this.userType = type;
+      this.loadPlans();
+    },
     handleSubmit() {
       if (this.loading) {
         return;
@@ -45,7 +70,9 @@ export default {
 
       this.$emit('submit', {
         username: this.newUser.username.trim(),
-        password: this.newUser.password
+        password: this.newUser.password,
+        userType: this.userType,
+        planId: this.planId
       });
 
       this.$nextTick(() => {
@@ -103,6 +130,20 @@ export default {
       </pv-float-label>
     </div>
 
+    <div class="field">
+      <span class="field-label" id="signUpTypeLabel">{{ $t('auth.accountType') }}</span>
+      <div class="type-toggle" role="group" aria-labelledby="signUpTypeLabel">
+        <pv-button v-for="type in ['Owner', 'Provider']" :key="type" type="button" :label="$t(`auth.type${type}`)" size="small"
+                   :severity="userType === type ? 'primary' : 'secondary'" :outlined="userType !== type" :aria-pressed="userType === type" @click="setType(type)" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="signUpPlan">{{ $t('auth.plan') }}</label>
+      <pv-dropdown id="signUpPlan" v-model="planId" :options="plans" option-label="name" option-value="id" class="w-full"
+                   :placeholder="plansFailed ? $t('auth.plansError') : $t('auth.plan')" :disabled="!plans.length" />
+    </div>
+
     <pv-button
         type="submit"
         :label="$t('auth.createButton')"
@@ -121,6 +162,7 @@ export default {
 </template>
 
 <style scoped>
+.type-toggle { display: flex; gap: var(--op-space-2); }
 
 .field-label {
   display: block;

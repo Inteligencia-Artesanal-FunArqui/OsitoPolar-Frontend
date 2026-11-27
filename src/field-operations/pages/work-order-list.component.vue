@@ -1,5 +1,6 @@
 <script>
 import { formatDateTime, formatWhen } from "../../shared/format.js";
+import { totalCount } from "../../shared/api-contract.js";
 import { WorkOrderService } from "../services/work-order.service.js";
 import { EquipmentService } from "../../equipment/services/equipment.service.js";
 import { TechnicianService} from "../services/technician.service.js";
@@ -14,6 +15,9 @@ export default {
   data() {
     return {
       workOrders: [],
+      total: 0,
+      page: 1,
+      loadingMore: false,
       equipmentList: [],
       technicianList: [],
       serviceRequestList: [],
@@ -33,17 +37,35 @@ export default {
     };
   },
   methods: {
+    async loadMore() {
+      if (this.loadingMore) return;
+      this.loadingMore = true;
+      try {
+        const response = await this.workOrderService.getAll({ page: this.page + 1, pageSize: 50 });
+        this.page += 1;
+        this.total = totalCount(response.headers, this.total);
+        this.workOrders = [...this.workOrders, ...this.workOrderService.mapWorkOrders(response.data)]
+          .sort((a, b) => String(b.creationTime).localeCompare(String(a.creationTime)));
+      } catch (error) {
+        console.warn('Error loading more work orders:', error);
+        this.$toast.add({ severity: 'error', summary: this.$t('common.error'), detail: this.$t('workOrders.errorLoadingData'), life: 4000 });
+      } finally {
+        this.loadingMore = false;
+      }
+    },
     async loadWorkOrders() {
       this.loading = true;
       this.hasError = false;
 
       try {
         const [workOrdersResponse, equipmentResponse, technicianResponse, serviceRequestResponse] = await Promise.all([
-          this.workOrderService.getAll(),
+          this.workOrderService.getAll({ page: 1, pageSize: 50 }),
           this.equipmentService.getAllEquipments(),
-          this.technicianService.getAll(),
-          this.serviceRequestService.getAll()
+          this.technicianService.getAll({ pageSize: 200 }),
+          this.serviceRequestService.getAll({ pageSize: 200 })
         ]);
+        this.page = 1;
+        this.total = totalCount(workOrdersResponse.headers, workOrdersResponse.data.length);
 
         this.workOrders = this.workOrderService.mapWorkOrders(workOrdersResponse.data)
           .sort((a, b) => String(b.creationTime).localeCompare(String(a.creationTime))); // newest first
@@ -146,6 +168,7 @@ export default {
         </div>
       </li>
     </transition-group>
+    <op-load-more v-if="!loading && !hasError" :shown="workOrders.length" :total="total" :loading="loadingMore" @more="loadMore" />
 
     <WorkOrderDetailModal
         :visible="showDetailModal"

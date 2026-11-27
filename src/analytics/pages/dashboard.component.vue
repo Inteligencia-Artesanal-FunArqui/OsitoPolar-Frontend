@@ -84,7 +84,7 @@ export default {
 
     async loadRequests() {
       try {
-        const res = await this.requestService.getAll();
+        const res = await this.requestService.getAll({ pageSize: 200 });
         this.openRequests = (res.data || []).filter((r) => OPEN_REQUEST.includes(normalizeToken(r.status))).length;
       } catch (error) {
         console.warn('Could not load service requests for the KPI:', error.message);

@@ -85,7 +85,8 @@ function addReading({ state, params, body, now }) {
   const reading = { id: nextId(state.readings), equipmentId: item.id, type, value, unit: body.unit || (type === 'temperature' ? 'celsius' : 'watts'), timestamp: body.timestamp || now.toISOString(), status, notes: body.notes || '' };
   state.readings.push(reading);
   if (type === 'temperature') item.currentTemperature = value; else item.energyConsumptionCurrent = value;
-  return created(reading);
+  // real backend: 202 {status:'accepted', persisted:false}; the demo still keeps the sample so its charts react
+  return { __status: 202, data: { status: 'accepted', persisted: false, equipmentId: item.id, type, value, timestamp: reading.timestamp } };
 }
 
 // ---- analytics ----

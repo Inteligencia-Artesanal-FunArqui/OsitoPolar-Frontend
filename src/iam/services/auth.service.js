@@ -1,5 +1,6 @@
 import httpInstance from "../../shared/http.instance.js";
 import { AuthResponse } from '../models/auth-response.entity';
+import { signUpPayload, signUpOutcome } from './auth.mapper.js';
 
 const authStorageKey = key => import.meta.env.VITE_DEMO_MODE === 'true'
     ? `ositopolar-vue-demo-${key}`
@@ -41,18 +42,13 @@ class AuthService {
     }
 
     /**
-     * Sign up a new user
-     * @param {string} username
-     * @param {string} password
-     * @returns {Promise<Object>}
+     * Sign up: registration is paid, so the backend answers with a Stripe checkout URL.
+     * @param {{username: string, password: string, planId: number|string, userType: 'Owner'|'Provider', successUrl: string, cancelUrl: string}} data
+     * @returns {Promise<{kind: 'checkout', url: string}|{kind: 'created'}>}
      */
-    async signUp(username, password) {
-        const response = await httpInstance.post(`${this._authEndpoint}/sign-up`, {
-            username,
-            password
-        });
-
-        return response.data;
+    async signUp(data) {
+        const response = await httpInstance.post(`${this._authEndpoint}/sign-up`, signUpPayload(data));
+        return signUpOutcome(response.data);
     }
 
     /**

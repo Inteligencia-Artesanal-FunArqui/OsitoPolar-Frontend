@@ -1,5 +1,6 @@
 import httpInstance from "../../shared/http.instance.js";
 import { WorkOrder } from "../models/work-order.entity.js";
+import { WORK_ORDERS_PATH, workOrderListParams, workOrderFromApi } from "./work-order.mapper.js";
 
 /**
  * @class WorkOrderService
@@ -10,8 +11,8 @@ export class WorkOrderService {
      * Fetches all work orders from the server.
      * @returns {Promise} A promise resolving to an array of work orders.
      */
-    getAll() {
-        return httpInstance.get("/workOrders");
+    getAll(options = {}) {
+        return httpInstance.get(WORK_ORDERS_PATH, { params: workOrderListParams(options) });
     }
 
     /**
@@ -20,7 +21,7 @@ export class WorkOrderService {
      * @returns {Promise} A promise resolving to a work order object.
      */
     getById(id) {
-        return httpInstance.get(`/workOrders/${id}`);
+        return httpInstance.get(`${WORK_ORDERS_PATH}/${id}`);
     }
 
     /**
@@ -29,7 +30,7 @@ export class WorkOrderService {
      * @returns {Promise} A promise resolving to the created work order.
      */
     createWorkOrder(workOrderData) {
-        return httpInstance.post("/workOrders", workOrderData);
+        return httpInstance.post(WORK_ORDERS_PATH, workOrderData);
     }
 
     /**
@@ -39,7 +40,7 @@ export class WorkOrderService {
      * @returns {Promise} A promise resolving to the updated work order.
      */
     updateWorkOrder(id, workOrderData) {
-        return httpInstance.put(`/workOrders/${id}`, workOrderData);
+        return httpInstance.put(`${WORK_ORDERS_PATH}/${id}`, workOrderData);
     }
 
     /**
@@ -48,7 +49,7 @@ export class WorkOrderService {
      * @returns {Promise} A promise resolving when the work order is deleted.
      */
     deleteWorkOrder(id) {
-        return httpInstance.delete(`/workOrders/${id}`);
+        return httpInstance.delete(`${WORK_ORDERS_PATH}/${id}`);
     }
 
     /**
@@ -58,7 +59,7 @@ export class WorkOrderService {
      * @returns {Promise} A promise resolving to the updated work order.
      */
     assignTechnician(workOrderId, technicianId) {
-        return httpInstance.put(`/workOrders/${workOrderId}/technician`, { technicianId });
+        return httpInstance.put(`${WORK_ORDERS_PATH}/${workOrderId}/technician`, { technicianId });
     }
 
     /**
@@ -68,7 +69,7 @@ export class WorkOrderService {
      * @returns {Promise} A promise resolving to the updated work order.
      */
     updateStatus(workOrderId, newStatus) {
-        return httpInstance.put(`/workOrders/${workOrderId}/status`, { newStatus });
+        return httpInstance.put(`${WORK_ORDERS_PATH}/${workOrderId}/status`, { newStatus });
     }
 
     /**
@@ -78,7 +79,7 @@ export class WorkOrderService {
      * @returns {Promise} A promise resolving to the updated work order.
      */
     addResolutionDetails(workOrderId, resolutionData) {
-        return httpInstance.put(`/workOrders/${workOrderId}/resolution`, resolutionData);
+        return httpInstance.put(`${WORK_ORDERS_PATH}/${workOrderId}/resolution`, resolutionData);
     }
 
     /**
@@ -87,7 +88,7 @@ export class WorkOrderService {
      * @returns {Promise} A promise resolving to a filtered list of work orders.
      */
     getByTechnicianId(technicianId) {
-        return httpInstance.get(`/workOrders?assignedTechnicianId=${technicianId}`);
+        return this.getAll({ assignedTechnicianId: technicianId });
     }
 
     /**
@@ -97,8 +98,8 @@ export class WorkOrderService {
      */
     mapWorkOrders(data) {
         if (Array.isArray(data)) {
-            return data.map(item => new WorkOrder(item));
+            return data.map(item => new WorkOrder(workOrderFromApi(item)));
         }
-        return new WorkOrder(data);
+        return new WorkOrder(workOrderFromApi(data));
     }
 }

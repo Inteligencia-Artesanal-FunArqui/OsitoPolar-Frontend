@@ -1,5 +1,7 @@
 ﻿import httpInstance from "../../shared/http.instance.js";
 import { Equipment } from "../models/equipment.entity.js";
+import { idempotencyConfig, pageParams, totalCount } from "../../shared/api-contract.js";
+import { readingOutcome } from "./equipment.mapper.js";
 
 /**
  * @class EquipmentService
@@ -15,14 +17,29 @@ export class EquipmentService {
      * Get all equipments
      * @returns {Promise<Array<Equipment>>} List of Equipment instances
      */
-    async getAllEquipments() {
+    async getAllEquipments({ page = 1, pageSize = 200 } = {}) {
         try {
-            const response = await httpInstance.get(this.baseUrl);
+            const response = await httpInstance.get(this.baseUrl, { params: pageParams(page, pageSize) });
 
             return response.data.map(equipmentData => new Equipment(equipmentData));
 
         } catch (error) {
             console.error(' Error fetching equipments:', error);
+            throw this.handleError(error, 'Failed to fetch equipments');
+        }
+    }
+
+    /**
+     * One page of equipment plus the full size (X-Total-Count) for "load more" lists
+     * @returns {Promise<{items: Array<Equipment>, total: number}>}
+     */
+    async getEquipmentsPage({ page = 1, pageSize = 50 } = {}) {
+        try {
+            const response = await httpInstance.get(this.baseUrl, { params: pageParams(page, pageSize) });
+            const items = response.data.map(equipmentData => new Equipment(equipmentData));
+            return { items, total: totalCount(response.headers, items.length) };
+        } catch (error) {
+            console.error(' Error fetching equipments page:', error);
             throw this.handleError(error, 'Failed to fetch equipments');
         }
     }
@@ -46,7 +63,7 @@ export class EquipmentService {
 
     /**
      * Get equipments by owner
-     * @param {number} ownerId - Owner ID
+     * @param {number} ownerId - Owner PROFILE id (the backend checks it against the token), not the user id
      * @returns {Promise<Array<Equipment>>} List of Equipment instances
      */
     async getEquipmentsByOwner(ownerId) {
@@ -141,9 +158,9 @@ export class EquipmentService {
      * Create equipment reading
      * @param {number} equipmentId - Equipment ID
      * @param {Object} readingData - Reading data
-     * @returns {Promise<void>}
+     * @returns {Promise<{accepted: boolean, persisted: boolean, id: number|null}>}
      */
-    async createEquipmentReading(equipmentId, readingData) {
+    async createEquipmentReading(equipmentId, readingData, { idempotencyKey } = {}) {
         try {
             const payload = {
                 type: readingData.type || 'temperature',
@@ -154,7 +171,9 @@ export class EquipmentService {
                 notes: readingData.notes || ''
             };
 
-            await httpInstance.post(`${this.baseUrl}/${equipmentId}/readings`, payload);
+            // 202 {status:'accepted', persisted:false}: accepted for ingestion, there is no id to read back
+            const response = await httpInstance.post(`${this.baseUrl}/${equipmentId}/readings`, payload, idempotencyKey ? idempotencyConfig(idempotencyKey) : undefined);
+            return readingOutcome(response);
         } catch (error) {
             console.error(`Error creating reading for equipment ${equipmentId}:`, error);
             throw this.handleError(error, 'Failed to create equipment reading');
@@ -170,7 +189,7 @@ export class EquipmentService {
     handleError(error, defaultMessage) {
         if (error.response) {
             const status = error.response.status;
-            const message = error.response.data?.message || defaultMessage;
+            const message = error.response.data?.detail || error.response.data?.message || defaultMessage;
 
             switch (status) {
                 case 400:

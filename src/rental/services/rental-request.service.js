@@ -1,5 +1,7 @@
 ﻿import httpInstance from "../../shared/http.instance.js";
 import { RentalRequest } from "../models/rental-request.entity.js";
+import { RENTAL_PATHS, rentalRequestToApi, checkoutRedirectOf, myRentalsFromApi } from "./rental.mapper.js";
+import { idempotencyConfig } from "../../shared/api-contract.js";
 
 /**
  * @class RentalRequestService
@@ -7,7 +9,27 @@ import { RentalRequest } from "../models/rental-request.entity.js";
  */
 export class RentalRequestService {
     /**
-     * Create new rental request
+     * Pay-first rental: POST /rental-equipment/request answers the Stripe checkout URL (nothing is stored as a draft).
+     * @param {{equipmentId: number|string, months: number, successUrl: string, cancelUrl: string}} params
+     * @param {{idempotencyKey?: string, demoExtras?: Object}} [options] demoExtras are only meaningful to the demo adapter
+     * @returns {Promise<{redirect: string|null, simulated: boolean, data: Object}>}
+     */
+    async requestRental(params, { idempotencyKey, demoExtras } = {}) {
+        const response = await httpInstance.post(RENTAL_PATHS.request, rentalRequestToApi(params, { demoExtras }), idempotencyKey ? idempotencyConfig(idempotencyKey) : undefined);
+        return { ...checkoutRedirectOf(response.data), data: response.data };
+    }
+
+    /**
+     * "My requests" = equipment the caller already rents (GET /rental-equipment/requests/mine, status 'active').
+     * @returns {Promise<Array>}
+     */
+    async getMyRentals() {
+        const response = await httpInstance.get(RENTAL_PATHS.mine);
+        return myRentalsFromApi(response.data);
+    }
+
+    /**
+     * Create new rental request (DEMO ONLY draft flow: no backend endpoint, see capabilities.js)
      * @param {Object} requestData - Request data
      * @returns {Promise} Promise that resolves to created request
      */
@@ -16,12 +38,12 @@ export class RentalRequestService {
     }
 
     /**
-     * Get user's rental requests
+     * Get user's rental requests (DEMO ONLY legacy collection; real mode uses getMyRentals)
      * @param {string} userId - User ID
      * @returns {Promise} Promise that resolves to requests
      */
     getUserRentalRequests(userId) {
-        return httpInstance.get(`/rentalRequests?userId=${userId}`);
+        return httpInstance.get('/rentalRequests', { params: { userId } });
     }
 
     /**

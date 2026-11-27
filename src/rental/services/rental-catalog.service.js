@@ -1,5 +1,7 @@
 ﻿import httpInstance from "../../shared/http.instance.js";
 import { RentalEquipment } from "../models/rental-equipment.entity.js";
+import { RENTAL_PATHS, rentalCatalogParams } from "./rental.mapper.js";
+import { pageParams } from "../../shared/api-contract.js";
 
 /**
  * @class RentalCatalogService
@@ -11,7 +13,7 @@ export class RentalCatalogService {
      * @returns {Promise} Promise that resolves to array of equipment
      */
     getAllRentalEquipment() {
-        return httpInstance.get('/rentalEquipment?isAvailable=true');
+        return httpInstance.get(RENTAL_PATHS.catalog, { params: { ...rentalCatalogParams(), ...pageParams(1, 200) } });
     }
 
     /**
@@ -20,7 +22,7 @@ export class RentalCatalogService {
      * @returns {Promise} Promise that resolves to filtered equipment
      */
     getRentalEquipmentByType(type) {
-        return httpInstance.get(`/rentalEquipment?type=${type}&isAvailable=true`);
+        return httpInstance.get(RENTAL_PATHS.catalog, { params: { ...rentalCatalogParams({ type }), ...pageParams(1, 200) } });
     }
 
     /**
@@ -29,7 +31,7 @@ export class RentalCatalogService {
      * @returns {Promise} Promise that resolves to equipment details
      */
     getRentalEquipmentById(equipmentId) {
-        return httpInstance.get(`/rentalEquipment/${equipmentId}`);
+        return httpInstance.get(`${RENTAL_PATHS.catalog}/${equipmentId}`);
     }
 
     /**
@@ -38,8 +40,7 @@ export class RentalCatalogService {
      * @returns {Promise} Promise that resolves to search results
      */
     searchRentalEquipment(filters) {
-        const params = new URLSearchParams(filters);
-        return httpInstance.get(`/rentalEquipment?${params}`);
+        return httpInstance.get(RENTAL_PATHS.catalog, { params: { ...rentalCatalogParams(filters), ...pageParams(1, 200) } });
     }
 
     /**

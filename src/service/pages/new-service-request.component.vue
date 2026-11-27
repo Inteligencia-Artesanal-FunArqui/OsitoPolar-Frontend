@@ -1,6 +1,7 @@
 <script>
 import { EquipmentService } from '../../equipment/services/equipment.service';
 import { ServiceRequestService } from '../services/service-request.service';
+import { createSubmission, problemMessage } from '../../shared/api-contract.js';
 
 export default {
   name: 'new-service-request',
@@ -23,7 +24,9 @@ export default {
       prefilled: false,
       done: false,
       equipmentService: new EquipmentService(),
-      serviceRequestService: new ServiceRequestService()
+      serviceRequestService: new ServiceRequestService(),
+      // one Idempotency-Key per submission attempt: a retry after a timeout or a double click never creates two requests
+      submission: createSubmission()
     };
   },
   computed: {
@@ -120,11 +123,9 @@ export default {
               title: `${this.serviceTypeLabel} - ${this.formData.description.substring(0, 40)}`,
               description: this.formData.description,
               issueDetails: this.formData.description,
-              clientId: 1,
               companyId: 1,
               equipmentId: parseInt(this.formData.equipmentId),
               serviceType: this.getServiceTypeString(this.formData.serviceType),
-              reportedByUserId: 1,
               priority: this.getPriorityString(this.formData.priority),
               urgency: this.getUrgencyString(this.formData.urgency),
               isEmergency: this.formData.asap,
@@ -133,7 +134,8 @@ export default {
               serviceAddress: this.formData.serviceAddress || ''
             };
 
-            const response = await this.serviceRequestService.createRequest(payload);
+            const response = await this.serviceRequestService.createRequest(payload, { idempotencyKey: this.submission.key() });
+            this.submission.done();
 
             this.$toast.add({
               severity: 'success',
@@ -147,7 +149,7 @@ export default {
 
             if (error.response) {
                             
-              if (error.response.data.errors) {
+              if (error.response.data?.errors) {
                 console.error('🔍 Validation Errors:', JSON.stringify(error.response.data.errors, null, 2));
 
                 // Display specific validation errors to user
@@ -170,7 +172,7 @@ export default {
                 this.$toast.add({
                   severity: 'error',
                   summary: this.$t('common.submissionFailed'),
-                  detail: error.response.data.message || error.response.data.detail || this.$t('service.form.errorMessage'),
+                  detail: problemMessage(error, this.$t) || this.$t('service.form.errorMessage'),
                   life: 3000
                 });
               }

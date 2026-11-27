@@ -1,4 +1,5 @@
 ﻿import httpInstance from "../../shared/http.instance.js";
+import { assertCapability } from "../../shared/capabilities.js";
 import { RentalContract } from "../models/rental-contract.entity.js";
 
 /**
@@ -12,7 +13,8 @@ export class RentalContractService {
      * @returns {Promise} Promise that resolves to contracts
      */
     getUserContracts(userId) {
-        return httpInstance.get(`/api/rental-contracts?userId=${userId}&status=active`);
+        assertCapability('rentalContracts'); // GAP: no contract model in the real backend
+        return httpInstance.get('/rentalContracts', { params: { userId, status: 'active' } });
     }
 
     /**
@@ -21,7 +23,8 @@ export class RentalContractService {
      * @returns {Promise} Promise that resolves to contract details
      */
     getContractById(contractId) {
-        return httpInstance.get(`/api/rental-contracts/${contractId}`);
+        assertCapability('rentalContracts');
+        return httpInstance.get(`/rentalContracts/${contractId}`);
     }
 
     /**
@@ -31,7 +34,8 @@ export class RentalContractService {
      * @returns {Promise} Promise that resolves to terminated contract
      */
     terminateContract(contractId, terminationData) {
-        return httpInstance.post(`/api/rental-contracts/${contractId}/terminate`, terminationData);
+        assertCapability('rentalContracts');
+        return httpInstance.post(`/rentalContracts/${contractId}/terminate`, terminationData);
     }
 
     /**
@@ -41,7 +45,8 @@ export class RentalContractService {
      * @returns {Promise} Promise that resolves to extended contract
      */
     extendContract(contractId, additionalMonths) {
-        return httpInstance.post(`/api/rental-contracts/${contractId}/extend`, {
+        assertCapability('rentalContracts');
+        return httpInstance.post(`/rentalContracts/${contractId}/extend`, {
             additionalMonths
         });
     }

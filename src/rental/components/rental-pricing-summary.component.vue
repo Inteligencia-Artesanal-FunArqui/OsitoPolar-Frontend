@@ -1,7 +1,7 @@
 <script>
 import { RentalPricingService } from '../services/rental-pricing.service.js';
 import { RentalRequestService } from '../services/rental-request.service.js';
-import { RentalPaymentService } from '../services/rental-payment.service.js';
+import { createSubmission, problemMessage } from '../../shared/api-contract.js';
 import { useAuthStore } from '../../iam/store/auth.store.js';
 import { requireUserId } from '../../shared/user-id.js';
 import { animateNumber } from '../../shared/animate-number.js';
@@ -32,7 +32,8 @@ export default {
       // created here (not in created()): the immediate `equipment` watcher runs before created()
       pricingService: new RentalPricingService(),
       requestService: new RentalRequestService(),
-      paymentService: new RentalPaymentService()
+      // one Idempotency-Key per submission attempt: a retry or double click never creates two rental checkouts
+      submission: createSubmission()
     };
   },
   computed: {
@@ -132,43 +133,43 @@ export default {
       try {
         this.isSubmitting = true;
 
-        const requestData = {
-          userId,
-          rentalEquipmentId: this.equipment.id,
-          quantity: this.configuration.quantity,
-          rentalPeriodMonths: this.configuration.rentalMonths,
-          deliveryAddress: this.configuration.deliveryAddress,
-          preferredStartDate: this.configuration.preferredDate.toISOString(),
-          notes: this.configuration.notes || '',
-          totalMonthlyPrice: this.monthlyTotal,
-          totalSetupCost: this.setupTotal,
-          status: 'draft'
-        };
-
-        // 1. Create rental request
-        const response = await this.requestService.createRentalRequest(requestData);
-
-        if (response.data.id) {
-          // 2. Submit request for approval
-          await this.requestService.submitRentalRequest(response.data.id);
-
-          // 3. Get Stripe checkout URL from C# backend
-          const checkoutResponse = await this.paymentService.getCheckoutUrl(response.data.id);
-
-          // 4. Redirect to Stripe hosted checkout
-          if (checkoutResponse.data.checkoutUrl && checkoutResponse.data.checkoutUrl !== '#payment-simulation') {
-            window.location.href = checkoutResponse.data.checkoutUrl;
-          } else {
-            // the checkout page swaps in its inline success screen, so no toast on top of it
-            this.$emit('checkout-submit', response.data);
+        // pay first: the backend creates the Stripe checkout and computes the totals; there is no persisted draft
+        const origin = window.location.origin;
+        const result = await this.requestService.requestRental(
+          {
+            equipmentId: this.equipment.id,
+            months: this.configuration.rentalMonths,
+            successUrl: `${origin}/rental?payment=success`,
+            cancelUrl: `${origin}/rental?payment=cancelled`
+          },
+          {
+            idempotencyKey: this.submission.key(),
+            // the demo adapter stores these locally; the real endpoint ignores them
+            demoExtras: this.isDemo ? {
+              quantity: this.configuration.quantity,
+              deliveryAddress: this.configuration.deliveryAddress,
+              preferredStartDate: this.configuration.preferredDate.toISOString(),
+              notes: this.configuration.notes || ''
+            } : undefined
           }
+        );
+
+        if (result.redirect) {
+          // Stripe hosted checkout
+          window.location.href = result.redirect;
+        } else if (result.simulated) {
+          this.submission.done();
+          // the checkout page swaps in its inline success screen, so no toast on top of it
+          this.$emit('checkout-submit', result.data);
+        } else {
+          throw new Error('Checkout URL missing');
         }
       } catch (error) {
-        console.error('Error submitting rental request:', error);
+        console.warn('Error submitting rental request:', error);
         this.$toast.add({
           severity: 'error',
           summary: this.$t('common.error'),
-          detail: this.$t('rental.summary.submitError'),
+          detail: error.response ? problemMessage(error, this.$t) : this.$t('rental.summary.submitError'),
           life: 3000
         });
       } finally {

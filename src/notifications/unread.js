@@ -15,6 +15,10 @@ export async function refreshUnread(service, userId) {
     return;
   }
   try {
+    if (typeof service.getUnreadCount === 'function') {
+      setUnread(await service.getUnreadCount());
+      return;
+    }
     const list = await service.getAllForUser(userId);
     setUnread(list.filter((n) => n.isUnread()).length);
   } catch {

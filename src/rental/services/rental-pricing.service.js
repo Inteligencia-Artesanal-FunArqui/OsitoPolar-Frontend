@@ -1,5 +1,6 @@
 ﻿import httpInstance from "../../shared/http.instance.js";
 import { RentalPrice } from "../models/rental-price.entity.js";
+import { RENTAL_PATHS } from "./rental.mapper.js";
 
 /**
  * @class RentalPricingService
@@ -12,7 +13,7 @@ export class RentalPricingService {
      * @returns {Promise} Promise that resolves to pricing data
      */
     getRentalPricing(equipmentId) {
-        return httpInstance.get(`/rentalPricing?rentalEquipmentId=${equipmentId}`);
+        return httpInstance.get(RENTAL_PATHS.pricing, { params: { rentalEquipmentId: equipmentId } });
     }
 
     /**

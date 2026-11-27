@@ -180,7 +180,7 @@ export class AnalyticsService {
     handleError(error, defaultMessage) {
         if (error.response) {
             const status = error.response.status;
-            const message = error.response.data?.message || defaultMessage;
+            const message = error.response.data?.detail || error.response.data?.message || defaultMessage;
 
             switch (status) {
                 case 400:

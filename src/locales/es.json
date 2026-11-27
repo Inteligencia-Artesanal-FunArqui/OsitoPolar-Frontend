@@ -827,7 +827,10 @@
     "noCode": "sin código",
     "validationError": "Error de validación",
     "save": "Guardar",
-    "dismiss": "Descartar"
+    "dismiss": "Descartar",
+    "loadMore": "Cargar más",
+    "showingOf": "Mostrando {shown} de {total}",
+    "comingSoon": "Disponible próximamente"
   },
   "nav": {
     "home": "Inicio",
@@ -1225,7 +1228,12 @@
     "createFailed": "No se pudo crear el usuario",
     "createFailedDetail": "No se pudo crear el usuario. Inténtalo de nuevo.",
     "demoHint": "Modo demostración: usa la cuenta de ejemplo para entrar.",
-    "useDemo": "Usar cuenta demo"
+    "useDemo": "Usar cuenta demo",
+    "accountType": "Tipo de cuenta",
+    "typeOwner": "Propietario",
+    "typeProvider": "Proveedor",
+    "plan": "Plan",
+    "plansError": "No se pudieron cargar los planes"
   },
   "notifications": {
     "title": "Notificaciones",
@@ -1347,5 +1355,22 @@
     "who": "Qué hacemos",
     "whoText": "Reunimos en un solo lugar el monitoreo de equipos, las solicitudes de servicio y el trabajo de los técnicos.",
     "cta": "¿Hablamos?"
+  },
+  "errors": {
+    "sessionExpired": "Tu sesión expiró. Inicia sesión de nuevo.",
+    "conflictRefreshed": "Otra persona cambió este registro. Actualizamos los datos.",
+    "http": {
+      "400": "Revisa los datos e inténtalo de nuevo.",
+      "401": "Tu sesión expiró. Inicia sesión de nuevo.",
+      "402": "Esta acción requiere un pago. Continúa al pago seguro.",
+      "403": "No tienes permiso para esta acción.",
+      "404": "No encontramos lo que buscas.",
+      "409": "El registro cambió o la acción no es válida en este estado.",
+      "422": "Los datos no son válidos.",
+      "429": "Demasiadas solicitudes. Espera {seconds} s e inténtalo de nuevo.",
+      "server": "Algo falló de nuestro lado. Inténtalo en unos minutos.",
+      "network": "Sin conexión con el servidor. Revisa tu red.",
+      "other": "No se pudo completar la acción."
+    }
   }
 }

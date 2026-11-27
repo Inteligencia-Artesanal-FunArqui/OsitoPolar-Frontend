@@ -86,7 +86,7 @@ export default {
       try {
         // 1) Load all equipment for the map (independent)
         try {
-          const allEquipmentResponse = await httpInstance.get('/equipments');
+          const allEquipmentResponse = await httpInstance.get('/equipments', { params: { page: 1, pageSize: 200 } });
           this.allEquipment = allEquipmentResponse.data.map(item => new Equipment(item));
         } catch (error) {
           console.warn('⚠️ Could not load equipment list for map:', error.message);

@@ -3,24 +3,9 @@
     <h2>{{ $t('contact.followUs') }}</h2>
 
     <div class="social-grid">
-      <a href="https://facebook.com/coolfreeze" target="_blank" rel="noopener noreferrer" class="social-item facebook">
-        <i class="pi pi-facebook" aria-hidden="true"></i>
-        <span>Facebook</span>
-      </a>
-
-      <a href="https://twitter.com/coolfreeze" target="_blank" rel="noopener noreferrer" class="social-item twitter">
-        <i class="pi pi-twitter" aria-hidden="true"></i>
-        <span>Twitter</span>
-      </a>
-
-      <a href="https://linkedin.com/company/coolfreeze" target="_blank" rel="noopener noreferrer" class="social-item linkedin">
-        <i class="pi pi-linkedin" aria-hidden="true"></i>
-        <span>LinkedIn</span>
-      </a>
-
-      <a href="https://instagram.com/coolfreeze" target="_blank" rel="noopener noreferrer" class="social-item instagram">
-        <i class="pi pi-instagram" aria-hidden="true"></i>
-        <span>Instagram</span>
+      <a v-for="link in links" :key="link.url" :href="link.url" target="_blank" rel="noopener noreferrer" class="social-item" :class="link.key">
+        <i :class="`pi ${link.icon}`" aria-hidden="true"></i>
+        <span>{{ link.name }}</span>
       </a>
     </div>
 
@@ -28,8 +13,25 @@
 </template>
 
 <script>
+const KNOWN = ['facebook', 'twitter', 'linkedin', 'instagram'];
+const DEFAULTS = [
+  { name: 'Facebook', url: 'https://facebook.com/coolfreeze' }, { name: 'Twitter', url: 'https://twitter.com/coolfreeze' },
+  { name: 'LinkedIn', url: 'https://linkedin.com/company/coolfreeze' }, { name: 'Instagram', url: 'https://instagram.com/coolfreeze' }
+];
+
 export default {
-  name: 'social-links'
+  name: 'social-links',
+  // GET /contact social[] ({name, url}); the static defaults stay when the call fails or the list is empty
+  props: { social: { type: Array, default: null } },
+  computed: {
+    links() {
+      const list = this.social?.length ? this.social : DEFAULTS;
+      return list.map(({ name, url }) => {
+        const key = String(name).toLowerCase();
+        return { name, url, key: KNOWN.includes(key) ? key : 'other', icon: KNOWN.includes(key) ? `pi-${key}` : 'pi-link' };
+      });
+    }
+  }
 }
 </script>
 

@@ -1,4 +1,5 @@
 ﻿<script>
+import { problemMessage } from '../../shared/api-contract.js';
 /**
  * @component SignInPage
  * @description Page component for user authentication with store integration
@@ -93,7 +94,7 @@ export default {
         }, 1000);
       } catch (error) {
         // inline message next to the form (a toast would vanish before the user finds the field)
-        this.loginError = error.response?.data?.message || this.$t('signIn.failedInline');
+        this.loginError = error.response?.status === 401 ? this.$t('signIn.failedInline') : (error.response ? problemMessage(error, this.$t) : this.$t('signIn.failedInline'));
         this.shake();
         this.alarmOn = true;
         this.timers.push(setTimeout(() => { this.alarmOn = false; }, 1800));
@@ -143,7 +144,18 @@ export default {
       this.loading = true;
 
       try {
-        await authService.signUp(userData.username.trim(), userData.password);
+        const origin = window.location.origin;
+        const outcome = await authService.signUp({
+          ...userData,
+          successUrl: `${origin}/sign-in?registration=success`,
+          cancelUrl: `${origin}/sign-in?registration=cancelled`
+        });
+
+        // paid registration: Stripe collects the payment, the account is completed on return
+        if (outcome.kind === 'checkout') {
+          window.location.href = outcome.url;
+          return;
+        }
 
         // Show success toast
         this.$toast.add({
@@ -159,9 +171,7 @@ export default {
         }, 2000);
 
       } catch (error) {
-        const errorMessage = error.response?.data?.message ||
-            error.response?.data?.title ||
-            this.$t('auth.createFailedDetail');
+        const errorMessage = error.response ? problemMessage(error, this.$t) : this.$t('auth.createFailedDetail');
 
         this.$toast.add({
           severity: 'error',

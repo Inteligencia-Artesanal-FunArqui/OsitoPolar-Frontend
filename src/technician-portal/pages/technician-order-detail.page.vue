@@ -1,6 +1,8 @@
 <script>
+import { problemMessage } from '../../shared/api-contract.js';
 import { rollbackChecklistItem } from '../checklist.js';
 import service from '../services/technician-portal.service.js';
+import { canTransition } from '../../shared/status-transitions.js';
 import { formatWhen } from '../../shared/format.js';
 import { workOrderSteps } from '../../field-operations/work-order-steps.js';
 import { checklistProgress, criticalEquipment } from '../order-view.js';
@@ -14,6 +16,11 @@ export default {
   computed: {
     closed() { return CLOSED.includes(this.order?.status); },
     active() { return this.order?.status === 'in_progress'; },
+    // the UI only offers transitions the backend table allows
+    canStart() { return canTransition('workOrder', this.order?.status, 'in_progress') && this.order?.status === 'assigned'; },
+    canResume() { return canTransition('workOrder', this.order?.status, 'in_progress') && this.order?.status === 'on_hold'; },
+    canHold() { return this.active && canTransition('workOrder', this.order?.status, 'on_hold'); },
+    canFinish() { return this.active && canTransition('workOrder', this.order?.status, 'completed'); },
     progress() { return checklistProgress(this.order?.checklist); },
     pending() { return this.progress.total - this.progress.done; },
     timeline() { return workOrderSteps(this.order?.status); },
@@ -44,7 +51,7 @@ export default {
         return true;
       } catch (error) {
         rollback?.(); // undo the optimistic change locally first; the reload below only re-syncs
-        this.$toast.add({ severity: 'warn', summary: this.$t('technician.detail.updateFailed'), detail: error.response?.data?.message || error.message });
+        this.$toast.add({ severity: 'warn', summary: this.$t('technician.detail.updateFailed'), detail: problemMessage(error, this.$t) });
         await this.load(); // re-sync with the server version so the screen never lies
         return false;
       } finally { this.saving = false; }
@@ -158,7 +165,7 @@ export default {
         <pv-button v-if="!closed" :label="$t('technician.detail.saveNotes')" icon="pi pi-save" severity="secondary" class="tp-btn-block" :disabled="saving" @click="saveNotes" />
       </div>
 
-      <template v-if="active">
+      <template v-if="active && (canFinish || canHold)">
         <h2 class="tp-section-title">{{ $t('technician.detail.resolution') }}</h2>
         <div class="tp-card op-field">
           <textarea v-model="resolution" rows="3" :placeholder="$t('technician.detail.resolutionPlaceholder')" :aria-label="$t('technician.detail.resolution')"></textarea>
@@ -170,8 +177,8 @@ export default {
       </div>
 
       <div class="actions">
-        <pv-button v-if="order.status === 'assigned'" :label="$t('technician.detail.start')" icon="pi pi-play" class="tp-btn-block" :loading="saving" @click="start" />
-        <pv-button v-if="order.status === 'on_hold'" :label="$t('technician.detail.resume')" icon="pi pi-play" class="tp-btn-block" :loading="saving" @click="resume" />
+        <pv-button v-if="canStart" :label="$t('technician.detail.start')" icon="pi pi-play" class="tp-btn-block" :loading="saving" @click="start" />
+        <pv-button v-if="canResume" :label="$t('technician.detail.resume')" icon="pi pi-play" class="tp-btn-block" :loading="saving" @click="resume" />
         <template v-if="active">
           <p v-if="pending" class="hint" role="status"><i class="pi pi-info-circle" aria-hidden="true"></i> {{ $t('technician.detail.pendingHint', { n: pending }, pending) }}</p>
           <pv-button :label="$t('technician.detail.finish')" icon="pi pi-check" severity="success" class="tp-btn-block" :loading="saving" :disabled="pending > 0" @click="confirmFinish" />

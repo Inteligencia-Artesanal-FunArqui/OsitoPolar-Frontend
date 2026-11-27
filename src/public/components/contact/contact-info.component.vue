@@ -1,6 +1,13 @@
 ﻿<script>
 export default {
-  name: 'contact-info'
+  name: 'contact-info',
+  // GET /contact data; every field falls back to the static copy when the call fails or a field is empty
+  props: { contact: { type: Object, default: null } },
+  computed: {
+    phone() { return this.contact?.phone || '+51 987 654 321'; },
+    phoneHref() { return `tel:${this.phone.replace(/[^+\d]/g, '')}`; },
+    email() { return this.contact?.email || 'contacto@coolfreeze.com'; }
+  }
 }
 </script>
 <template>
@@ -11,7 +18,7 @@ export default {
       </div>
       <div class="content">
         <h3>{{ $t('contact.address') }}</h3>
-        <p>{{ $t('contact.addressValue') }}</p>
+        <p>{{ contact?.address || $t('contact.addressValue') }}</p>
       </div>
     </div>
 
@@ -22,7 +29,7 @@ export default {
       <div class="content">
         <h3>{{ $t('contact.phone') }}</h3>
         <p>
-          <a href="tel:+51987654321" class="contact-link">+51 987 654 321</a>
+          <a :href="phoneHref" class="contact-link">{{ phone }}</a>
         </p>
       </div>
     </div>
@@ -34,7 +41,7 @@ export default {
       <div class="content">
         <h3>{{ $t('contact.email') }}</h3>
         <p>
-          <a href="mailto:contacto@coolfreeze.com" class="contact-link">contacto@coolfreeze.com</a>
+          <a :href="`mailto:${email}`" class="contact-link">{{ email }}</a>
         </p>
       </div>
     </div>
@@ -45,8 +52,11 @@ export default {
       </div>
       <div class="content">
         <h3>{{ $t('contact.businessHours') }}</h3>
-        <p>{{ $t('contact.mondayToFriday') }}: 9:00 - 18:00</p>
-        <p>{{ $t('contact.saturday') }}: 9:00 - 13:00</p>
+        <p v-if="contact?.hours">{{ contact.hours }}</p>
+        <template v-else>
+          <p>{{ $t('contact.mondayToFriday') }}: 9:00 - 18:00</p>
+          <p>{{ $t('contact.saturday') }}: 9:00 - 13:00</p>
+        </template>
       </div>
     </div>
   </div>
