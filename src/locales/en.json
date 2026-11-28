@@ -1378,7 +1378,7 @@
     "fields": {
       "firstName": "First name",
       "lastName": "Last name",
-      "email": "Email (this is your username)",
+      "email": "Email",
       "companyName": "Company name",
       "taxId": "Tax ID",
       "street": "Street",

@@ -1378,7 +1378,7 @@
     "fields": {
       "firstName": "Nombre",
       "lastName": "Apellido",
-      "email": "Correo electrónico (será tu usuario)",
+      "email": "Correo electrónico",
       "companyName": "Nombre de la empresa",
       "taxId": "RUC o ID fiscal",
       "street": "Calle",

@@ -109,7 +109,7 @@ export default {
     <div class="field" @focusin="$emit('password-focus', true)" @focusout="$emit('password-focus', false)">
       <label for="password" class="field-label">{{ $t('auth.password') }}</label>
       <pv-password
-          id="password"
+          input-id="password"
           v-model="credentials.password"
           :placeholder="$t('auth.passwordPlaceholder')"
           class="w-full input-field"
