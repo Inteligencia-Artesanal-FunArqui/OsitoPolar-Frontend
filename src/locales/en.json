@@ -827,7 +827,10 @@
     "noCode": "no code",
     "validationError": "Validation error",
     "save": "Save",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "loadMore": "Load more",
+    "showingOf": "Showing {shown} of {total}",
+    "comingSoon": "Coming soon"
   },
   "nav": {
     "home": "Home",
@@ -922,7 +925,8 @@
       "normal": "Normal",
       "warning": "Warning",
       "critical": "Critical",
-      "idle": "Powered off"
+      "idle": "Powered off",
+      "unknown": "No data"
     }
   },
   "technician": {
@@ -1081,6 +1085,8 @@
     "home": "Home",
     "about": "About us",
     "sign-in": "Sign in",
+    "sign-up": "Create account",
+    "sign-up-complete": "Finish registration",
     "contact": "Contact",
     "profile": "My profile",
     "notifications": "Notifications",
@@ -1157,7 +1163,8 @@
       "critical": "Critical",
       "maintenance": "In maintenance",
       "offline": "Out of service",
-      "idle": "Powered off"
+      "idle": "Powered off",
+      "unknown": "No data"
     },
     "noReadings": "No readings for this unit yet.",
     "noHistory": "No daily averages for this unit yet.",
@@ -1189,7 +1196,11 @@
       "attention": "Critical",
       "attentionHint": "{critical} out of range, {offline} out of service, {warning} warning",
       "maintenance": "In maintenance",
-      "openRequests": "Open requests"
+      "openRequests": "Open requests",
+      "timeInRange": "Time in range (24 h)",
+      "timeInRangeHint": "Fleet average, only units with data",
+      "timeInRangeNone": "Not enough data",
+      "unknownUnits": "{n} unit without data | {n} units without data"
     }
   },
   "auth": {
@@ -1225,7 +1236,12 @@
     "createFailed": "Could not create the user",
     "createFailedDetail": "Failed to create the user. Please try again.",
     "demoHint": "Demo mode: use the sample account to sign in.",
-    "useDemo": "Use demo account"
+    "useDemo": "Use demo account",
+    "accountType": "Account type",
+    "typeOwner": "Owner",
+    "typeProvider": "Provider",
+    "plan": "Plan",
+    "plansError": "Could not load plans"
   },
   "notifications": {
     "title": "Notifications",
@@ -1322,6 +1338,131 @@
     "failedInline": "We could not sign you in. Check your username and password and try again.",
     "ositoLabel": "Osito, the OsitoPolar mascot"
   },
+  "signUp": {
+    "title": "Create your account",
+    "lead": "Pick your plan, pay securely with Stripe and start watching your cold equipment.",
+    "noAccount": "Don't have an account yet?",
+    "createLink": "Create account",
+    "haveAccount": "Already have an account?",
+    "signInLink": "Sign in",
+    "demoNote": "Demo mode: the payment is simulated and nothing is charged.",
+    "canceled": {
+      "title": "Payment cancelled",
+      "message": "Nothing was charged and your account doesn't exist yet. Your details are still here so you can pick up where you left off."
+    },
+    "type": {
+      "legend": "Account type",
+      "owner": {
+        "label": "Equipment owner",
+        "hint": "Monitor your cold rooms and refrigeration units."
+      },
+      "provider": {
+        "label": "Service company",
+        "hint": "Serve clients, technicians and work orders."
+      }
+    },
+    "plan": {
+      "legend": "Plan",
+      "paidNote": "Every plan is paid. You are charged on Stripe when you continue.",
+      "perMonth": "/ month",
+      "limitEquipment": "Up to {n} units",
+      "limitClients": "Up to {n} clients",
+      "unlimitedClients": "Unlimited clients",
+      "loading": "Loading plans...",
+      "loadError": "We couldn't load the plans",
+      "loadErrorHint": "Check your connection and try again.",
+      "retry": "Try again"
+    },
+    "details": "Your details",
+    "address": "Address",
+    "fields": {
+      "firstName": "First name",
+      "lastName": "Last name",
+      "email": "Email",
+      "companyName": "Company name",
+      "taxId": "Tax ID",
+      "street": "Street",
+      "number": "Number",
+      "city": "City",
+      "postalCode": "Postal code",
+      "country": "Country",
+      "planId": "Plan",
+      "terms": "Terms",
+      "accountType": "Account type"
+    },
+    "errors": {
+      "required": "Fill in \"{field}\".",
+      "email": "Enter a valid email, for example name@company.com.",
+      "taxId": "Use 8 to 15 letters, numbers or hyphens.",
+      "terms": "Accept the terms to continue.",
+      "plan": "Pick a plan to continue.",
+      "accountType": "Pick an account type."
+    },
+    "terms": "I accept the terms of service and that OsitoPolar processes my data to create my account.",
+    "summaryErrorOne": "Check {count} field before continuing.",
+    "summaryErrorMany": "Check {count} fields before continuing.",
+    "summary": "You will pay {price} today for the {plan} plan.",
+    "passwordLater": "You will choose your password right after paying. We never keep it in this form.",
+    "submit": "Continue to payment",
+    "submitting": "Opening payment...",
+    "checkoutFailedTitle": "We couldn't open the payment",
+    "checkoutFailedMessage": "Try again in a few seconds. Nothing was charged.",
+    "signInBanner": {
+      "title": "Account created",
+      "message": "Sign in with your email and the password you chose to get started."
+    },
+    "strength": {
+      "empty": "Type a password",
+      "weak": "Weak",
+      "fair": "Fair",
+      "good": "Good",
+      "strong": "Strong"
+    },
+    "complete": {
+      "title": "Payment received. Choose your password",
+      "lead": "Last step: protect your account with a password. Nothing is created until you confirm it.",
+      "detailsLost": "We couldn't recover your details after the payment. Fill them in to finish creating your account; your payment is already recorded.",
+      "password": "Password",
+      "confirm": "Confirm password",
+      "passwordHint": "At least 8 characters, with letters and numbers. Longer and mixed case is safer.",
+      "errors": {
+        "required": "Enter a password.",
+        "short": "Use at least 8 characters.",
+        "mix": "Mix letters and numbers.",
+        "mismatch": "The passwords don't match."
+      },
+      "submit": "Create my account",
+      "processing": {
+        "title": "Creating your account...",
+        "hint": "This takes a few seconds. Please keep this page open."
+      },
+      "success": {
+        "title": "Your account is ready!",
+        "leadOwner": "You can sign in and add your cold equipment.",
+        "leadProvider": "You can sign in and start serving your clients.",
+        "username": "Your username:",
+        "tempTitle": "Temporary password",
+        "tempMessage": "Save it now: we won't show it again.",
+        "copy": "Copy",
+        "copied": "Copied",
+        "twoFactorNote": "For security you will set up two-step verification with your authenticator app.",
+        "signIn": "Sign in",
+        "setupTwoFactor": "Set up two-step verification",
+        "toDashboard": "Go to my dashboard"
+      },
+      "failureTitle": "We couldn't create your account",
+      "failureAlert": "Creation failed",
+      "failureMessage": "Something went wrong creating your account. Please try again.",
+      "failureReassure": "Your payment is recorded: trying again won't charge you twice or duplicate your account.",
+      "retry": "Try again",
+      "contact": "Contact support",
+      "invalid": {
+        "title": "We couldn't find your payment",
+        "message": "This page opens when you come back from the payment. Start again to choose your plan.",
+        "back": "Back to create account"
+      }
+    }
+  },
   "contactForm": {
     "title": "Write to us",
     "intro": "Tell us what you need. Your email app will open with the message ready to send.",
@@ -1347,5 +1488,157 @@
     "who": "What we do",
     "whoText": "We bring equipment monitoring, service requests and technician work together in one place.",
     "cta": "Shall we talk?"
+  },
+  "errors": {
+    "sessionExpired": "Your session expired. Please sign in again.",
+    "conflictRefreshed": "Someone else changed this record. We refreshed the data.",
+    "http": {
+      "400": "Check the data and try again.",
+      "401": "Your session expired. Please sign in again.",
+      "402": "This action requires a payment. Continue to secure checkout.",
+      "403": "You are not allowed to do this.",
+      "404": "We could not find what you are looking for.",
+      "409": "The record changed or the action is not valid in this state.",
+      "422": "The data is not valid.",
+      "429": "Too many requests. Wait {seconds}s and try again.",
+      "429Generic": "Too many requests. Wait a moment and try again.",
+      "server": "Something failed on our side. Try again in a few minutes.",
+      "network": "No connection to the server. Check your network.",
+      "other": "The action could not be completed."
+    }
+  },
+  "ml": {
+    "reason": {
+      "noRecentTelemetry": "This unit has not sent recent telemetry.",
+      "notEnoughRecentTelemetry": "There is not enough recent telemetry yet.",
+      "noData": "There are no readings in the analysis window.",
+      "insufficientHistory": "Not enough reading history yet to compute this.",
+      "modelNotTrained": "The model has not been trained for this unit yet.",
+      "generic": "We cannot compute this right now."
+    },
+    "chart": {
+      "title": "Temperature and forecast",
+      "history": "History",
+      "forecast": "Forecast",
+      "band": "{pct}% confidence band",
+      "now": "Now",
+      "optimal": "Optimal range {min} to {max} °C",
+      "summary": "Temperature chart: {count} recent readings, a {hours} h forecast and {anomalies} anomalies.",
+      "summaryNoForecast": "Temperature chart: {count} recent readings and {anomalies} anomalies. No forecast available.",
+      "forecastTip": "Forecast {value} °C (between {lower} and {upper})",
+      "valueTip": "{value} °C",
+      "insufficientTitle": "No forecast yet",
+      "insufficientFallback": "We need more recent telemetry to project the temperature.",
+      "legend": "Chart legend",
+      "loading": "Computing forecast...",
+      "hoursAhead": "next {n} h"
+    },
+    "anomaly": {
+      "loading": "Loading anomalies…",
+      "title": "Anomalies",
+      "subtitle": "Last {days} days, newest first.",
+      "emptyTitle": "No anomalies in {days} days",
+      "emptyMessage": "The unit behaved as expected.",
+      "score": "Score {score}",
+      "acknowledged": "Reviewed",
+      "loadError": "We couldn't load the anomalies.",
+      "kind": {
+        "spike": "Temperature spike",
+        "change_point": "Behaviour change",
+        "drift": "Sustained drift",
+        "door_open": "Door open",
+        "other": "Anomaly"
+      },
+      "kindShort": {
+        "spike": "Spike",
+        "change_point": "Change",
+        "drift": "Drift",
+        "door_open": "Door",
+        "other": "Other"
+      },
+      "severity": {
+        "info": "Info",
+        "warning": "Warning",
+        "critical": "Critical"
+      },
+      "tooltip": "{kind} · {severity} · score {score} · {time}"
+    },
+    "risk": {
+      "title": "Maintenance risk",
+      "meter": "Maintenance risk",
+      "level": {
+        "low": "Low risk",
+        "moderate": "Moderate risk",
+        "high": "High risk",
+        "critical": "Critical risk"
+      },
+      "percent": "{pct}%",
+      "window": "Estimated window: about {n} days",
+      "factors": "Top factors",
+      "modelMl": "Model: ML",
+      "modelRules": "Model: Rules",
+      "modelTip": "Version {version} · trained {date}",
+      "modelTipNoDate": "Version {version}",
+      "modelTipRules": "Fixed rules, version {version}. There is no trained model for this unit.",
+      "insufficientTitle": "Not enough data yet",
+      "insufficientMessage": "Once the unit reports more readings we will compute its maintenance risk.",
+      "loadError": "We couldn't compute this unit's risk.",
+      "synthetic": "Model trained on simulated data; it improves with real history",
+      "loading": "Computing risk...",
+      "viewUnit": "View unit"
+    }
+  },
+  "twoFactor": {
+    "securityTitle": "Account security",
+    "statusOn": "Verification on",
+    "statusOff": "Verification off",
+    "loading": "Checking your account status…",
+    "offExplain": "With two-step verification we ask for a 6-digit code from your authenticator app on top of your password. It protects your account if someone learns your password.",
+    "onExplain": "When you sign in we will ask for the 6-digit code from your authenticator app.",
+    "enableAction": "Turn on two-step verification",
+    "enableConfirmAction": "Confirm and turn on",
+    "cancelSetup": "Cancel setup",
+    "retry": "Retry",
+    "enabledToast": "Two-step verification turned on",
+    "disabledToast": "Two-step verification turned off",
+    "disableAction": "Turn off verification",
+    "disableTitle": "Turn off two-step verification?",
+    "disableBody": "Your account will be protected by your password alone. Enter the current code from your authenticator app to confirm.",
+    "disableConfirmAction": "Turn off verification",
+    "disableKeep": "Keep it on",
+    "verifyTitle": "Two-step verification",
+    "verifySubtitle": "Hi, {name}. Enter the 6-digit code from your authenticator app.",
+    "setupTitle": "Set up two-step verification",
+    "setupSubtitle": "Your account needs a second step to sign in. You only do this once.",
+    "setupStep1": "Open your authenticator app (Google Authenticator, Authy, 1Password…) and add a new account.",
+    "setupStep2": "Scan the QR code, or type the key by hand. Then enter the 6-digit code the app shows.",
+    "qrAlt": "QR code to add OsitoPolar to your authenticator app",
+    "manualKeyIfNoScan": "Can't scan? Type this key into your app:",
+    "manualKeyOnly": "Type this key into your authenticator app:",
+    "copyKey": "Copy key",
+    "copied": "Key copied.",
+    "copyFailed": "Couldn't copy it. The key is selected: press Ctrl+C.",
+    "openInApp": "Open in my authenticator app",
+    "codeLabel": "Verification code",
+    "codeHint": "It is in your authenticator app and changes every 30 seconds.",
+    "confirmLabel": "Confirmation code",
+    "confirmHint": "Enter the first code the app shows to finish.",
+    "verifyAction": "Verify",
+    "confirmAction": "Confirm and sign in",
+    "back": "Back",
+    "demoHint": "Demo mode: any app works, the valid code is {code}.",
+    "errors": {
+      "invalid": "That code is not right. Check it is the OsitoPolar one and type it again: it changes every 30 seconds.",
+      "lockedTitle": "Too many failed attempts",
+      "locked": "For your security verification is temporarily locked. Wait for the countdown to finish.",
+      "retryIn": "You can try again in",
+      "unlocked": "You can try again now.",
+      "expired": "Verification expired. Sign in again.",
+      "network": "No connection to the server. Check your network and retry.",
+      "server": "Something went wrong on our side. Try again in a few minutes.",
+      "other": "We could not verify the code. Try again.",
+      "setupFailed": "We could not prepare the setup. Try again.",
+      "statusFailed": "We could not load the two-step verification status."
+    }
   }
 }

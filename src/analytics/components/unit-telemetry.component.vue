@@ -2,6 +2,7 @@
 import TemperatureGauge from "./temperature-gauge.component.vue";
 import TemperatureChart from "./temperature-chart.component.vue";
 import TemperatureHistory from "./temperature-history.component.vue";
+import ForecastChart from "./forecast-chart.component.vue";
 
 /**
  * @component unit-telemetry
@@ -10,12 +11,14 @@ import TemperatureHistory from "./temperature-history.component.vue";
  */
 export default {
   name: "unit-telemetry",
-  components: { TemperatureGauge, TemperatureChart, TemperatureHistory },
+  components: { TemperatureGauge, TemperatureChart, TemperatureHistory, ForecastChart },
   props: {
     equipment: { type: Object, required: true },
     readings: { type: Array, default: () => [] },
     dailyAverages: { type: Array, default: () => [] },
-    summariesAvailable: { type: Boolean, default: true }
+    summariesAvailable: { type: Boolean, default: true },
+    // { forecast, anomalies } from the ML endpoints: when given, the line chart also shows the forecast band and anomaly markers
+    ml: { type: Object, default: null }
   }
 };
 </script>
@@ -33,8 +36,15 @@ export default {
 
     <section class="op-card telemetry__line">
       <h3 class="telemetry__title">{{ $t('dashboard.temperatureOverTime') }}</h3>
+      <forecast-chart
+          v-if="ml && readings.length"
+          :readings="readings"
+          :forecast="ml.forecast"
+          :anomalies="ml.anomalies || []"
+          :min="equipment.optimalTemperatureMin"
+          :max="equipment.optimalTemperatureMax" />
       <temperature-chart
-          v-if="readings.length"
+          v-else-if="readings.length"
           :readings="readings"
           :min="equipment.optimalTemperatureMin"
           :max="equipment.optimalTemperatureMax" />

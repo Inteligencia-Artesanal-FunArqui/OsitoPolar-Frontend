@@ -28,6 +28,10 @@ Technicians are redirected to `/technician` (own shell: Mi jornada, Mis órdenes
 - Rental (no real backend, legacy db.json shapes): 6 catalog items with inline SVG images, per-item pricing tiers, rental requests. Checkout is **simulated**: the request is stored locally (draft, then submitted, stock is reserved); nothing is charged.
 - Contact: static page (CoolFreeze contact data); `GET /contact` mirrors it.
 
+## Shared contract with the real backend
+
+Demo and real mode call the same canonical routes (B3b): `/work-orders`, `/rental-equipment` (+ `/pricing`, `/request`, `/requests/mine`), `/service-requests?status=&page=&pageSize=`, `PATCH /notifications/read-all`, `/technician/me/*`, `GET /contact`. Lists answer `X-Total-Count`, readings answer `202 {status:'accepted', persisted:false}`, errors carry `{message}` (parsed like problem+json `detail`). Rental checkout is pay-first: `POST /rental-equipment/request` stores the request locally and answers a simulated `checkoutUrl` (`#payment-simulation`). The legacy json-server collections (`/rentalRequests` drafts, `/rentalEquipment`, `/workOrders`...) stay for the demo only. Configuration: `VITE_DEMO_MODE=true` enables the adapter, `VITE_API_BASE_URL` points the real build at the gateway (see README).
+
 ## Blocked on purpose
 
 Payments, Stripe checkout, plan changes, sign-up and external registration answer a clear "disabled in the demo" message (HTTP 403). Unknown routes reject locally with "Operación no incluida en la demostración"; the adapter never falls back to the network. Maps/geolocation are disabled.
@@ -47,6 +51,6 @@ Decisions where db.json, the backend and the frontend models disagree are commen
 ## Checks
 
 ```sh
-node --test src/demo/*.test.mjs   # adapter families, db.json coverage, validators
+node --test src/demo/*.test.mjs   # adapter families, db.json coverage, validators, B3b contract mappers
 npx vite build
 ```

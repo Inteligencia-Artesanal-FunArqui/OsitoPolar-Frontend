@@ -4,6 +4,7 @@ import { EquipmentService } from "../../equipment/services/equipment.service.js"
 import ServiceRequestDetailComponent from "../components/service-request/service-request-detail.component.vue";
 import RatingDialog from "../components/rating/rating-dialog.component.vue";
 import { formatDateTime, formatWhen } from "../../shared/format.js";
+import { totalCount, mergeById, handledGlobally } from "../../shared/api-contract.js";
 
 const GROUPS = {
   all: null,
@@ -22,6 +23,9 @@ export default {
   data() {
     return {
       serviceRequests: [],
+      total: 0,
+      page: 1,
+      loadingMore: false,
       equipmentList: [],
       serviceRequestService: null,
       equipmentService: null,
@@ -58,9 +62,11 @@ export default {
 
       try {
         const [requestsResponse, equipmentResponse] = await Promise.all([
-          this.serviceRequestService.getAll(),
+          this.serviceRequestService.getAll({ page: 1, pageSize: 50 }),
           this.equipmentService.getAllEquipments()
         ]);
+        this.page = 1;
+        this.total = totalCount(requestsResponse.headers, (requestsResponse.data || []).length);
 
         // newest first: the API returns insertion order
         this.serviceRequests = this.serviceRequestService.mapServiceRequests(requestsResponse.data || [])
@@ -72,6 +78,23 @@ export default {
         this.hasError = true;
         this.errorMessage = this.$t('service.error');
         this.loading = false;
+      }
+    },
+
+    async loadMore() {
+      if (this.loadingMore) return;
+      this.loadingMore = true;
+      try {
+        const response = await this.serviceRequestService.getAll({ page: this.page + 1, pageSize: 50 });
+        this.page += 1;
+        this.total = totalCount(response.headers, this.total);
+        this.serviceRequests = mergeById(this.serviceRequests, this.serviceRequestService.mapServiceRequests(response.data || []))
+            .sort((a, b) => String(b.requestTime).localeCompare(String(a.requestTime)));
+      } catch (error) {
+        console.warn('Error loading more requests:', error);
+        this.$toast.add({ severity: 'error', summary: this.$t('common.error'), detail: this.$t('service.error'), life: 4000 });
+      } finally {
+        this.loadingMore = false;
       }
     },
 
@@ -134,6 +157,7 @@ export default {
         this.loadRequests();
       } catch (error) {
         console.error('Error cancelling request:', error);
+        if (handledGlobally(error)) return; // the shell already toasted and refreshed the page
         this.$toast.add({
           severity: 'error',
           summary: this.$t('common.error'),
@@ -230,6 +254,7 @@ export default {
           </div>
         </li>
       </transition-group>
+      <op-load-more :shown="serviceRequests.length" :total="total" :loading="loadingMore" @more="loadMore" />
     </template>
 
     <ServiceRequestDetailModal

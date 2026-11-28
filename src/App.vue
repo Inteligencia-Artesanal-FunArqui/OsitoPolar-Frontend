@@ -6,14 +6,32 @@
 import Navbar from "./public/components/navbar.component.vue";
 import FooterComponent from "./public/components/footer-content.component.vue";
 import { dismissToast, toastIdFromClose, toastHistory } from "./shared/toast-gate.js";
+import { problemMessage } from "./shared/api-contract.js";
+import { useAuthStore } from "./iam/store/auth.store.js";
 
 export default {
   name: 'App',
   components: { Navbar, FooterComponent },
   // the technician portal and the signed-out goodbye ship their own shell, so the owner/provider chrome stays out of its way
-  data() { return { hasViewTransitions: typeof document.startViewTransition === 'function' }; },
+  data() { return { hasViewTransitions: typeof document.startViewTransition === 'function', refreshKey: 0 }; },
+  mounted() { window.addEventListener('api-problem', this.onApiProblem); },
+  beforeUnmount() { window.removeEventListener('api-problem', this.onApiProblem); },
   computed: { ownShell() { return this.$route.meta?.role === 'technician' || this.$route.meta?.bare === true; } },
   methods: {
+    // cross-cutting reactions to failed requests (interceptor in shared/http.instance.js)
+    onApiProblem({ detail: { action, error } }) {
+      if (action === 'sign-out') {
+        const redirect = this.$route.fullPath;
+        useAuthStore().signOut();
+        this.$toast.add({ severity: 'warn', summary: this.$t('errors.sessionExpired'), life: 6000 });
+        if (this.$route.name !== 'sign-in') this.$router.push({ path: '/sign-in', query: redirect && redirect !== '/' ? { redirect } : {} });
+      } else if (action === 'refetch') {
+        this.$toast.add({ severity: 'warn', summary: this.$t('common.warning'), detail: problemMessage(error, this.$t), life: 6000 });
+        this.refreshKey++; // remount the routed page so it reloads the fresh state
+      } else if (action === 'retry-after') {
+        this.$toast.add({ severity: 'warn', summary: this.$t('common.warning'), detail: problemMessage(error, this.$t), life: 6000 });
+      }
+    },
     // frees a sticky-toast slot when the user closes one
     onToastClose(event) { const id = toastIdFromClose(event); if (id !== null) toastHistory.list = dismissToast(toastHistory.list, id); }
   }
@@ -22,7 +40,7 @@ export default {
 
 <template>
   <router-view v-if="ownShell" v-slot="{ Component }">
-    <transition name="op-route" :css="!hasViewTransitions"><component :is="Component" /></transition>
+    <transition name="op-route" :css="!hasViewTransitions"><component :is="Component" :key="refreshKey" /></transition>
   </router-view>
 
   <template v-else>
@@ -32,7 +50,7 @@ export default {
     <div class="container">
       <!-- remount when only a param changes (e.g. /equipment/6/analytics -> /equipment/9/analytics) -->
       <router-view v-slot="{ Component }">
-        <transition name="op-route" :css="!hasViewTransitions"><component :is="Component" :key="$route.path" /></transition>
+        <transition name="op-route" :css="!hasViewTransitions"><component :is="Component" :key="`${$route.path}:${refreshKey}`" /></transition>
       </router-view>
     </div>
   </main>

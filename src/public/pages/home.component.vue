@@ -110,8 +110,9 @@ export default {
           <h1>{{ $t('home.hero.title') }}</h1>
           <p class="hero__lead">{{ $t('home.hero.lead') }}</p>
           <div class="cta-row">
-            <pv-button :label="$t('nav.signIn')" icon="pi pi-sign-in" size="large" @click="$router.push('/sign-in')" />
-            <pv-button :label="$t('home.hero.sales')" icon="pi pi-envelope" size="large" severity="secondary" @click="$router.push('/contact')" />
+            <pv-button :label="$t('signUp.createLink')" icon="pi pi-user-plus" size="large" @click="$router.push('/sign-up')" />
+            <pv-button :label="$t('nav.signIn')" icon="pi pi-sign-in" size="large" severity="secondary" @click="$router.push('/sign-in')" />
+            <pv-button :label="$t('home.hero.sales')" icon="pi pi-envelope" size="large" severity="secondary" text @click="$router.push('/contact')" />
           </div>
           <p v-if="isDemo" class="hero__demo">
             <i class="pi pi-info-circle" aria-hidden="true"></i>
@@ -183,8 +184,9 @@ export default {
           <p>{{ $t('home.closing.text') }}</p>
         </div>
         <div class="cta-row">
-          <pv-button :label="$t('nav.signIn')" icon="pi pi-sign-in" @click="$router.push('/sign-in')" />
-          <pv-button :label="$t('home.hero.sales')" severity="secondary" @click="$router.push('/contact')" />
+          <pv-button :label="$t('signUp.createLink')" icon="pi pi-user-plus" @click="$router.push('/sign-up')" />
+          <pv-button :label="$t('nav.signIn')" icon="pi pi-sign-in" severity="secondary" @click="$router.push('/sign-in')" />
+          <pv-button :label="$t('home.hero.sales')" severity="secondary" text @click="$router.push('/contact')" />
         </div>
       </section>
     </template>

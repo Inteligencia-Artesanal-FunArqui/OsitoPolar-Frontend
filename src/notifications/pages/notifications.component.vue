@@ -4,7 +4,8 @@ import NotificationList from '../components/notification-list.component.vue';
 import { setUnread, refreshUnread } from '../unread.js';
 import authService from '../../iam/services/auth.service.js';
 import { resolveUserId } from '../../shared/user-id.js';
-import { markAllFeedback } from '../inbox.js';
+import { markAllFeedback, unreadStillPending } from '../inbox.js';
+import { mergeById } from '../../shared/api-contract.js';
 
 /**
  * @component notifications-page
@@ -20,6 +21,9 @@ export default {
       userId: resolveUserId(authService.getCurrentUser()),
       service: null,
       loading: false,
+      loadingMore: false,
+      total: 0,
+      page: 1,
       hasError: false,
       markingAll: false,
       partialFail: false
@@ -40,13 +44,31 @@ export default {
       this.loading = true;
       this.hasError = false;
       try {
-        this.notifications = await this.service.getAllForUser(this.userId);
-        setUnread(this.unreadCount);
+        this.page = 1;
+        const { items, total } = await this.service.getPage({ page: 1 });
+        this.notifications = items;
+        this.total = total;
+        refreshUnread(this.service, this.userId); // the server count also covers unloaded pages
       } catch (error) {
-        console.error('Error loading notifications:', error);
+        console.warn('Error loading notifications:', error);
         this.hasError = true;
       } finally {
         this.loading = false;
+      }
+    },
+    async loadMore() {
+      if (this.loadingMore) return;
+      this.loadingMore = true;
+      try {
+        const { items, total } = await this.service.getPage({ page: this.page + 1 });
+        this.page += 1;
+        this.notifications = mergeById(this.notifications, items);
+        this.total = total;
+      } catch (error) {
+        console.warn('Error loading more notifications:', error);
+        this.$toast.add({ severity: 'error', summary: this.$t('common.error'), detail: this.$t('notifications.errorLoading'), life: 4000 });
+      } finally {
+        this.loadingMore = false;
       }
     },
     async markAllRead() {
@@ -55,21 +77,26 @@ export default {
       if (!ids.length) return;
       this.markingAll = true;
       this.partialFail = false;
-      let failed = ids.length;
+      let ok = false;
       try {
-        ({ failed } = await this.service.markAllAsRead(ids));
+        ({ ok } = await this.service.markAllAsRead());
       } catch (error) {
         console.error('Error marking all as read:', error);
       }
+      let unreadLeft = ids.length; // what we knew was unread; replaced by the reloaded truth below
       // reload either way so the list and the bell tell the truth after a partial failure
       try {
-        this.notifications = await this.service.getAllForUser(this.userId);
-        setUnread(this.unreadCount);
+        this.page = 1;
+        const reloaded = await this.service.getPage({ page: 1 });
+        this.notifications = reloaded.items;
+        this.total = reloaded.total;
+        unreadLeft = reloaded.items.filter(i => i.isUnread()).length;
+        refreshUnread(this.service, this.userId); // the server count also covers unloaded pages
       } catch (error) {
-        console.error('Error reloading notifications:', error);
+        console.warn('Error reloading notifications:', error);
         refreshUnread(this.service, this.userId);
       }
-      const fb = markAllFeedback(failed);
+      const fb = markAllFeedback(unreadStillPending(ok, unreadLeft));
       this.partialFail = fb.partial;
       this.$toast.add({ severity: fb.severity, summary: fb.partial ? this.$t(fb.key, { count: fb.count }, fb.count) : this.$t(fb.key), life: fb.partial ? 6000 : 3000 });
       this.markingAll = false;
@@ -78,7 +105,7 @@ export default {
       try {
         const updated = await this.service.markAsRead(id);
         this.notifications = this.notifications.map(n => (n.id === id ? updated : n));
-        setUnread(this.unreadCount);
+        refreshUnread(this.service, this.userId); // the server count also covers unloaded pages
       } catch (error) {
         console.error('Error marking notification as read:', error);
         this.$toast.add({ severity: 'error', summary: this.$t('common.error'), detail: this.$t('notifications.markError'), life: 4000 });
@@ -119,6 +146,7 @@ export default {
         :notifications="notifications"
         @read="markRead"
     />
+    <op-load-more v-if="!loading && !hasError" :shown="notifications.length" :total="total" :loading="loadingMore" @more="loadMore" />
   </div>
 </template>
 

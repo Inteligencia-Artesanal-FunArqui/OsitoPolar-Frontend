@@ -149,6 +149,11 @@ export default {
       this.$router.push({ name: 'sign-in' });
     },
 
+    goToSignUp() {
+      this.mobileMenuOpen = false;
+      this.$router.push({ name: 'sign-up' });
+    },
+
     handleSignOut() {
       this.mobileMenuOpen = false;
       this.$confirm.require({
@@ -248,6 +253,12 @@ export default {
 
           <template v-if="!isAuthenticated">
             <pv-button
+                :label="$t('signUp.createLink')"
+                icon="pi pi-user-plus"
+                severity="secondary"
+                size="small"
+                @click="goToSignUp" />
+            <pv-button
                 :label="$t('nav.signIn')"
                 icon="pi pi-sign-in"
                 class="sign-in-button"
@@ -338,6 +349,12 @@ export default {
 
           <div class="mobile-section">
             <template v-if="!isAuthenticated">
+              <pv-button
+                  icon="pi pi-user-plus"
+                  :label="$t('signUp.createLink')"
+                  severity="secondary"
+                  class="mobile-action-button"
+                  @click="goToSignUp" />
               <pv-button
                   icon="pi pi-sign-in"
                   :label="$t('nav.signIn')"

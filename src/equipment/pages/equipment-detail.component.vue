@@ -5,6 +5,7 @@ import EquipmentInfoCard from "../components/equipment-info-card.component.vue";
 import EquipmentControlPanel from "../components/equipment-control-panel.component.vue";
 import EquipmentFormComponent from "../components/equipment-form.component.vue";
 import UnitAlert from "../components/unit-alert.component.vue";
+import UnitMlSection from "../../analytics/components/unit-ml-section.component.vue";
 
 export default {
   name: "equipment-detail",
@@ -12,7 +13,8 @@ export default {
     EquipmentInfoCard,
     EquipmentControlPanel,
     EquipmentFormComponent,
-    UnitAlert
+    UnitAlert,
+    UnitMlSection
   },
   data() {
     return {
@@ -142,10 +144,10 @@ export default {
       if (!this.equipment || this.isNewEquipment) return;
 
       try {
-        await this.equipmentService.updateEquipmentOperations(this.equipment.id, {
+        const updated = await this.equipmentService.updateEquipmentOperations(this.equipment.id, {
           setTemperature: newTemperature
         });
-        this.equipment.setTemperature = newTemperature;
+        this.equipment.setTemperature = updated?.setTemperature ?? newTemperature;
       } catch (error) {
         console.error('Error updating temperature:', error);
         this.$toast.add({ severity: 'error', summary: this.$t('common.error'), detail: this.$t('equipment.control.updateError'), life: 4000 });
@@ -156,10 +158,11 @@ export default {
       if (!this.equipment || this.isNewEquipment) return;
 
       try {
-        await this.equipmentService.updateEquipmentOperations(this.equipment.id, {
+        const updated = await this.equipmentService.updateEquipmentOperations(this.equipment.id, {
           isPoweredOn: newPowerState
         });
-        this.equipment.isPoweredOn = newPowerState;
+        // trust what the server stored, not what we asked for
+        this.equipment.isPoweredOn = updated?.isPoweredOn ?? newPowerState;
       } catch (error) {
         console.error('Error toggling power:', error);
         this.$toast.add({ severity: 'error', summary: this.$t('common.error'), detail: this.$t('equipment.control.updateError'), life: 4000 });
@@ -223,6 +226,7 @@ export default {
             />
           </div>
         </div>
+        <unit-ml-section class="detail-ml" :equipment="equipment" />
       </div>
     </div>
   </div>
@@ -232,6 +236,7 @@ export default {
 .form-view { max-width: 900px; margin: 0 auto; }
 
 .detail-alert { margin-bottom: var(--op-space-5); }
+.detail-ml { margin-top: var(--op-space-5); }
 
 .detail-view .content-grid {
   display: grid;

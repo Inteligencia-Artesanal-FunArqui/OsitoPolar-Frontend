@@ -1,4 +1,5 @@
 <script>
+import { problemMessage, totalCount, mergeById } from '../../shared/api-contract.js';
 import { TechnicianService } from "../services/technician.service.js";
 import TechnicianDetailComponent from "../components/technician-detail.component.vue";
 import TechnicianFormDialog from "../components/technician-form-dialog.component.vue";
@@ -13,6 +14,9 @@ export default {
   data() {
     return {
       technicians: [],
+      total: 0,
+      page: 1,
+      loadingMore: false,
       technicianService: null,
       loading: true,
       hasError: false,
@@ -29,14 +33,32 @@ export default {
       this.hasError = false;
 
       try {
-        const response = await this.technicianService.getAll();
+        const response = await this.technicianService.getAll({ page: 1, pageSize: 50 });
         this.technicians = response.data.map(item => new Technician(item));
+        this.page = 1;
+        this.total = totalCount(response.headers, this.technicians.length);
         this.loading = false;
       } catch (error) {
         console.error("Error loading technicians:", error);
         this.hasError = true;
         this.errorMessage = this.$t('common.errorLoadingData');
         this.loading = false;
+      }
+    },
+
+    async loadMore() {
+      if (this.loadingMore) return;
+      this.loadingMore = true;
+      try {
+        const response = await this.technicianService.getAll({ page: this.page + 1, pageSize: 50 });
+        this.page += 1;
+        this.total = totalCount(response.headers, this.total);
+        this.technicians = mergeById(this.technicians, response.data.map(item => new Technician(item)));
+      } catch (error) {
+        console.warn('Error loading more technicians:', error);
+        this.$toast.add({ severity: 'error', summary: this.$t('common.error'), detail: this.$t('common.errorLoadingData'), life: 4000 });
+      } finally {
+        this.loadingMore = false;
       }
     },
 
@@ -64,7 +86,7 @@ export default {
             this.technicians = this.technicians.filter(t => t.id !== technician.id);
             this.$toast.add({ severity: 'success', summary: this.$t('technicians.deletedTitle'), detail: this.$t('technicians.deletedDetail', { name: technician.name }), life: 3500 });
           } catch (error) {
-            this.$toast.add({ severity: 'error', summary: this.$t('common.error'), detail: error.response?.data?.message || this.$t('technicians.deleteError'), life: 5000 });
+            this.$toast.add({ severity: 'error', summary: this.$t('common.error'), detail: problemMessage(error, this.$t), life: 5000 });
           }
         }
       });
@@ -125,6 +147,7 @@ export default {
         </div>
       </li>
     </transition-group>
+    <op-load-more v-if="!loading && !hasError" :shown="technicians.length" :total="total" :loading="loadingMore" @more="loadMore" />
 
     <TechnicianFormDialog
         v-model:visible="showFormDialog"

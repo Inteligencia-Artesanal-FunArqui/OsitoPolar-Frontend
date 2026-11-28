@@ -1,4 +1,5 @@
 <script>
+import { totalCount } from "../../shared/api-contract.js";
 import { ServiceRequestService } from '../services/service-request.service';
 import { EquipmentService } from '../../equipment/services/equipment.service';
 import { TechnicianService } from '../../field-operations/services/technician.service';
@@ -22,6 +23,9 @@ export default {
   data() {
     return {
       serviceRequests: [],
+      total: 0,
+      page: 1,
+      loadingMore: false,
       equipmentList: [],
       technicians: [],
       serviceRequestService: null,
@@ -55,10 +59,12 @@ export default {
       this.hasError = false;
       try {
         const [requestsResponse, equipmentResponse, techniciansResponse] = await Promise.all([
-          this.serviceRequestService.getAll(),
+          this.serviceRequestService.getAll({ page: 1, pageSize: 50 }),
           this.equipmentService.getAllEquipments(),
-          this.technicianService.getAll()
+          this.technicianService.getAll({ pageSize: 200 })
         ]);
+        this.page = 1;
+        this.total = totalCount(requestsResponse.headers, requestsResponse.data.length);
 
         this.serviceRequests = this.serviceRequestService.mapServiceRequests(requestsResponse.data)
             .sort((a, b) => String(b.requestTime).localeCompare(String(a.requestTime))); // newest first
@@ -71,6 +77,22 @@ export default {
         this.hasError = true;
         this.errorMessage = this.$t('service.loadError');
         this.loading = false;
+      }
+    },
+    async loadMore() {
+      if (this.loadingMore) return;
+      this.loadingMore = true;
+      try {
+        const response = await this.serviceRequestService.getAll({ page: this.page + 1, pageSize: 50 });
+        this.page += 1;
+        this.total = totalCount(response.headers, this.total);
+        this.serviceRequests = [...this.serviceRequests, ...this.serviceRequestService.mapServiceRequests(response.data)]
+            .sort((a, b) => String(b.requestTime).localeCompare(String(a.requestTime)));
+      } catch (error) {
+        console.warn('Error loading more requests:', error);
+        this.$toast.add({ severity: 'error', summary: this.$t('common.error'), detail: this.$t('service.loadError'), life: 4000 });
+      } finally {
+        this.loadingMore = false;
       }
     },
     getEquipmentDisplay(equipmentId) {
@@ -133,6 +155,7 @@ export default {
             @view-detail="viewRequestDetail"
         />
       </ul>
+      <op-load-more :shown="serviceRequests.length" :total="total" :loading="loadingMore" @more="loadMore" />
     </template>
 
     <ServiceRequestDetailModal

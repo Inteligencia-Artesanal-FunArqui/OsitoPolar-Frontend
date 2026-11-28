@@ -1,5 +1,7 @@
 import httpInstance from '../../shared/http.instance.js';
 import authService from '../../iam/services/auth.service.js';
+import { technicianPortalPaths as paths, checklistPatch } from './portal.mapper.js';
+import { workOrderFromApi } from '../../field-operations/services/work-order.mapper.js';
 
 /**
  * @class TechnicianPortalService
@@ -7,13 +9,11 @@ import authService from '../../iam/services/auth.service.js';
  * so there are no ids in these URLs (lowkey the nicest part of the contract).
  */
 class TechnicianPortalService {
-    constructor() { this._base = '/technician/me'; }
-
-    getDashboard() { return httpInstance.get(`${this._base}/dashboard`).then(r => r.data); }
+    getDashboard() { return httpInstance.get(paths.dashboard).then(r => r.data); }
 
     /** @param {string} [status] work order status, or 'all' / empty for everything */
     getWorkOrders(status = '') {
-        return httpInstance.get(`${this._base}/work-orders`, { params: status && status !== 'all' ? { status } : {} }).then(r => r.data);
+        return httpInstance.get(paths.workOrders, { params: status && status !== 'all' ? { status } : {} }).then(r => r.data.map(workOrderFromApi));
     }
 
     /** The list endpoint is tiny, so the detail page just picks its order from it. */
@@ -23,11 +23,14 @@ class TechnicianPortalService {
     }
 
     /** @param {{status?: string, technicianNotes?: string, resolutionDetails?: string, checklist?: {id: string, done: boolean}[]}} payload */
-    updateWorkOrder(id, payload) { return httpInstance.patch(`${this._base}/work-orders/${id}`, payload).then(r => r.data); }
+    updateWorkOrder(id, payload) {
+        const body = payload.checklist ? { ...payload, checklist: checklistPatch(payload.checklist) } : payload;
+        return httpInstance.patch(`${paths.workOrders}/${id}`, body).then(r => workOrderFromApi(r.data));
+    }
 
-    getEquipment() { return httpInstance.get(`${this._base}/equipment`).then(r => r.data); }
-    getInventory() { return httpInstance.get(`${this._base}/inventory`).then(r => r.data); }
-    getHistory() { return httpInstance.get(`${this._base}/history`).then(r => r.data); }
+    getEquipment() { return httpInstance.get(paths.equipment).then(r => r.data); }
+    getInventory() { return httpInstance.get(paths.inventory).then(r => r.data); }
+    getHistory() { return httpInstance.get(paths.history).then(r => r.data); }
 
     /** GET /users/{id}: technician-shaped profile. */
     getProfile() {
