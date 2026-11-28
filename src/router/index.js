@@ -7,7 +7,7 @@ import { createRouter, createWebHistory } from "vue-router";
 import { nextTick } from "vue";
 import authService from "../iam/services/auth.service.js";
 import i18n from "../i18n.js";
-import { roleRedirect, signedOutRedirect } from "./role-guard.js";
+import { roleRedirect, anonymousOnlyRedirect } from "./role-guard.js";
 
 /**
  * @description Lazy-loaded component imports for route configuration
@@ -18,6 +18,8 @@ const AboutComponent           = () => import('../public/pages/about.component.v
 const DashboardComponent       = () => import('../analytics/pages/dashboard.component.vue');
 const EquipmentListComponent   = () => import('../equipment/pages/equipment-list.component.vue');
 const SignInPage              = () => import('../iam/pages/sign-in.page.vue');
+const SignUpPage              = () => import('../iam/pages/sign-up.page.vue');
+const SignUpCompletePage      = () => import('../iam/pages/sign-up-complete.page.vue');
 const ProfilePage             = () => import('../iam/pages/profile.page.vue');
 const EquipmentDetailComponent = () => import('../equipment/pages/equipment-detail.component.vue');
 const EquipmentFormComponent   = () => import('../equipment/pages/equipment-form.page.vue');
@@ -71,6 +73,19 @@ const routes = [
         name: 'sign-in',
         component: SignInPage,
         meta: { title: 'Sign In', requiresAuth: false }
+    },
+    {
+        // paid self-service registration: pick account + plan, pay on Stripe, come back to /sign-up/complete
+        path: '/sign-up',
+        name: 'sign-up',
+        component: SignUpPage,
+        meta: { title: 'Create account', requiresAuth: false }
+    },
+    {
+        path: '/sign-up/complete',
+        name: 'sign-up-complete',
+        component: SignUpCompletePage,
+        meta: { title: 'Finish registration', requiresAuth: false }
     },
     {
         // goodbye screen after signing out (public, bare shell)
@@ -258,9 +273,10 @@ router.beforeEach((to, from, next) => {
     const isAuthenticated = authService.isAuthenticated();
     const requiresAuth = to.meta.requiresAuth === true;
 
-    // goodbye screen is for anonymous visitors only; a signed-in user goes straight home
-    if (to.name === 'signed-out' && signedOutRedirect(isAuthenticated, authService.getCurrentUser()?.userType)) {
-        next(signedOutRedirect(isAuthenticated, authService.getCurrentUser()?.userType));
+    // goodbye screen and paid sign-up are for anonymous visitors only; a signed-in user goes straight home
+    const visitorOnly = anonymousOnlyRedirect(to.name, isAuthenticated, authService.getCurrentUser()?.userType);
+    if (visitorOnly) {
+        next(visitorOnly);
     }
     // If route requires auth and user is not authenticated
     else if (requiresAuth && !isAuthenticated) {

@@ -1,6 +1,7 @@
 import httpInstance from "../../shared/http.instance.js";
 import { AuthResponse } from '../models/auth-response.entity';
-import { signUpPayload, signUpOutcome } from './auth.mapper.js';
+import { idempotencyConfig, newIdempotencyKey } from '../../shared/api-contract.js';
+import { registrationCheckoutPayload, checkoutOutcome, completeRegistrationPayload, completeRegistrationOutcome } from './registration.mapper.js';
 import { classifySignIn, verifyPayload, setupInfo, statusInfo } from './two-factor.flow.js';
 
 const authStorageKey = key => import.meta.env.VITE_DEMO_MODE === 'true'
@@ -79,13 +80,24 @@ class AuthService {
     }
 
     /**
-     * Sign up: registration is paid, so the backend answers with a Stripe checkout URL.
-     * @param {{username: string, password: string, planId: number|string, userType: 'Owner'|'Provider', successUrl: string, cancelUrl: string}} data
-     * @returns {Promise<{kind: 'checkout', url: string}|{kind: 'created'}>}
+     * Registration step 1: the chosen plan starts a Stripe checkout; nothing is created until it is paid.
+     * @returns {Promise<{kind: 'checkout', url: string, sessionId?: string}|{kind: 'invalid'}>}
      */
-    async signUp(data) {
-        const response = await httpInstance.post(`${this._authEndpoint}/sign-up`, signUpPayload(data));
-        return signUpOutcome(response.data);
+    async createRegistrationCheckout({ planId, userType, origin = window.location.origin }) {
+        const response = await httpInstance.post(`${this._authEndpoint}/create-registration-checkout`, registrationCheckoutPayload({ planId, userType, origin }));
+        return checkoutOutcome(response.data);
+    }
+
+    /**
+     * Registration step 2, after paying: the backend creates the user + profile (idempotent per Stripe session, so the
+     * same Idempotency-Key makes a retry replay instead of duplicating). A returned token signs the user in.
+     * @returns {Promise<{kind: 'session', session: AuthResponse}|{kind: 'created', username: string, userType: string, temporaryPassword: string}|{kind: 'invalid'}>}
+     */
+    async completeRegistration({ sessionId, account, password }, idempotencyKey = newIdempotencyKey()) {
+        const response = await httpInstance.post(`${this._authEndpoint}/complete-registration`,
+            completeRegistrationPayload({ sessionId, account, password }), idempotencyConfig(idempotencyKey));
+        const outcome = completeRegistrationOutcome(response.data);
+        return outcome.kind === 'session' ? { kind: 'session', session: this._completeSession(outcome.session) } : outcome;
     }
 
     /**

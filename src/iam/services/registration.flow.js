@@ -15,11 +15,14 @@ const DRAFT_KEY = 'op-signup-draft';
 const KEY_PREFIX = 'op-signup-key:';
 const DONE_PREFIX = 'op-signup-done:';
 
-/** field -> error code ('required' | 'email' | 'plan' | 'taxId' | 'terms' | 'accountType'); {} when valid. */
-export function validateAccount(form = {}) {
+/**
+ * field -> error code ('required' | 'email' | 'plan' | 'taxId' | 'terms' | 'accountType'); {} when valid.
+ * `plan`/`terms` can be skipped for the paid-but-draft-lost recovery, where the plan is already known to the backend.
+ */
+export function validateAccount(form = {}, { plan = true, terms = true } = {}) {
   const errors = {};
   if (!TYPES.includes(form.accountType)) errors.accountType = 'accountType';
-  if (!Number.isInteger(Number(form.planId)) || Number(form.planId) <= 0 || form.planId === null || form.planId === '') errors.planId = 'plan';
+  if (plan && (form.planId === null || form.planId === '' || !Number.isInteger(Number(form.planId)) || Number(form.planId) <= 0)) errors.planId = 'plan';
   for (const f of ['firstName', 'lastName']) if (blank(form[f])) errors[f] = 'required';
   if (blank(form.email)) errors.email = 'required'; else if (!EMAIL.test(String(form.email).trim())) errors.email = 'email';
   if (form.accountType === 'Provider') {
@@ -27,7 +30,7 @@ export function validateAccount(form = {}) {
     if (blank(form.taxId)) errors.taxId = 'required'; else if (!TAX_ID.test(String(form.taxId).trim())) errors.taxId = 'taxId';
   }
   for (const f of ADDRESS) if (blank(form[f])) errors[f] = 'required';
-  if (form.terms !== true) errors.terms = 'terms';
+  if (terms && form.terms !== true) errors.terms = 'terms';
   return errors;
 }
 

@@ -1085,6 +1085,8 @@
     "home": "Inicio",
     "about": "Nosotros",
     "sign-in": "Iniciar sesión",
+    "sign-up": "Crear cuenta",
+    "sign-up-complete": "Terminar registro",
     "contact": "Contacto",
     "profile": "Mi perfil",
     "notifications": "Notificaciones",
@@ -1335,6 +1337,131 @@
   "signIn": {
     "failedInline": "No pudimos iniciar sesión. Revisa tu usuario y contraseña e inténtalo de nuevo.",
     "ositoLabel": "Osito, la mascota de OsitoPolar"
+  },
+  "signUp": {
+    "title": "Crea tu cuenta",
+    "lead": "Elige tu plan, paga de forma segura con Stripe y empieza a vigilar tus equipos de frío.",
+    "noAccount": "¿Aún no tienes cuenta?",
+    "createLink": "Crear cuenta",
+    "haveAccount": "¿Ya tienes cuenta?",
+    "signInLink": "Inicia sesión",
+    "demoNote": "Modo demostración: el pago se simula y no se cobra nada.",
+    "canceled": {
+      "title": "Pago cancelado",
+      "message": "No se cobró nada y tu cuenta aún no existe. Tus datos siguen aquí para que puedas retomar."
+    },
+    "type": {
+      "legend": "Tipo de cuenta",
+      "owner": {
+        "label": "Dueño de equipos",
+        "hint": "Monitorea tus cámaras y equipos de frío."
+      },
+      "provider": {
+        "label": "Empresa de servicio",
+        "hint": "Atiende clientes, técnicos y órdenes de trabajo."
+      }
+    },
+    "plan": {
+      "legend": "Plan",
+      "paidNote": "Todos los planes son de pago. El cobro se hace en Stripe cuando continúes.",
+      "perMonth": "/ mes",
+      "limitEquipment": "Hasta {n} equipos",
+      "limitClients": "Hasta {n} clientes",
+      "unlimitedClients": "Clientes ilimitados",
+      "loading": "Cargando planes...",
+      "loadError": "No pudimos cargar los planes",
+      "loadErrorHint": "Revisa tu conexión e inténtalo de nuevo.",
+      "retry": "Reintentar"
+    },
+    "details": "Tus datos",
+    "address": "Dirección",
+    "fields": {
+      "firstName": "Nombre",
+      "lastName": "Apellido",
+      "email": "Correo electrónico (será tu usuario)",
+      "companyName": "Nombre de la empresa",
+      "taxId": "RUC o ID fiscal",
+      "street": "Calle",
+      "number": "Número",
+      "city": "Ciudad",
+      "postalCode": "Código postal",
+      "country": "País",
+      "planId": "Plan",
+      "terms": "Términos",
+      "accountType": "Tipo de cuenta"
+    },
+    "errors": {
+      "required": "Completa «{field}».",
+      "email": "Escribe un correo válido, por ejemplo nombre@empresa.com.",
+      "taxId": "Usa de 8 a 15 letras, números o guiones.",
+      "terms": "Acepta los términos para continuar.",
+      "plan": "Elige un plan para continuar.",
+      "accountType": "Elige un tipo de cuenta."
+    },
+    "terms": "Acepto los términos del servicio y que OsitoPolar trate mis datos para crear mi cuenta.",
+    "summaryErrorOne": "Revisa {count} campo antes de continuar.",
+    "summaryErrorMany": "Revisa {count} campos antes de continuar.",
+    "summary": "Pagarás {price} hoy por el plan {plan}.",
+    "passwordLater": "Elegirás tu contraseña justo después de pagar. Nunca la guardamos en este formulario.",
+    "submit": "Continuar al pago",
+    "submitting": "Abriendo el pago...",
+    "checkoutFailedTitle": "No pudimos abrir el pago",
+    "checkoutFailedMessage": "Inténtalo de nuevo en unos segundos. No se cobró nada.",
+    "signInBanner": {
+      "title": "Cuenta creada",
+      "message": "Inicia sesión con tu correo y la contraseña que elegiste para empezar."
+    },
+    "strength": {
+      "empty": "Escribe una contraseña",
+      "weak": "Débil",
+      "fair": "Aceptable",
+      "good": "Buena",
+      "strong": "Fuerte"
+    },
+    "complete": {
+      "title": "Pago recibido. Elige tu contraseña",
+      "lead": "Último paso: protege tu cuenta con una contraseña. Aún no se ha creado nada hasta que la confirmes.",
+      "detailsLost": "No recuperamos tus datos después del pago. Complétalos para terminar de crear tu cuenta; tu pago ya está registrado.",
+      "password": "Contraseña",
+      "confirm": "Confirmar contraseña",
+      "passwordHint": "Mínimo 8 caracteres, con letras y números. Más largo y con mayúsculas es más seguro.",
+      "errors": {
+        "required": "Escribe una contraseña.",
+        "short": "Usa al menos 8 caracteres.",
+        "mix": "Combina letras y números.",
+        "mismatch": "Las contraseñas no coinciden."
+      },
+      "submit": "Crear mi cuenta",
+      "processing": {
+        "title": "Creando tu cuenta...",
+        "hint": "Esto toma unos segundos. No cierres esta página."
+      },
+      "success": {
+        "title": "¡Tu cuenta está lista!",
+        "leadOwner": "Ya puedes entrar y registrar tus equipos de frío.",
+        "leadProvider": "Ya puedes entrar y atender a tus clientes.",
+        "username": "Tu usuario:",
+        "tempTitle": "Contraseña temporal",
+        "tempMessage": "Guárdala ahora: no la volveremos a mostrar.",
+        "copy": "Copiar",
+        "copied": "Copiada",
+        "twoFactorNote": "Por seguridad, configurarás la verificación en dos pasos con tu app autenticadora.",
+        "signIn": "Iniciar sesión",
+        "setupTwoFactor": "Configurar verificación en dos pasos",
+        "toDashboard": "Ir a mi panel"
+      },
+      "failureTitle": "No pudimos crear tu cuenta",
+      "failureAlert": "Falló la creación",
+      "failureMessage": "Algo salió mal al crear tu cuenta. Inténtalo de nuevo.",
+      "failureReassure": "Tu pago está registrado: reintentar no vuelve a cobrar ni duplica tu cuenta.",
+      "retry": "Reintentar",
+      "contact": "Contactar a soporte",
+      "invalid": {
+        "title": "No encontramos tu pago",
+        "message": "Esta página se abre al volver del pago. Empieza de nuevo para elegir tu plan.",
+        "back": "Volver a crear cuenta"
+      }
+    }
   },
   "contactForm": {
     "title": "Escríbenos",

@@ -146,3 +146,9 @@ test('anonymous-only pages send signed-in users home, leave visitors alone', () 
   assert.deepEqual(anonymousOnlyRedirect('sign-up-complete', true, 'Technician'), { name: 'technician-today' });
   assert.equal(anonymousOnlyRedirect('contact', true, 'Owner'), null);
 });
+
+test('validateAccount can skip plan and terms (paid but draft lost: only the account data is missing)', () => {
+  const lost = { ...owner, planId: undefined, terms: false };
+  assert.deepEqual(Object.keys(validateAccount(lost)).sort(), ['planId', 'terms']);
+  assert.deepEqual(validateAccount(lost, { plan: false, terms: false }), {});
+});
