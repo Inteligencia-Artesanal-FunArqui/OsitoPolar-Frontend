@@ -23,3 +23,10 @@ export function signedOutRedirect(isAuthenticated, userType) {
   if (!isAuthenticated) return null;
   return { name: userType === 'Technician' ? 'technician-today' : 'dashboard' };
 }
+
+
+/** Pages for visitors only (goodbye + paid sign-up): a signed-in user is sent to their own home instead. */
+const ANONYMOUS_ONLY = new Set(['signed-out', 'sign-up', 'sign-up-complete']);
+export function anonymousOnlyRedirect(routeName, isAuthenticated, userType) {
+  return ANONYMOUS_ONLY.has(routeName) ? signedOutRedirect(isAuthenticated, userType) : null;
+}

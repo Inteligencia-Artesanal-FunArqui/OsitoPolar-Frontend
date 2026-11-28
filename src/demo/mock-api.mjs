@@ -32,7 +32,7 @@ function loadState(storage) {
 }
 
 // payments / Stripe / external registration are never available offline
-const BLOCKED = /^\/(payments|service-payments|rental-payments|payment-history)(\/|$)|checkout|complete-registration|\/authentication\/register$/;
+const BLOCKED = /^\/(payments|service-payments|rental-payments|payment-history)(\/|$)|(?<!registration-)checkout|\/authentication\/register$/;
 
 /** Axios adapter: every request resolves locally or rejects; never falls back to network. */
 export function createDemoAdapter({ storage } = {}) {

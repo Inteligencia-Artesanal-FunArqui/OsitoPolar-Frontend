@@ -1085,6 +1085,8 @@
     "home": "Home",
     "about": "About us",
     "sign-in": "Sign in",
+    "sign-up": "Create account",
+    "sign-up-complete": "Finish registration",
     "contact": "Contact",
     "profile": "My profile",
     "notifications": "Notifications",
@@ -1335,6 +1337,131 @@
   "signIn": {
     "failedInline": "We could not sign you in. Check your username and password and try again.",
     "ositoLabel": "Osito, the OsitoPolar mascot"
+  },
+  "signUp": {
+    "title": "Create your account",
+    "lead": "Pick your plan, pay securely with Stripe and start watching your cold equipment.",
+    "noAccount": "Don't have an account yet?",
+    "createLink": "Create account",
+    "haveAccount": "Already have an account?",
+    "signInLink": "Sign in",
+    "demoNote": "Demo mode: the payment is simulated and nothing is charged.",
+    "canceled": {
+      "title": "Payment cancelled",
+      "message": "Nothing was charged and your account doesn't exist yet. Your details are still here so you can pick up where you left off."
+    },
+    "type": {
+      "legend": "Account type",
+      "owner": {
+        "label": "Equipment owner",
+        "hint": "Monitor your cold rooms and refrigeration units."
+      },
+      "provider": {
+        "label": "Service company",
+        "hint": "Serve clients, technicians and work orders."
+      }
+    },
+    "plan": {
+      "legend": "Plan",
+      "paidNote": "Every plan is paid. You are charged on Stripe when you continue.",
+      "perMonth": "/ month",
+      "limitEquipment": "Up to {n} units",
+      "limitClients": "Up to {n} clients",
+      "unlimitedClients": "Unlimited clients",
+      "loading": "Loading plans...",
+      "loadError": "We couldn't load the plans",
+      "loadErrorHint": "Check your connection and try again.",
+      "retry": "Try again"
+    },
+    "details": "Your details",
+    "address": "Address",
+    "fields": {
+      "firstName": "First name",
+      "lastName": "Last name",
+      "email": "Email",
+      "companyName": "Company name",
+      "taxId": "Tax ID",
+      "street": "Street",
+      "number": "Number",
+      "city": "City",
+      "postalCode": "Postal code",
+      "country": "Country",
+      "planId": "Plan",
+      "terms": "Terms",
+      "accountType": "Account type"
+    },
+    "errors": {
+      "required": "Fill in \"{field}\".",
+      "email": "Enter a valid email, for example name@company.com.",
+      "taxId": "Use 8 to 15 letters, numbers or hyphens.",
+      "terms": "Accept the terms to continue.",
+      "plan": "Pick a plan to continue.",
+      "accountType": "Pick an account type."
+    },
+    "terms": "I accept the terms of service and that OsitoPolar processes my data to create my account.",
+    "summaryErrorOne": "Check {count} field before continuing.",
+    "summaryErrorMany": "Check {count} fields before continuing.",
+    "summary": "You will pay {price} today for the {plan} plan.",
+    "passwordLater": "You will choose your password right after paying. We never keep it in this form.",
+    "submit": "Continue to payment",
+    "submitting": "Opening payment...",
+    "checkoutFailedTitle": "We couldn't open the payment",
+    "checkoutFailedMessage": "Try again in a few seconds. Nothing was charged.",
+    "signInBanner": {
+      "title": "Account created",
+      "message": "Sign in with your email and the password you chose to get started."
+    },
+    "strength": {
+      "empty": "Type a password",
+      "weak": "Weak",
+      "fair": "Fair",
+      "good": "Good",
+      "strong": "Strong"
+    },
+    "complete": {
+      "title": "Payment received. Choose your password",
+      "lead": "Last step: protect your account with a password. Nothing is created until you confirm it.",
+      "detailsLost": "We couldn't recover your details after the payment. Fill them in to finish creating your account; your payment is already recorded.",
+      "password": "Password",
+      "confirm": "Confirm password",
+      "passwordHint": "At least 8 characters, with letters and numbers. Longer and mixed case is safer.",
+      "errors": {
+        "required": "Enter a password.",
+        "short": "Use at least 8 characters.",
+        "mix": "Mix letters and numbers.",
+        "mismatch": "The passwords don't match."
+      },
+      "submit": "Create my account",
+      "processing": {
+        "title": "Creating your account...",
+        "hint": "This takes a few seconds. Please keep this page open."
+      },
+      "success": {
+        "title": "Your account is ready!",
+        "leadOwner": "You can sign in and add your cold equipment.",
+        "leadProvider": "You can sign in and start serving your clients.",
+        "username": "Your username:",
+        "tempTitle": "Temporary password",
+        "tempMessage": "Save it now: we won't show it again.",
+        "copy": "Copy",
+        "copied": "Copied",
+        "twoFactorNote": "For security you will set up two-step verification with your authenticator app.",
+        "signIn": "Sign in",
+        "setupTwoFactor": "Set up two-step verification",
+        "toDashboard": "Go to my dashboard"
+      },
+      "failureTitle": "We couldn't create your account",
+      "failureAlert": "Creation failed",
+      "failureMessage": "Something went wrong creating your account. Please try again.",
+      "failureReassure": "Your payment is recorded: trying again won't charge you twice or duplicate your account.",
+      "retry": "Try again",
+      "contact": "Contact support",
+      "invalid": {
+        "title": "We couldn't find your payment",
+        "message": "This page opens when you come back from the payment. Start again to choose your plan.",
+        "back": "Back to create account"
+      }
+    }
   },
   "contactForm": {
     "title": "Write to us",

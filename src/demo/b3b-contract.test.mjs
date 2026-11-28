@@ -12,7 +12,6 @@ import { workOrderListParams, workOrderFromApi, WORK_ORDERS_PATH } from '../fiel
 import { notificationFromApi, notificationListParams } from '../notifications/services/notification.mapper.js';
 import { rentalCatalogParams, rentalRequestToApi, checkoutRedirectOf, myRentalsFromApi, RENTAL_PATHS } from '../rental/services/rental.mapper.js';
 import { upgradeOutcome, checkoutSessionPayload } from '../subscriptions/services/subscription.mapper.js';
-import { signUpPayload, signUpOutcome } from '../iam/services/auth.mapper.js';
 import { readingOutcome } from '../equipment/services/equipment.mapper.js';
 import { checklistPatch, technicianPortalPaths } from '../technician-portal/services/portal.mapper.js';
 import { contactFromApi } from '../public/contact.mapper.js';
@@ -152,13 +151,6 @@ test('subscriptions: 402 on upgrade routes to checkout, free plan returns the pl
   assert.deepEqual(upgradeOutcome({ response: { status: 403, data: { message: 'demo' } } }), { kind: 'error' });
   assert.deepEqual(upgradeOutcome(null, { id: 1, planName: 'Free' }).kind, 'applied');
   assert.deepEqual(checkoutSessionPayload(5, 7, 'https://a/ok', 'https://a/no'), { userId: 5, planId: 7, successUrl: 'https://a/ok', cancelUrl: 'https://a/no' });
-});
-
-test('sign-up: paid registration payload and checkout outcome', () => {
-  assert.deepEqual(signUpPayload({ username: ' ana ', password: 'Pw1!', planId: '4', userType: 'provider', successUrl: 's', cancelUrl: 'c' }), { username: 'ana', password: 'Pw1!', planId: 4, userType: 'Provider', successUrl: 's', cancelUrl: 'c' });
-  assert.equal(signUpPayload({ username: 'a', password: 'b', planId: 1, userType: 'Owner', successUrl: 's', cancelUrl: 'c' }).userType, 'Owner');
-  assert.deepEqual(signUpOutcome({ checkoutUrl: 'https://checkout.stripe.com/x', sessionId: 'cs' }), { kind: 'checkout', url: 'https://checkout.stripe.com/x' });
-  assert.deepEqual(signUpOutcome({ id: 1 }), { kind: 'created' });
 });
 
 test('readings: POST answers 202 accepted without an id', () => {

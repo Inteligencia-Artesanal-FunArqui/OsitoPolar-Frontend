@@ -16,19 +16,22 @@ export default {
       type: String,
       default: ''
     },
+    // the account was just created on the sign-up return page
+    registered: { type: Boolean, default: false },
+    initialUsername: { type: String, default: '' },
     // caret on the username when we come back from the 2FA step
     autofocus: {
       type: Boolean,
       default: false
     }
   },
-  emits: ['submit', 'admin-mode', 'password-focus'],
+  emits: ['submit', 'password-focus'],
 
   data() {
     return {
       isDemo: import.meta.env.VITE_DEMO_MODE === 'true',
       credentials: {
-        username: '',
+        username: this.initialUsername,
         password: ''
       },
       submitted: false
@@ -44,7 +47,9 @@ export default {
   },
 
   mounted() {
+    // a freshly registered user only needs the password: caret there
     if (this.autofocus) this.$nextTick(() => document.getElementById('username')?.focus());
+    else if (this.registered && this.initialUsername) this.$nextTick(() => document.querySelector('#password input, input#password')?.focus());
   },
 
   methods: {
@@ -68,11 +73,6 @@ export default {
     fillDemoCredentials() {
       this.credentials.username = 'pedro@demo.local';
       this.credentials.password = 'Demo123!';
-    },
-
-    handleAdminMode() {
-      if (this.loading || this.submitted) return;
-      this.$emit('admin-mode');
     }
   }
 };
@@ -91,6 +91,8 @@ export default {
       </template>
     </op-inline-alert>
 
+    <op-inline-alert v-if="registered && !error" class="login-error" severity="success" :title="$t('signUp.signInBanner.title')" :message="$t('signUp.signInBanner.message')" />
+
     <op-inline-alert v-if="error" class="login-error" severity="danger" :title="$t('auth.loginFailed')" :message="error" />
 
     <div class="field">
@@ -107,7 +109,7 @@ export default {
     <div class="field" @focusin="$emit('password-focus', true)" @focusout="$emit('password-focus', false)">
       <label for="password" class="field-label">{{ $t('auth.password') }}</label>
       <pv-password
-          id="password"
+          input-id="password"
           v-model="credentials.password"
           :placeholder="$t('auth.passwordPlaceholder')"
           class="w-full input-field"
@@ -127,16 +129,10 @@ export default {
         :disabled="loading || submitted"
         class="w-full sign-in-button" />
 
-    <div class="divider">
-      <span>{{ $t('auth.or') }}</span>
-    </div>
-
-    <pv-button
-        type="button"
-        :label="$t('auth.adminButton')"
-        icon="pi pi-shield"
-        severity="secondary" class="w-full admin-button"
-        @click="handleAdminMode" />
+    <p class="create-account">
+      {{ $t('signUp.noAccount') }}
+      <router-link :to="{ name: 'sign-up' }" class="create-account__link">{{ $t('signUp.createLink') }}</router-link>
+    </p>
   </form>
 </template>
 
@@ -202,33 +198,13 @@ export default {
   margin-bottom: 1rem;
 }
 
-.admin-button { min-height: 48px; }
-
-/* Divider */
-.divider {
-  text-align: center;
-  margin: 1.5rem 0;
-  position: relative;
+.create-account { margin-top: var(--op-space-4); text-align: center; color: var(--op-text-muted); }
+.create-account__link {
+  display: inline-block; padding: var(--op-space-2) var(--op-space-1); margin: calc(var(--op-space-2) * -1) 0;
+  color: var(--op-brand-strong); font-weight: 800; text-underline-offset: 3px;
 }
-
-.divider span {
-  background: var(--op-surface);
-  padding: 0 1rem;
-  color: var(--op-text-muted);
-  font-size: 0.875rem;
-  position: relative;
-  z-index: 1;
-}
-
-.divider::before {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background-color: var(--op-border);
-}
+.create-account__link:hover { color: var(--op-brand-hover); }
+.create-account__link:focus-visible { outline: 2px solid var(--op-focus-ring); outline-offset: 2px; border-radius: var(--op-radius-sm); }
 
 :deep(.p-password) {
   width: 100%;
