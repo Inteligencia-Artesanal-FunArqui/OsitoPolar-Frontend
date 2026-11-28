@@ -1,4 +1,5 @@
 import httpInstance from "../../shared/http.instance.js";
+import { pageParams } from "../../shared/api-contract.js";
 import { Technician } from "../models/technician.entity.js";
 
 /**
@@ -10,8 +11,8 @@ export class TechnicianService {
      * Fetches all technicians from the server.
      * @returns {Promise} A promise resolving to an array of technicians.
      */
-    getAll() {
-        return httpInstance.get("/technicians");
+    getAll({ page, pageSize } = {}) {
+        return httpInstance.get("/technicians", { params: pageParams(page, pageSize) });
     }
 
     /**

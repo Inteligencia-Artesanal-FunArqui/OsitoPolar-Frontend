@@ -827,7 +827,10 @@
     "noCode": "sin código",
     "validationError": "Error de validación",
     "save": "Guardar",
-    "dismiss": "Descartar"
+    "dismiss": "Descartar",
+    "loadMore": "Cargar más",
+    "showingOf": "Mostrando {shown} de {total}",
+    "comingSoon": "Disponible próximamente"
   },
   "nav": {
     "home": "Inicio",
@@ -922,7 +925,8 @@
       "normal": "Normal",
       "warning": "Alerta",
       "critical": "Crítica",
-      "idle": "Apagado"
+      "idle": "Apagado",
+      "unknown": "Sin datos"
     }
   },
   "technician": {
@@ -1157,7 +1161,8 @@
       "critical": "Crítica",
       "maintenance": "En mantenimiento",
       "offline": "Fuera de servicio",
-      "idle": "Apagado"
+      "idle": "Apagado",
+      "unknown": "Sin datos"
     },
     "noReadings": "Todavía no hay lecturas de este equipo.",
     "noHistory": "Todavía no hay promedios diarios de este equipo.",
@@ -1189,7 +1194,11 @@
       "attention": "Críticos",
       "attentionHint": "{critical} fuera de rango, {offline} fuera de servicio, {warning} en alerta",
       "maintenance": "En mantenimiento",
-      "openRequests": "Solicitudes abiertas"
+      "openRequests": "Solicitudes abiertas",
+      "timeInRange": "Tiempo en rango (24 h)",
+      "timeInRangeHint": "Promedio de la flota, solo unidades con datos",
+      "timeInRangeNone": "Sin datos suficientes",
+      "unknownUnits": "{n} unidad sin datos | {n} unidades sin datos"
     }
   },
   "auth": {
@@ -1225,7 +1234,12 @@
     "createFailed": "No se pudo crear el usuario",
     "createFailedDetail": "No se pudo crear el usuario. Inténtalo de nuevo.",
     "demoHint": "Modo demostración: usa la cuenta de ejemplo para entrar.",
-    "useDemo": "Usar cuenta demo"
+    "useDemo": "Usar cuenta demo",
+    "accountType": "Tipo de cuenta",
+    "typeOwner": "Propietario",
+    "typeProvider": "Proveedor",
+    "plan": "Plan",
+    "plansError": "No se pudieron cargar los planes"
   },
   "notifications": {
     "title": "Notificaciones",
@@ -1347,5 +1361,157 @@
     "who": "Qué hacemos",
     "whoText": "Reunimos en un solo lugar el monitoreo de equipos, las solicitudes de servicio y el trabajo de los técnicos.",
     "cta": "¿Hablamos?"
+  },
+  "errors": {
+    "sessionExpired": "Tu sesión expiró. Inicia sesión de nuevo.",
+    "conflictRefreshed": "Otra persona cambió este registro. Actualizamos los datos.",
+    "http": {
+      "400": "Revisa los datos e inténtalo de nuevo.",
+      "401": "Tu sesión expiró. Inicia sesión de nuevo.",
+      "402": "Esta acción requiere un pago. Continúa al pago seguro.",
+      "403": "No tienes permiso para esta acción.",
+      "404": "No encontramos lo que buscas.",
+      "409": "El registro cambió o la acción no es válida en este estado.",
+      "422": "Los datos no son válidos.",
+      "429": "Demasiadas solicitudes. Espera {seconds} s e inténtalo de nuevo.",
+      "429Generic": "Demasiadas solicitudes. Espera un momento e inténtalo de nuevo.",
+      "server": "Algo falló de nuestro lado. Inténtalo en unos minutos.",
+      "network": "Sin conexión con el servidor. Revisa tu red.",
+      "other": "No se pudo completar la acción."
+    }
+  },
+  "ml": {
+    "reason": {
+      "noRecentTelemetry": "Esta unidad no ha enviado telemetría reciente.",
+      "notEnoughRecentTelemetry": "Aún no hay suficiente telemetría reciente.",
+      "noData": "No hay lecturas en la ventana de análisis.",
+      "insufficientHistory": "Aún no hay suficiente historial de lecturas para calcularlo.",
+      "modelNotTrained": "El modelo aún no se ha entrenado para esta unidad.",
+      "generic": "No podemos calcularlo por ahora."
+    },
+    "chart": {
+      "title": "Temperatura y pronóstico",
+      "history": "Historial",
+      "forecast": "Pronóstico",
+      "band": "Banda de confianza {pct}%",
+      "now": "Ahora",
+      "optimal": "Rango óptimo {min} a {max} °C",
+      "summary": "Gráfico de temperatura: {count} lecturas recientes, pronóstico de las próximas {hours} h y {anomalies} anomalías.",
+      "summaryNoForecast": "Gráfico de temperatura: {count} lecturas recientes y {anomalies} anomalías. Sin pronóstico disponible.",
+      "forecastTip": "Pronóstico {value} °C (entre {lower} y {upper})",
+      "valueTip": "{value} °C",
+      "insufficientTitle": "Aún no hay pronóstico",
+      "insufficientFallback": "Necesitamos más telemetría reciente para proyectar la temperatura.",
+      "legend": "Leyenda del gráfico",
+      "loading": "Calculando pronóstico...",
+      "hoursAhead": "próximas {n} h"
+    },
+    "anomaly": {
+      "loading": "Cargando anomalías…",
+      "title": "Anomalías",
+      "subtitle": "Últimos {days} días, las más recientes primero.",
+      "emptyTitle": "Sin anomalías en {days} días",
+      "emptyMessage": "La unidad se comportó dentro de lo esperado.",
+      "score": "Puntaje {score}",
+      "acknowledged": "Revisada",
+      "loadError": "No pudimos cargar las anomalías.",
+      "kind": {
+        "spike": "Pico de temperatura",
+        "change_point": "Cambio de comportamiento",
+        "drift": "Deriva sostenida",
+        "door_open": "Puerta abierta",
+        "other": "Anomalía"
+      },
+      "kindShort": {
+        "spike": "Pico",
+        "change_point": "Cambio",
+        "drift": "Deriva",
+        "door_open": "Puerta",
+        "other": "Otra"
+      },
+      "severity": {
+        "info": "Informativa",
+        "warning": "Advertencia",
+        "critical": "Crítica"
+      },
+      "tooltip": "{kind} · {severity} · puntaje {score} · {time}"
+    },
+    "risk": {
+      "title": "Riesgo de mantenimiento",
+      "meter": "Riesgo de mantenimiento",
+      "level": {
+        "low": "Riesgo bajo",
+        "moderate": "Riesgo moderado",
+        "high": "Riesgo alto",
+        "critical": "Riesgo crítico"
+      },
+      "percent": "{pct}%",
+      "window": "Ventana estimada: unos {n} días",
+      "factors": "Principales factores",
+      "modelMl": "Modelo: ML",
+      "modelRules": "Modelo: Reglas",
+      "modelTip": "Versión {version} · entrenado {date}",
+      "modelTipNoDate": "Versión {version}",
+      "modelTipRules": "Reglas fijas, versión {version}. No hay un modelo entrenado para esta unidad.",
+      "insufficientTitle": "Aún no hay datos suficientes",
+      "insufficientMessage": "Cuando la unidad envíe más lecturas, calcularemos su riesgo de mantenimiento.",
+      "loadError": "No pudimos calcular el riesgo de esta unidad.",
+      "synthetic": "Modelo entrenado con datos simulados; mejora con historial real",
+      "loading": "Calculando riesgo...",
+      "viewUnit": "Ver unidad"
+    }
+  },
+  "twoFactor": {
+    "securityTitle": "Seguridad de la cuenta",
+    "statusOn": "Verificación activada",
+    "statusOff": "Verificación desactivada",
+    "loading": "Consultando el estado de tu cuenta…",
+    "offExplain": "Con la verificación en dos pasos, además de tu contraseña pedimos un código de 6 dígitos de tu app de autenticación. Protege tu cuenta si alguien descubre tu contraseña.",
+    "onExplain": "Al iniciar sesión te pediremos el código de 6 dígitos de tu app de autenticación.",
+    "enableAction": "Activar verificación en dos pasos",
+    "enableConfirmAction": "Confirmar y activar",
+    "cancelSetup": "Cancelar configuración",
+    "retry": "Reintentar",
+    "enabledToast": "Verificación en dos pasos activada",
+    "disabledToast": "Verificación en dos pasos desactivada",
+    "disableAction": "Desactivar verificación",
+    "disableTitle": "¿Desactivar la verificación en dos pasos?",
+    "disableBody": "Tu cuenta quedará protegida solo por la contraseña. Escribe el código actual de tu app de autenticación para confirmar.",
+    "disableConfirmAction": "Desactivar verificación",
+    "disableKeep": "Mantener activada",
+    "verifyTitle": "Verificación en dos pasos",
+    "verifySubtitle": "Hola, {name}. Escribe el código de 6 dígitos de tu app de autenticación.",
+    "setupTitle": "Configura la verificación en dos pasos",
+    "setupSubtitle": "Tu cuenta necesita un segundo paso para iniciar sesión. Solo lo configuras una vez.",
+    "setupStep1": "Abre tu app de autenticación (Google Authenticator, Authy, 1Password…) y añade una cuenta nueva.",
+    "setupStep2": "Escanea el código QR, o escribe la clave manualmente. Luego escribe el código de 6 dígitos que muestra la app.",
+    "qrAlt": "Código QR para añadir OsitoPolar a tu app de autenticación",
+    "manualKeyIfNoScan": "¿No puedes escanear? Escribe esta clave en tu app:",
+    "manualKeyOnly": "Escribe esta clave en tu app de autenticación:",
+    "copyKey": "Copiar clave",
+    "copied": "Clave copiada.",
+    "copyFailed": "No pudimos copiarla. La clave quedó seleccionada: usa Ctrl+C.",
+    "openInApp": "Abrir en mi app de autenticación",
+    "codeLabel": "Código de verificación",
+    "codeHint": "Está en tu app de autenticación y cambia cada 30 segundos.",
+    "confirmLabel": "Código de confirmación",
+    "confirmHint": "Escribe el primer código que muestra la app para terminar.",
+    "verifyAction": "Verificar",
+    "confirmAction": "Confirmar y entrar",
+    "back": "Volver",
+    "demoHint": "Modo demostración: cualquier app sirve, el código válido es {code}.",
+    "errors": {
+      "invalid": "Ese código no es correcto. Revisa que sea el de OsitoPolar y escríbelo de nuevo: cambia cada 30 segundos.",
+      "lockedTitle": "Demasiados intentos fallidos",
+      "locked": "Por seguridad bloqueamos temporalmente la verificación. Espera a que termine la cuenta regresiva.",
+      "retryIn": "Podrás intentarlo de nuevo en",
+      "unlocked": "Ya puedes intentarlo de nuevo.",
+      "expired": "La verificación expiró. Inicia sesión de nuevo.",
+      "network": "Sin conexión con el servidor. Revisa tu red y reintenta.",
+      "server": "Algo falló de nuestro lado. Inténtalo en unos minutos.",
+      "other": "No pudimos verificar el código. Inténtalo de nuevo.",
+      "setupFailed": "No pudimos preparar la configuración. Inténtalo de nuevo.",
+      "statusFailed": "No pudimos consultar el estado de la verificación en dos pasos."
+    }
   }
 }

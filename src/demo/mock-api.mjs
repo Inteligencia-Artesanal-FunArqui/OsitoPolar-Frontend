@@ -10,11 +10,12 @@ import fieldOperations from './routes/field-operations.mjs';
 import rental from './routes/rental.mjs';
 import technician from './routes/technician.mjs';
 import legacy from './routes/legacy.mjs';
+import twoFactor from './routes/two-factor.mjs';
 
 export const STORAGE_KEY = 'ositopolar-vue-demo-state';
 const LEGACY_KEYS = ['ositopolar-vue-demo-v1']; // v1 state (equipment/notifications/requests only): dropped, we reseed
 const COLLECTIONS = ['users', 'equipment', 'notifications', 'serviceRequests', 'technicians', 'workOrders', 'rentalEquipment', 'rentalPricing', 'rentalRequests', 'readings', 'maintenance', 'plans', 'providerPlans', 'providers', 'companies', 'rentalContracts', 'rentalPayments', 'technicianInventory'];
-const routes = compileRoutes([...iam, ...equipment, ...notifications, ...serviceRequests, ...fieldOperations, ...technician, ...rental, ...legacy]);
+const routes = compileRoutes([...iam, ...twoFactor, ...equipment, ...notifications, ...serviceRequests, ...fieldOperations, ...technician, ...rental, ...legacy]);
 
 /** Forget the saved demo state (next adapter / page load reseeds). */
 export function resetDemoState(storage) {
@@ -38,8 +39,8 @@ export function createDemoAdapter({ storage } = {}) {
   let state = loadState(storage);
   const save = () => { try { storage?.setItem(STORAGE_KEY, JSON.stringify(state)); } catch { /* in-memory demo still works */ } };
   const adapter = async config => {
-    const response = (data, status = 200) => ({ data: clone(data), status, statusText: status === 201 ? 'Created' : 'OK', headers: {}, config, request: { demo: true } });
-    const reject = (message, status = 404) => { const error = new Error(message); error.isAxiosError = true; error.config = config; error.response = { ...response({ message }, status), statusText: 'Demo request rejected' }; throw error; };
+    const response = (data, status = 200, headers = {}) => ({ data: clone(data), status, statusText: status === 201 ? 'Created' : 'OK', headers, config, request: { demo: true } });
+    const reject = (message, status = 404, headers = {}) => { const error = new Error(message); error.isAxiosError = true; error.config = config; error.response = { ...response({ message }, status, headers), statusText: 'Demo request rejected' }; throw error; };
     const rawUrl = config.url || '';
     if (/^[a-z][a-z\d+.-]*:/i.test(rawUrl) || rawUrl.startsWith('//')) return reject('Recurso externo no disponible.');
     const url = new URL(rawUrl || '/', 'http://demo.local');
@@ -59,9 +60,18 @@ export function createDemoAdapter({ storage } = {}) {
     try {
       const out = hit.handler({ state, params: hit.params, query, body, now: new Date(), config });
       if (method !== 'GET') save();
-      return out?.__status ? response(out.data, out.__status) : response(out);
+      if (out?.__status) return response(out.data, out.__status);
+      // real list endpoints: X-Total-Count header and ?page=&pageSize= (default 50, max 200) windowing
+      if (method === 'GET' && Array.isArray(out)) {
+        const wantsPage = query('page') !== undefined && query('page') !== null || query('pageSize') !== undefined && query('pageSize') !== null;
+        const pageSize = Math.min(200, Math.max(1, Math.floor(Number(query('pageSize'))) || 50));
+        const page = Math.max(1, Math.floor(Number(query('page'))) || 1);
+        const paged = wantsPage ? out.slice((page - 1) * pageSize, page * pageSize) : out;
+        return response(paged, 200, { 'x-total-count': String(out.length) });
+      }
+      return response(out);
     } catch (error) {
-      if (error instanceof DemoHttpError) return reject(error.message, error.status);
+      if (error instanceof DemoHttpError) return reject(error.message, error.status, error.headers);
       throw error;
     }
   };

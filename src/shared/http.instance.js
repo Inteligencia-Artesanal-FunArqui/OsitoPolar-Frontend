@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { createDemoAdapter, resetDemoState } from '../demo/mock-api.mjs';
 import authService from "../iam/services/auth.service.js";
+import { parseProblem, sessionAction } from './api-contract.js';
 
 const demoMode = import.meta.env.VITE_DEMO_MODE === 'true';
 let demoStorage;
@@ -28,35 +29,21 @@ httpInstance.interceptors.request.use(
         if (token) {
             config.headers['Authorization'] = `Bearer ${token}`;
         }
-        console.log(`[API Request] ${config.method?.toUpperCase()} ${config.baseURL}${config.url}`);
         return config;
-    },
-    (error) => {
-        console.error('[API Request Error]:', error);
-        return Promise.reject(error);
     }
 );
 
+// One place for failures: problem+json (title/detail/status) is parsed once and attached to the error as
+// `error.problem`; the shell (App.vue) listens to `api-problem` for the cross-cutting reactions
+// (401 -> sign out + redirect, 409 on writes -> warning + refetch, 429 -> Retry-After).
 httpInstance.interceptors.response.use(
-    (response) => {
-        return response;
-    },
+    (response) => response,
     (error) => {
-        const errorMessage = error.response?.data?.message || error.message;
-        const errorDetail = error.response?.data;
-        const status = error.response?.status;
-        const url = error.config?.url;
-
-        console.error(`[API Error] ${status} ${url}:`, errorMessage);
-        console.error('[API Error Detail]:', errorDetail);
-        if (status === 401) {
-            console.warn('Expired token or unauthorized access');
-        } else if (status === 404) {
-            console.warn('Not found');
-        } else if (status >= 500) {
-            console.error('Error in the server');
+        error.problem = parseProblem(error);
+        const action = sessionAction(error, error.config);
+        if (action && typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('api-problem', { detail: { action, problem: error.problem, error } }));
         }
-
         return Promise.reject(error);
     }
 );

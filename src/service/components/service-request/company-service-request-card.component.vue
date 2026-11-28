@@ -1,6 +1,9 @@
 <script>
 import { ServiceRequestService } from '../../services/service-request.service';
 import { formatDateTime, formatWhen } from "../../../shared/format.js";
+import { handledGlobally } from "../../../shared/api-contract.js";
+import { canTransition } from "../../../shared/status-transitions.js";
+import { capabilities } from "../../../shared/capabilities.js";
 
 export default {
   name: 'CompanyServiceRequestCard',
@@ -25,6 +28,12 @@ export default {
     };
   },
   computed: {
+    // only what the backend transition table allows (pending -> accepted | rejected; accepted/in_progress -> resolved)
+    canAccept() { return canTransition('serviceRequest', this.request.status, 'accepted'); },
+    canReject() { return canTransition('serviceRequest', this.request.status, 'rejected'); },
+    canResolve() { return canTransition('serviceRequest', this.request.status, 'resolved') && capabilities().resolveServiceRequest; },
+    // real backend has no endpoint to resolve a request from this screen yet (PUT /status only takes rejected | cancelled)
+    resolveComingSoon() { return canTransition('serviceRequest', this.request.status, 'resolved') && !capabilities().resolveServiceRequest; },
     availableTechnicians() {
       return this.allTechnicians.filter(t => String(t.availability || '').toLowerCase() !== 'on leave');
     }
@@ -58,6 +67,7 @@ export default {
             this.$emit('request-updated');
           } catch (error) {
             console.error('Error rejecting request:', error);
+            if (handledGlobally(error)) return; // the shell already toasted and refreshed the page
             this.$toast.add({
               severity: 'error',
               summary: this.$t('common.error'),
@@ -122,6 +132,7 @@ export default {
             this.$emit('request-updated');
           } catch (error) {
             console.error('Error resolving request:', error);
+            if (handledGlobally(error)) return;
             this.$toast.add({
               severity: 'error',
               summary: this.$t('common.error'),
@@ -163,10 +174,11 @@ export default {
       <time class="op-row__when" :datetime="request.requestTime" :title="formatDate(request.requestTime)">{{ when(request.requestTime) }}</time>
       <pv-button :label="$t('common.viewDetails')" size="small" severity="secondary" outlined @click="viewDetail" />
       <template v-if="request.status === 'pending'">
-        <pv-button :label="$t('company.serviceRequests.accept')" icon="pi pi-check" size="small" @click="acceptRequest" />
-        <pv-button :label="$t('company.serviceRequests.reject')" size="small" severity="danger" text @click="rejectRequest" />
+        <pv-button v-if="canAccept" :label="$t('company.serviceRequests.accept')" icon="pi pi-check" size="small" @click="acceptRequest" />
+        <pv-button v-if="canReject" :label="$t('company.serviceRequests.reject')" size="small" severity="danger" text @click="rejectRequest" />
       </template>
-      <pv-button v-else-if="request.status === 'accepted' || request.status === 'in_progress'"
+      <op-inline-alert v-else-if="resolveComingSoon" severity="info" :message="$t('common.comingSoon')" />
+      <pv-button v-else-if="canResolve"
           :label="$t('company.serviceRequests.markResolved')" icon="pi pi-check-double" size="small" @click="markAsResolved" />
       <span v-else-if="request.status === 'resolved'" class="op-row__when">{{ $t('company.serviceRequests.waitingForRating') }}</span>
       <span v-else-if="request.status === 'completed'" class="op-row__when">{{ $t('company.serviceRequests.rated') }}</span>

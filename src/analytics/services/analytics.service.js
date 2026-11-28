@@ -1,5 +1,6 @@
 import httpInstance from "../../shared/http.instance.js";
 import { statusColor } from "../../shared/theme/palette.js";
+import { forecastFromApi, anomaliesFromApi, riskFromApi, overviewFromApi, settleUnitMl } from "./ml.mapper.js";
 
 /**
  * @class AnalyticsService
@@ -112,6 +113,43 @@ export class AnalyticsService {
         }
     }
 
+    /** ML forecast (backend-mapped): points with lower/upper band, or insufficientData + reason. */
+    async getForecast(equipmentId, { horizonHours = 24, confidence = 0.9 } = {}) {
+        const { data } = await httpInstance.get(`${this.baseUrl}/${equipmentId}/forecast`, { params: { horizonHours, confidence } });
+        return forecastFromApi(data);
+    }
+
+    /** Detected anomalies, newest first. */
+    async getAnomalies(equipmentId, days = 7) {
+        const { data } = await httpInstance.get(`${this.baseUrl}/${equipmentId}/anomalies`, { params: { days } });
+        return anomaliesFromApi(data);
+    }
+
+    /** Maintenance risk (ML or rule based). */
+    async getMaintenanceRisk(equipmentId) {
+        const { data } = await httpInstance.get(`${this.baseUrl}/${equipmentId}/maintenance-forecast`);
+        return riskFromApi(data);
+    }
+
+    /** Fleet overview: time in range, unknown status, readings count. */
+    async getFleetOverview(ids = []) {
+        const params = ids.length ? { ids: ids.join(',') } : {};
+        const { data } = await httpInstance.get(`${this.baseUrl}/overview`, { params });
+        return overviewFromApi(data);
+    }
+
+    /**
+     * Forecast + anomalies + risk for one unit. Each part fails on its own (null) so one 5xx never blanks the page.
+     * @returns {Promise<{forecast: object|null, anomalies: Array|null, risk: object|null}>}
+     */
+    async loadUnitMl(equipmentId, { days = 7 } = {}) {
+        return settleUnitMl({
+            forecast: () => this.getForecast(equipmentId),
+            anomalies: () => this.getAnomalies(equipmentId, days),
+            risk: () => this.getMaintenanceRisk(equipmentId)
+        });
+    }
+
     /**
      * @deprecated Use getEquipmentReadings with type='temperature'
      */
@@ -180,7 +218,7 @@ export class AnalyticsService {
     handleError(error, defaultMessage) {
         if (error.response) {
             const status = error.response.status;
-            const message = error.response.data?.message || defaultMessage;
+            const message = error.response.data?.detail || error.response.data?.message || defaultMessage;
 
             switch (status) {
                 case 400:

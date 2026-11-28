@@ -827,7 +827,10 @@
     "noCode": "no code",
     "validationError": "Validation error",
     "save": "Save",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "loadMore": "Load more",
+    "showingOf": "Showing {shown} of {total}",
+    "comingSoon": "Coming soon"
   },
   "nav": {
     "home": "Home",
@@ -922,7 +925,8 @@
       "normal": "Normal",
       "warning": "Warning",
       "critical": "Critical",
-      "idle": "Powered off"
+      "idle": "Powered off",
+      "unknown": "No data"
     }
   },
   "technician": {
@@ -1157,7 +1161,8 @@
       "critical": "Critical",
       "maintenance": "In maintenance",
       "offline": "Out of service",
-      "idle": "Powered off"
+      "idle": "Powered off",
+      "unknown": "No data"
     },
     "noReadings": "No readings for this unit yet.",
     "noHistory": "No daily averages for this unit yet.",
@@ -1189,7 +1194,11 @@
       "attention": "Critical",
       "attentionHint": "{critical} out of range, {offline} out of service, {warning} warning",
       "maintenance": "In maintenance",
-      "openRequests": "Open requests"
+      "openRequests": "Open requests",
+      "timeInRange": "Time in range (24 h)",
+      "timeInRangeHint": "Fleet average, only units with data",
+      "timeInRangeNone": "Not enough data",
+      "unknownUnits": "{n} unit without data | {n} units without data"
     }
   },
   "auth": {
@@ -1225,7 +1234,12 @@
     "createFailed": "Could not create the user",
     "createFailedDetail": "Failed to create the user. Please try again.",
     "demoHint": "Demo mode: use the sample account to sign in.",
-    "useDemo": "Use demo account"
+    "useDemo": "Use demo account",
+    "accountType": "Account type",
+    "typeOwner": "Owner",
+    "typeProvider": "Provider",
+    "plan": "Plan",
+    "plansError": "Could not load plans"
   },
   "notifications": {
     "title": "Notifications",
@@ -1347,5 +1361,157 @@
     "who": "What we do",
     "whoText": "We bring equipment monitoring, service requests and technician work together in one place.",
     "cta": "Shall we talk?"
+  },
+  "errors": {
+    "sessionExpired": "Your session expired. Please sign in again.",
+    "conflictRefreshed": "Someone else changed this record. We refreshed the data.",
+    "http": {
+      "400": "Check the data and try again.",
+      "401": "Your session expired. Please sign in again.",
+      "402": "This action requires a payment. Continue to secure checkout.",
+      "403": "You are not allowed to do this.",
+      "404": "We could not find what you are looking for.",
+      "409": "The record changed or the action is not valid in this state.",
+      "422": "The data is not valid.",
+      "429": "Too many requests. Wait {seconds}s and try again.",
+      "429Generic": "Too many requests. Wait a moment and try again.",
+      "server": "Something failed on our side. Try again in a few minutes.",
+      "network": "No connection to the server. Check your network.",
+      "other": "The action could not be completed."
+    }
+  },
+  "ml": {
+    "reason": {
+      "noRecentTelemetry": "This unit has not sent recent telemetry.",
+      "notEnoughRecentTelemetry": "There is not enough recent telemetry yet.",
+      "noData": "There are no readings in the analysis window.",
+      "insufficientHistory": "Not enough reading history yet to compute this.",
+      "modelNotTrained": "The model has not been trained for this unit yet.",
+      "generic": "We cannot compute this right now."
+    },
+    "chart": {
+      "title": "Temperature and forecast",
+      "history": "History",
+      "forecast": "Forecast",
+      "band": "{pct}% confidence band",
+      "now": "Now",
+      "optimal": "Optimal range {min} to {max} °C",
+      "summary": "Temperature chart: {count} recent readings, a {hours} h forecast and {anomalies} anomalies.",
+      "summaryNoForecast": "Temperature chart: {count} recent readings and {anomalies} anomalies. No forecast available.",
+      "forecastTip": "Forecast {value} °C (between {lower} and {upper})",
+      "valueTip": "{value} °C",
+      "insufficientTitle": "No forecast yet",
+      "insufficientFallback": "We need more recent telemetry to project the temperature.",
+      "legend": "Chart legend",
+      "loading": "Computing forecast...",
+      "hoursAhead": "next {n} h"
+    },
+    "anomaly": {
+      "loading": "Loading anomalies…",
+      "title": "Anomalies",
+      "subtitle": "Last {days} days, newest first.",
+      "emptyTitle": "No anomalies in {days} days",
+      "emptyMessage": "The unit behaved as expected.",
+      "score": "Score {score}",
+      "acknowledged": "Reviewed",
+      "loadError": "We couldn't load the anomalies.",
+      "kind": {
+        "spike": "Temperature spike",
+        "change_point": "Behaviour change",
+        "drift": "Sustained drift",
+        "door_open": "Door open",
+        "other": "Anomaly"
+      },
+      "kindShort": {
+        "spike": "Spike",
+        "change_point": "Change",
+        "drift": "Drift",
+        "door_open": "Door",
+        "other": "Other"
+      },
+      "severity": {
+        "info": "Info",
+        "warning": "Warning",
+        "critical": "Critical"
+      },
+      "tooltip": "{kind} · {severity} · score {score} · {time}"
+    },
+    "risk": {
+      "title": "Maintenance risk",
+      "meter": "Maintenance risk",
+      "level": {
+        "low": "Low risk",
+        "moderate": "Moderate risk",
+        "high": "High risk",
+        "critical": "Critical risk"
+      },
+      "percent": "{pct}%",
+      "window": "Estimated window: about {n} days",
+      "factors": "Top factors",
+      "modelMl": "Model: ML",
+      "modelRules": "Model: Rules",
+      "modelTip": "Version {version} · trained {date}",
+      "modelTipNoDate": "Version {version}",
+      "modelTipRules": "Fixed rules, version {version}. There is no trained model for this unit.",
+      "insufficientTitle": "Not enough data yet",
+      "insufficientMessage": "Once the unit reports more readings we will compute its maintenance risk.",
+      "loadError": "We couldn't compute this unit's risk.",
+      "synthetic": "Model trained on simulated data; it improves with real history",
+      "loading": "Computing risk...",
+      "viewUnit": "View unit"
+    }
+  },
+  "twoFactor": {
+    "securityTitle": "Account security",
+    "statusOn": "Verification on",
+    "statusOff": "Verification off",
+    "loading": "Checking your account status…",
+    "offExplain": "With two-step verification we ask for a 6-digit code from your authenticator app on top of your password. It protects your account if someone learns your password.",
+    "onExplain": "When you sign in we will ask for the 6-digit code from your authenticator app.",
+    "enableAction": "Turn on two-step verification",
+    "enableConfirmAction": "Confirm and turn on",
+    "cancelSetup": "Cancel setup",
+    "retry": "Retry",
+    "enabledToast": "Two-step verification turned on",
+    "disabledToast": "Two-step verification turned off",
+    "disableAction": "Turn off verification",
+    "disableTitle": "Turn off two-step verification?",
+    "disableBody": "Your account will be protected by your password alone. Enter the current code from your authenticator app to confirm.",
+    "disableConfirmAction": "Turn off verification",
+    "disableKeep": "Keep it on",
+    "verifyTitle": "Two-step verification",
+    "verifySubtitle": "Hi, {name}. Enter the 6-digit code from your authenticator app.",
+    "setupTitle": "Set up two-step verification",
+    "setupSubtitle": "Your account needs a second step to sign in. You only do this once.",
+    "setupStep1": "Open your authenticator app (Google Authenticator, Authy, 1Password…) and add a new account.",
+    "setupStep2": "Scan the QR code, or type the key by hand. Then enter the 6-digit code the app shows.",
+    "qrAlt": "QR code to add OsitoPolar to your authenticator app",
+    "manualKeyIfNoScan": "Can't scan? Type this key into your app:",
+    "manualKeyOnly": "Type this key into your authenticator app:",
+    "copyKey": "Copy key",
+    "copied": "Key copied.",
+    "copyFailed": "Couldn't copy it. The key is selected: press Ctrl+C.",
+    "openInApp": "Open in my authenticator app",
+    "codeLabel": "Verification code",
+    "codeHint": "It is in your authenticator app and changes every 30 seconds.",
+    "confirmLabel": "Confirmation code",
+    "confirmHint": "Enter the first code the app shows to finish.",
+    "verifyAction": "Verify",
+    "confirmAction": "Confirm and sign in",
+    "back": "Back",
+    "demoHint": "Demo mode: any app works, the valid code is {code}.",
+    "errors": {
+      "invalid": "That code is not right. Check it is the OsitoPolar one and type it again: it changes every 30 seconds.",
+      "lockedTitle": "Too many failed attempts",
+      "locked": "For your security verification is temporarily locked. Wait for the countdown to finish.",
+      "retryIn": "You can try again in",
+      "unlocked": "You can try again now.",
+      "expired": "Verification expired. Sign in again.",
+      "network": "No connection to the server. Check your network and retry.",
+      "server": "Something went wrong on our side. Try again in a few minutes.",
+      "other": "We could not verify the code. Try again.",
+      "setupFailed": "We could not prepare the setup. Try again.",
+      "statusFailed": "We could not load the two-step verification status."
+    }
   }
 }

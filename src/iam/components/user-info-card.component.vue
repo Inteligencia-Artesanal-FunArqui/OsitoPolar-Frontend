@@ -105,7 +105,7 @@ export default {
       try {
         const [equipment, requestsResponse] = await Promise.all([
           new EquipmentService().getAllEquipments(),
-          new ServiceRequestService().getAll()
+          new ServiceRequestService().getAll({ pageSize: 200 })
         ]);
         const requests = requestsResponse.data || [];
         this.userStats = {

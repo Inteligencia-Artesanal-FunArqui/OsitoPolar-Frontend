@@ -1,5 +1,7 @@
 import httpInstance from '../../shared/http.instance.js';
 import { Plan } from '../models/plan.entity.js';
+import { idempotencyConfig, newIdempotencyKey } from '../../shared/api-contract.js';
+import { checkoutSessionPayload, upgradeOutcome } from './subscription.mapper.js';
 
 class SubscriptionService {
     constructor() {
@@ -62,22 +64,13 @@ class SubscriptionService {
      * @param {string} cancelUrl - Optional custom cancel URL
      * @returns {Promise<void>} - Redirects to Stripe, doesn't return
      */
-    async createCheckoutSession(userId, planId, successUrl = null, cancelUrl = null) {
+    async createCheckoutSession(userId, planId, successUrl = null, cancelUrl = null, idempotencyKey = newIdempotencyKey()) {
         try {
-            const payload = {
-                userId: userId,
-                planId: planId,
-                successUrl: successUrl,
-                cancelUrl: cancelUrl
-            };
+            const payload = checkoutSessionPayload(userId, planId, successUrl, cancelUrl);
 
-            console.log('Creating Stripe checkout session:', payload);
+            const response = await httpInstance.post(`${this.paymentsUrl}/create-checkout-session`, payload, idempotencyConfig(idempotencyKey));
 
-            const response = await httpInstance.post(`${this.paymentsUrl}/create-checkout-session`, payload);
-
-            const { checkoutUrl, sessionId, paymentId } = response.data;
-
-            console.log('Checkout session created:', { checkoutUrl, sessionId, paymentId });
+            const { checkoutUrl } = response.data;
 
             // Redirect to Stripe Checkout
             window.location.href = checkoutUrl;
@@ -96,6 +89,7 @@ class SubscriptionService {
      */
     async upgradePlan(userId, planId) {
         try {
+            // userId is ignored server-side (identity comes from the token); a paid plan answers 402 -> checkout
             const response = await httpInstance.post(`${this.baseUrl}/upgrade`, {
                 userId: userId,
                 planId: planId
@@ -112,8 +106,23 @@ class SubscriptionService {
                 features: planData.features
             });
         } catch (error) {
-            console.error('Error upgrading plan:', error);
+            if (upgradeOutcome(error).kind === 'checkout') error.needsCheckout = true;
             throw error;
+        }
+    }
+
+    /**
+     * Change plan: the free plan is applied in place, a paid plan answers 402 and goes through Stripe checkout.
+     * Demo mode answers 403 (payments disabled); that error is rethrown for the caller to explain.
+     * @returns {Promise<{kind: 'applied', plan: Plan}|{kind: 'checkout'}>}
+     */
+    async changePlan(userId, planId, successUrl, cancelUrl, idempotencyKey) {
+        try {
+            return { kind: 'applied', plan: await this.upgradePlan(userId, planId) };
+        } catch (error) {
+            if (!error.needsCheckout) throw error;
+            await this.createCheckoutSession(userId, planId, successUrl, cancelUrl, idempotencyKey);
+            return { kind: 'checkout' };
         }
     }
 

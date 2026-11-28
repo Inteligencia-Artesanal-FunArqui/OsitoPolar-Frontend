@@ -32,7 +32,7 @@ const SEVERITY = {
   equipmentStatus: {
     active: 'success', inactive: 'neutral', maintenance: 'warn', error: 'danger', out_of_service: 'danger'
   },
-  temperature: { normal: 'success', warning: 'warn', critical: 'danger', idle: 'neutral' }
+  temperature: { normal: 'success', warning: 'warn', critical: 'danger', idle: 'neutral', unknown: 'neutral' }
 };
 
 /**

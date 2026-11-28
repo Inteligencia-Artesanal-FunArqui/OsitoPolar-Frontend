@@ -3,6 +3,7 @@ import { subscriptionService } from '../services/subscription.service.js';
 import PlanCard from '../components/plan-card.component.vue';
 import authService from '../../iam/services/auth.service.js';
 import { requireUserId } from '../../shared/user-id.js';
+import { newIdempotencyKey, problemMessage } from '../../shared/api-contract.js';
 
 export default {
   name: 'Plans',
@@ -19,7 +20,9 @@ export default {
       upgrading: false,
       selectedPlanId: null,
       error: null,
-      blockedPlanId: null
+      blockedPlanId: null,
+      // one Idempotency-Key per plan checkout attempt: a retry or double click reuses it
+      checkoutKeys: {}
     };
   },
   computed: {
@@ -71,16 +74,18 @@ export default {
         const successUrl = `${baseUrl}/plans?payment=success`;
         const cancelUrl = `${baseUrl}/plans?payment=cancelled`;
 
-        await subscriptionService.createCheckoutSession(
-            userId,
-            plan.id,
-            successUrl,
-            cancelUrl
-        );
+        this.checkoutKeys[plan.id] ??= newIdempotencyKey();
+        const outcome = await subscriptionService.changePlan(userId, plan.id, successUrl, cancelUrl, this.checkoutKeys[plan.id]);
 
-        // createCheckoutSession navigates the browser to Stripe; nothing else to do on success.
+        if (outcome.kind === 'applied') {
+          // free plan applied in place
+          delete this.checkoutKeys[plan.id];
+          this.currentPlanId = plan.id;
+          this.$toast.add({ severity: 'success', summary: this.$t('plans.paymentSuccess'), life: 4000 });
+        }
+        // 'checkout': the browser is already navigating to Stripe; nothing else to do.
       } catch (error) {
-        console.error('Error upgrading plan:', error);
+        console.warn('Error upgrading plan:', error);
         this.error = null;
 
         // demo refuses payments with 403: explain in place, no error toast
@@ -92,7 +97,7 @@ export default {
         this.$toast.add({
           severity: 'error',
           summary: this.$t('common.error'),
-          detail: error.response?.data?.message || this.$t('plans.paymentError'),
+          detail: error.response ? problemMessage(error, this.$t) : this.$t('plans.paymentError'),
           life: 5000
         });
       } finally {

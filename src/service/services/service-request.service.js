@@ -1,5 +1,7 @@
 import httpInstance from "../../shared/http.instance.js";
 import { ServiceRequest } from "../models/service-request.entity.js";
+import { serviceRequestListParams, serviceRequestFromApi } from "./service-request.mapper.js";
+import { idempotencyConfig, refetchOn409 } from "../../shared/api-contract.js";
 
 /**
  * @class ServiceRequestService
@@ -11,11 +13,12 @@ export class ServiceRequestService {
     }
 
     /**
-     * Fetches all service requests from the server
+     * Fetches one page of the caller's service requests ({status, equipmentId, page, pageSize})
      * @returns {Promise} A promise resolving to an array of service requests
      */
-    getAll() {
-        return httpInstance.get(this.baseUrl);
+    getAll(options = {}) {
+        // caller-scoped by the token; X-Total-Count carries the full size (see totalCount in shared/api-contract.js)
+        return httpInstance.get(this.baseUrl, { params: serviceRequestListParams(options) });
     }
 
     /**
@@ -32,17 +35,14 @@ export class ServiceRequestService {
      * @param {Object} requestData - The data of the service request to be created
      * @returns {Promise} A promise resolving to the created service request
      */
-    createRequest(requestData) {
+    createRequest(requestData, { idempotencyKey } = {}) {
         // If it's a ServiceRequest instance, convert to API format
         const payload = requestData instanceof ServiceRequest
             ? requestData.toApiFormat()
             : requestData;
 
-        // Log the payload to debug
-        console.log('ServiceRequestService sending payload:', payload);
-
-        // Don't stringify here - axios does it automatically
-        return httpInstance.post(this.baseUrl, payload);
+        // clientId is ignored by the backend (the owner profile comes from the token)
+        return httpInstance.post(this.baseUrl, payload, idempotencyKey ? idempotencyConfig(idempotencyKey) : undefined);
     }
 
     /**
@@ -92,7 +92,7 @@ export class ServiceRequestService {
      * @returns {Promise} A promise resolving to the updated service request
      */
     rejectRequest(serviceRequestId) {
-        return httpInstance.put(`${this.baseUrl}/${serviceRequestId}/reject`);
+        return httpInstance.put(`${this.baseUrl}/${serviceRequestId}/reject`, undefined, refetchOn409());
     }
 
     /**
@@ -101,7 +101,7 @@ export class ServiceRequestService {
      * @returns {Promise} A promise resolving to the updated service request
      */
     cancelRequest(serviceRequestId) {
-        return httpInstance.put(`${this.baseUrl}/${serviceRequestId}/cancel`);
+        return httpInstance.put(`${this.baseUrl}/${serviceRequestId}/cancel`, undefined, refetchOn409());
     }
 
     /**
@@ -113,40 +113,14 @@ export class ServiceRequestService {
         return httpInstance.delete(`${this.baseUrl}/${id}`);
     }
 
-    /**
-     * Retrieves service requests filtered by status
-     * @param {string} status - The status to filter by (e.g., "pending", "in_progress", "resolved")
-     * @returns {Promise} A promise resolving to a filtered list of service requests
-     */
-    getByStatus(status) {
-        return httpInstance.get(`${this.baseUrl}?status=${status}`);
+    /** @param {string} status snake_case status (pending, in_progress...) */
+    getByStatus(status, options = {}) {
+        return this.getAll({ ...options, status });
     }
 
-    /**
-     * Retrieves service requests filtered by userId
-     * @param {number|string} userId
-     * @returns {Promise}
-     */
-    getByUser(userId) {
-        return httpInstance.get(`${this.baseUrl}?userId=${userId}`);
-    }
-
-    /**
-     * Retrieves service requests filtered by companyId
-     * @param {number|string} companyId
-     * @returns {Promise}
-     */
-    getByCompany(companyId) {
-        return httpInstance.get(`${this.baseUrl}?companyId=${companyId}`);
-    }
-
-    /**
-     * Retrieves service requests filtered by equipmentId
-     * @param {number|string} equipmentId
-     * @returns {Promise}
-     */
-    getByEquipment(equipmentId) {
-        return httpInstance.get(`${this.baseUrl}?equipmentId=${equipmentId}`);
+    /** equipmentId is the only entity filter the backend honours (userId / companyId come from the token). */
+    getByEquipment(equipmentId, options = {}) {
+        return this.getAll({ ...options, equipmentId });
     }
 
     /**
@@ -155,23 +129,16 @@ export class ServiceRequestService {
      * @returns {Array<ServiceRequest>|ServiceRequest} A mapped service request instance or array
      */
     mapServiceRequests(data) {
-        if (Array.isArray(data)) {
-            return data.map(item => new ServiceRequest({
-                ...item,
-                assignedTechnicianId: item.assignedTechnicianId || item.technicianId, // Handle legacy field
-                customerFeedbackRating: item.customerFeedbackRating || item.rating // Handle legacy field
-            }));
-        }
-        return new ServiceRequest({
-            ...data,
-            assignedTechnicianId: data.assignedTechnicianId || data.technicianId, // Handle legacy field
-            customerFeedbackRating: data.customerFeedbackRating || data.rating // Handle legacy field
-        });
+        if (Array.isArray(data)) return data.map(item => new ServiceRequest(serviceRequestFromApi(item)));
+        return new ServiceRequest(serviceRequestFromApi(data));
     }
+
+    /** Backend accepts only `rejected` and `cancelled` here (use reject/cancel); resolving has no endpoint (see capabilities.js). */
     updateStatus(serviceRequestId, newStatus) {
         return httpInstance.put(
             `${this.baseUrl}/${serviceRequestId}/status`,
-            { newStatus }
+            { newStatus },
+            refetchOn409()
         );
     }
 

@@ -24,11 +24,43 @@ function validate(state, body, now) {
   return { item, fields: { userId: body.userId ?? 1, rentalEquipmentId: String(item.id), quantity, rentalPeriodMonths: months, deliveryAddress: body.deliveryAddress.trim(), preferredStartDate: body.preferredStartDate, notes: body.notes || '', totalMonthlyPrice: Math.round(monthly * 100) / 100, totalSetupCost: setup }, now };
 }
 
+const catalog = ({ state, query }) => state.rentalEquipment.filter(i =>
+  (!query('type') || i.type === query('type')) && (query('isAvailable') !== 'true' || i.isAvailable) && (!query('q') || `${i.name} ${i.model}`.toLowerCase().includes(String(query('q')).toLowerCase())));
+const itemById = ({ state, params }) => findItem(state, params.id) || fail(404, 'Equipo de alquiler no encontrado.');
+const pricing = ({ state, query }) => state.rentalPricing.filter(p => !query('rentalEquipmentId') || String(p.rentalEquipmentId) === String(query('rentalEquipmentId')));
+
+// Canonical backend contract (what the frontend calls): pay-first request, no persisted drafts.
+// POST /rental-equipment/request {equipmentId, months, successUrl, cancelUrl} -> {checkoutUrl, sessionId}. The demo stores the
+// request as submitted (stock reserved) and answers a simulated checkout URL; the optional quantity/address/date extras are demo-only.
+function requestRental({ state, body, now }) {
+  const { fields } = validate(state, {
+    userId: 1, rentalEquipmentId: body.equipmentId, quantity: body.quantity ?? 1, rentalPeriodMonths: body.months,
+    deliveryAddress: body.deliveryAddress ?? 'Dirección a confirmar', preferredStartDate: body.preferredStartDate ?? now.toISOString(), notes: body.notes
+  }, now);
+  const item = findItem(state, fields.rentalEquipmentId);
+  if (item.stock < fields.quantity) fail(409, 'Ya no hay stock suficiente.');
+  item.stock -= fields.quantity;
+  const req = { id: String(nextId(state.rentalRequests)), ...fields, status: 'submitted', createdAt: now.toISOString(), updatedAt: now.toISOString() };
+  state.rentalRequests.push(req);
+  return { checkoutUrl: '#payment-simulation', sessionId: `cs_demo_${req.id}`, rentalRequestId: req.id };
+}
+// "my requests" = what the owner already rented (the backend lists equipment taken on rent)
+const mineRentals = ({ state }) => state.rentalRequests.filter(r => r.status === 'submitted').map(r => ({
+  id: r.id, rentalEquipmentId: r.rentalEquipmentId, userId: r.userId, status: 'active', equipmentName: findItem(state, r.rentalEquipmentId)?.name ?? '',
+  totalMonthlyPrice: r.totalMonthlyPrice, startDate: r.preferredStartDate, endDate: null, providerId: null
+}));
+
 export default [
-  ['GET', '/rentalEquipment', ({ state, query }) => state.rentalEquipment.filter(i =>
-    (!query('type') || i.type === query('type')) && (query('isAvailable') !== 'true' || i.isAvailable) && (!query('q') || `${i.name} ${i.model}`.toLowerCase().includes(String(query('q')).toLowerCase())))],
-  ['GET', '/rentalEquipment/:id', ({ state, params }) => findItem(state, params.id) || fail(404, 'Equipo de alquiler no encontrado.')],
-  ['GET', '/rentalPricing', ({ state, query }) => state.rentalPricing.filter(p => !query('rentalEquipmentId') || String(p.rentalEquipmentId) === String(query('rentalEquipmentId')))],
+  ['GET', '/rental-equipment', catalog],
+  ['GET', '/rental-equipment/pricing', pricing],
+  ['GET', '/rental-equipment/requests/mine', mineRentals],
+  ['POST', '/rental-equipment/request', requestRental],
+  ['GET', '/rental-equipment/:id', itemById],
+  ['GET', '/rental-equipment/:id/pricing', ({ state, params }) => state.rentalPricing.find(p => String(p.rentalEquipmentId) === params.id) || fail(404, 'Equipo de alquiler no encontrado.')],
+  // legacy json-server collection names (draft/submit flow is demo-only, see capabilities.js)
+  ['GET', '/rentalEquipment', catalog],
+  ['GET', '/rentalEquipment/:id', itemById],
+  ['GET', '/rentalPricing', pricing],
   ['GET', '/rentalRequests', ({ state, query }) => state.rentalRequests.filter(r => !query('userId') || String(r.userId) === String(query('userId')))],
   ['POST', '/rentalRequests', ({ state, body, now }) => {
     const { fields } = validate(state, body, now);

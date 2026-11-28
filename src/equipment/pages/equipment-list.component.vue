@@ -2,6 +2,7 @@
 import { EquipmentService } from "../services/equipment.service.js";
 import { equipmentTypeKey } from "../../shared/badge-tokens.js";
 import { formatTemp, formatTempRange } from "../../shared/format.js";
+import { mergeById, MAX_PAGE_SIZE } from "../../shared/api-contract.js";
 import { STATE_WEIGHT, unitState } from "../fleet-status.js";
 
 // filter buckets map to unitState(): "attention" = critical + warning + offline (idle is not an alert)
@@ -22,6 +23,9 @@ export default {
   data() {
     return {
       equipment: [],
+      total: 0,
+      page: 1,
+      loadingMore: false,
       equipmentService: null,
       loading: true,
       hasError: false,
@@ -62,9 +66,12 @@ export default {
     loadEquipment() {
       this.loading = true;
       this.hasError = false;
-      this.equipmentService.getAllEquipments()
-          .then(equipments => {
-            this.equipment = equipments;
+      // the local search / sort needs the whole fleet, so ask for the biggest page; "load more" covers anything beyond it
+      this.equipmentService.getEquipmentsPage({ page: 1, pageSize: MAX_PAGE_SIZE })
+          .then(({ items, total }) => {
+            this.equipment = items;
+            this.total = total;
+            this.page = 1;
             this.loading = false;
           })
           .catch(error => {
@@ -73,6 +80,21 @@ export default {
             this.hasError = true;
             this.errorMessage = this.$t('equipment.errorMessage');
           });
+    },
+    async loadMore() {
+      if (this.loadingMore) return;
+      this.loadingMore = true;
+      try {
+        const { items, total } = await this.equipmentService.getEquipmentsPage({ page: this.page + 1, pageSize: MAX_PAGE_SIZE });
+        this.page += 1;
+        this.total = total;
+        this.equipment = mergeById(this.equipment, items);
+      } catch (error) {
+        console.warn('Error loading more equipment:', error);
+        this.$toast.add({ severity: 'error', summary: this.$t('common.error'), detail: this.$t('equipment.errorMessage'), life: 4000 });
+      } finally {
+        this.loadingMore = false;
+      }
     },
     addEquipment() {
       this.$router.push('/equipment/new');
@@ -226,6 +248,7 @@ export default {
           </footer>
         </article>
       </transition-group>
+      <op-load-more :shown="equipment.length" :total="total" :loading="loadingMore" @more="loadMore" />
     </template>
 
     <pv-dialog

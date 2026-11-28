@@ -1,4 +1,5 @@
 ﻿import httpInstance from "../../shared/http.instance.js";
+import { assertCapability } from "../../shared/capabilities.js";
 import { RentalPayment } from "../models/rental-payment.entity.js";
 
 /**
@@ -60,7 +61,8 @@ export class RentalPaymentService {
      * @returns {Promise} Promise that resolves to payment history
      */
     getContractPayments(contractId) {
-        return httpInstance.get(`/rentalPayments?contractId=${contractId}`);
+        assertCapability('rentalPayments'); // GAP: payments are not keyed by rental contract in the backend
+        return httpInstance.get('/rentalPayments', { params: { contractId } });
     }
 
     /**
@@ -70,7 +72,8 @@ export class RentalPaymentService {
      */
     getUpcomingPayments(userId) {
         // For json-server, get all payments for user and filter
-        return httpInstance.get(`/rentalPayments?userId=${userId}&status=pending`);
+        assertCapability('rentalPayments');
+        return httpInstance.get('/rentalPayments', { params: { userId, status: 'pending' } });
     }
 
     /**

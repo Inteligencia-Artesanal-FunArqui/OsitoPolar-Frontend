@@ -5,17 +5,26 @@ import { accounts, DEMO_PASSWORD, subscriptionResources, contactInfo } from '../
 const OPEN = ['pending', 'accepted', 'in_progress'];
 const plan = id => subscriptionResources().find(p => p.id === id);
 
-const signIn = ({ body }) => {
-  const login = String(body.username ?? '').trim().toLowerCase();
-  if (!login || !body.password) fail(400, 'Usuario y contraseña son obligatorios.');
-  const acc = accounts.find(a => a.login === login);
-  if (!acc || body.password !== DEMO_PASSWORD) fail(401, 'Usuario o contraseña incorrectos.');
-  // The token carries the account id so technician routes know who is asking (see routes/technician.mjs). Not a real JWT, obviously.
+/** Real sign-in payload for an account that passed every step. The token carries the account id (not a real JWT). */
+export const sessionPayload = acc => {
   const token = `demo-only-${acc.id}`;
   if (acc.userType === 'Technician') return { id: acc.id, username: acc.username, token, userType: acc.userType, profileId: acc.profileId, technicianId: acc.technicianId, companyName: acc.companyName };
   // real backend sign-in payloads: Owner {…maxUnits} / Provider {…maxClients, companyName}
   const common = { id: acc.id, username: acc.username, token, userType: acc.userType, profileId: acc.profileId, balance: acc.balance, planId: acc.planId };
   return acc.userType === 'Owner' ? { ...common, maxUnits: acc.maxUnits } : { ...common, maxClients: acc.maxClients, companyName: acc.companyName };
+};
+
+/** The challenge sign-in issues for an account with 2FA on; verify-2fa (routes/two-factor.mjs) only accepts that one. */
+export const challengeFor = acc => `demo-challenge-${acc.id}`;
+
+const signIn = ({ state, body }) => {
+  const login = String(body.username ?? '').trim().toLowerCase();
+  if (!login || !body.password) fail(400, 'Usuario y contraseña son obligatorios.');
+  const acc = accounts.find(a => a.login === login);
+  if (!acc || body.password !== DEMO_PASSWORD) fail(401, 'Usuario o contraseña incorrectos.');
+  // accounts that turned 2FA on (see routes/two-factor.mjs) get the code step, like the real backend
+  if (state.twoFactor?.[acc.id]?.enabled) return { requires2FA: true, username: acc.login, challengeToken: challengeFor(acc), message: 'Please enter your 6-digit code.' };
+  return sessionPayload(acc);
 };
 
 /** Real UserResource shape; counters come from live state. */
@@ -35,7 +44,7 @@ const userResource = (state, acc) => {
   const p = plan(acc.planId);
   const owner = acc.userType === 'Owner';
   return {
-    id: acc.id, username: acc.username, userType: acc.userType, email: acc.email, memberSince: acc.memberSince, twoFactorEnabled: false,
+    id: acc.id, username: acc.username, userType: acc.userType, email: acc.email, memberSince: acc.memberSince, twoFactorEnabled: !!state.twoFactor?.[acc.id]?.enabled,
     ownerProfile: owner ? { profileId: acc.profileId, balance: acc.balance, plan: { ...p, planType: 'Owner' }, maxEquipment: acc.maxUnits, currentEquipmentCount: state.equipment.length, activeServiceRequests: open } : null,
     providerProfile: owner ? null : { profileId: acc.profileId, companyName: acc.companyName, taxId: acc.taxId, balance: acc.balance, plan: { ...p, planType: 'Provider' }, maxClients: acc.maxClients, currentClientCount: 7, activeServiceRequests: open }
   };

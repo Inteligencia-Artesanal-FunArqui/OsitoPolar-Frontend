@@ -1,4 +1,5 @@
 <script>
+import { problemMessage } from '../../shared/api-contract.js';
 import TechnicianOrderCard from '../components/technician-order-card.component.vue';
 import service from '../services/technician-portal.service.js';
 import { pickNextOrder } from '../order-view.js';
@@ -32,7 +33,7 @@ export default {
         if (this.starting) return;
         this.starting = true;
         try { await service.updateWorkOrder(order.id, { status: 'in_progress' }); } catch (error) {
-          this.$toast.add({ severity: 'error', summary: this.$t('technician.detail.updateFailed'), detail: error.response?.data?.message || error.message, life: 5000 });
+          this.$toast.add({ severity: 'error', summary: this.$t('technician.detail.updateFailed'), detail: problemMessage(error, this.$t), life: 5000 });
           this.starting = false;
           return;
         }

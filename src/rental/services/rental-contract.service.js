@@ -1,5 +1,9 @@
 ﻿import httpInstance from "../../shared/http.instance.js";
+import { assertCapability } from "../../shared/capabilities.js";
 import { RentalContract } from "../models/rental-contract.entity.js";
+
+// demo-only (json-server style) path; the real backend has no contract model, see capabilities.js
+const CONTRACTS_PATH = '/rentalContracts';
 
 /**
  * @class RentalContractService
@@ -12,7 +16,8 @@ export class RentalContractService {
      * @returns {Promise} Promise that resolves to contracts
      */
     getUserContracts(userId) {
-        return httpInstance.get(`/api/rental-contracts?userId=${userId}&status=active`);
+        assertCapability('rentalContracts'); // GAP: no contract model in the real backend
+        return httpInstance.get(CONTRACTS_PATH, { params: { userId, status: 'active' } });
     }
 
     /**
@@ -21,7 +26,8 @@ export class RentalContractService {
      * @returns {Promise} Promise that resolves to contract details
      */
     getContractById(contractId) {
-        return httpInstance.get(`/api/rental-contracts/${contractId}`);
+        assertCapability('rentalContracts');
+        return httpInstance.get(`${CONTRACTS_PATH}/${contractId}`);
     }
 
     /**
@@ -31,7 +37,8 @@ export class RentalContractService {
      * @returns {Promise} Promise that resolves to terminated contract
      */
     terminateContract(contractId, terminationData) {
-        return httpInstance.post(`/api/rental-contracts/${contractId}/terminate`, terminationData);
+        assertCapability('rentalContracts');
+        return httpInstance.post(`${CONTRACTS_PATH}/${contractId}/terminate`, terminationData);
     }
 
     /**
@@ -41,7 +48,8 @@ export class RentalContractService {
      * @returns {Promise} Promise that resolves to extended contract
      */
     extendContract(contractId, additionalMonths) {
-        return httpInstance.post(`/api/rental-contracts/${contractId}/extend`, {
+        assertCapability('rentalContracts');
+        return httpInstance.post(`${CONTRACTS_PATH}/${contractId}/extend`, {
             additionalMonths
         });
     }
