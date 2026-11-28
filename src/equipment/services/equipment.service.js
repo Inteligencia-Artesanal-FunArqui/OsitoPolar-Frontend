@@ -1,4 +1,5 @@
 ﻿import httpInstance from "../../shared/http.instance.js";
+import { toOperationsPayload } from './equipment-operations.mapper.js';
 import { Equipment } from "../models/equipment.entity.js";
 import { idempotencyConfig, pageParams, totalCount, MAX_PAGE_SIZE } from "../../shared/api-contract.js";
 import { readingOutcome } from "./equipment.mapper.js";
@@ -109,7 +110,7 @@ export class EquipmentService {
      */
     async updateEquipmentOperations(equipmentId, operationData) {
         try {
-            const response = await httpInstance.patch(`${this.baseUrl}/${equipmentId}/operations`, operationData);
+            const response = await httpInstance.patch(`${this.baseUrl}/${equipmentId}/operations`, toOperationsPayload(operationData));
 
             return new Equipment(response.data);
 

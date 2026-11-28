@@ -144,10 +144,10 @@ export default {
       if (!this.equipment || this.isNewEquipment) return;
 
       try {
-        await this.equipmentService.updateEquipmentOperations(this.equipment.id, {
+        const updated = await this.equipmentService.updateEquipmentOperations(this.equipment.id, {
           setTemperature: newTemperature
         });
-        this.equipment.setTemperature = newTemperature;
+        this.equipment.setTemperature = updated?.setTemperature ?? newTemperature;
       } catch (error) {
         console.error('Error updating temperature:', error);
         this.$toast.add({ severity: 'error', summary: this.$t('common.error'), detail: this.$t('equipment.control.updateError'), life: 4000 });
@@ -158,10 +158,11 @@ export default {
       if (!this.equipment || this.isNewEquipment) return;
 
       try {
-        await this.equipmentService.updateEquipmentOperations(this.equipment.id, {
+        const updated = await this.equipmentService.updateEquipmentOperations(this.equipment.id, {
           isPoweredOn: newPowerState
         });
-        this.equipment.isPoweredOn = newPowerState;
+        // trust what the server stored, not what we asked for
+        this.equipment.isPoweredOn = updated?.isPoweredOn ?? newPowerState;
       } catch (error) {
         console.error('Error toggling power:', error);
         this.$toast.add({ severity: 'error', summary: this.$t('common.error'), detail: this.$t('equipment.control.updateError'), life: 4000 });
