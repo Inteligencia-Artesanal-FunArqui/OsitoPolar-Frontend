@@ -12,6 +12,22 @@ function modelOf(raw) {
   return { kind: raw.kind ?? null, version: raw.version ?? null, trainedAt: raw.trainedAt ?? null, metrics: raw.metrics ?? {} };
 }
 
+// Backend ML diagnostics (Analytics MlServices / SeriesPrep / forecaster) are English free text; map them to i18n keys.
+const REASON_RULES = [
+  [/model.*not.*trained|no.*trained model|not_trained/, 'modelNotTrained'],
+  [/^(no recent telemetry|no recent data|no_recent_telemetry)/, 'noRecentTelemetry'],
+  [/not enough recent telemetry|not_enough_recent_telemetry/, 'notEnoughRecentTelemetry'],
+  [/^(empty window|no data in window)/, 'noData'],
+  [/contiguous points|need at least|insufficient/, 'insufficientHistory']
+];
+/** i18n key (`ml.reason.*`) for a known backend reason, or null so the caller shows the generic fallback. */
+export function mlReasonKey(reason) {
+  const r = String(reason ?? '').trim().toLowerCase();
+  if (!r) return null;
+  const hit = REASON_RULES.find(([re]) => re.test(r));
+  return hit ? `ml.reason.${hit[1]}` : null;
+}
+
 /** Forecast: points as { ts (ms), value, lower, upper }; no points = insufficient data. */
 export function forecastFromApi(raw) {
   if (!raw || typeof raw !== 'object') return { generatedAt: null, model: null, points: [], insufficientData: true, reason: null };

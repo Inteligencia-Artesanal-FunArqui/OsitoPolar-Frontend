@@ -2,7 +2,7 @@
 import { chartColors, cssVar } from '../../shared/theme/palette.js';
 import { formatTemp } from '../../shared/format.js';
 import { bandPlugin, baseOptions } from '../chart-band.js';
-import { forecastSeries, anomalyMarker } from '../services/ml.mapper.js';
+import { forecastSeries, anomalyMarker, mlReasonKey } from '../services/ml.mapper.js';
 import AnomalyGlyph from './anomaly-glyph.component.vue';
 
 const KINDS = ['spike', 'change_point', 'drift', 'door_open'];
@@ -48,7 +48,7 @@ export default {
     height: { type: String, default: '300px' },
     now: { type: Number, default: () => Date.now() }
   },
-  methods: { formatTemp },
+  methods: { formatTemp, reasonText(r) { const k = mlReasonKey(r); return k ? this.$t(k) : this.$t(r ? 'ml.reason.generic' : 'ml.chart.insufficientFallback'); } },
   computed: {
     loc() { return this.$i18n.locale; },
     hasBand() { return this.min != null && this.max != null; },
@@ -138,7 +138,7 @@ export default {
         v-if="insufficient"
         severity="info"
         :title="$t('ml.chart.insufficientTitle')"
-        :message="forecast.reason || $t('ml.chart.insufficientFallback')" />
+        :message="reasonText(forecast.reason)" />
     <div class="fchart__canvas" :style="{ height }" role="img" :aria-label="summary">
       <pv-chart type="line" :data="chartData" :options="chartOptions" :plugins="plugins" />
     </div>

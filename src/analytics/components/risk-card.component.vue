@@ -1,5 +1,6 @@
 <script>
 import { formatDate } from '../../shared/format.js';
+import { mlReasonKey } from '../services/ml.mapper.js';
 
 const LEVEL = {
   low: { chip: 'success', icon: 'pi pi-check-circle', color: 'var(--op-success)' },
@@ -22,6 +23,10 @@ export default {
   computed: {
     ready() { return !!this.risk && !this.risk.insufficientData; },
     meta() { return LEVEL[this.risk?.level] || LEVEL.low; },
+    reasonText() {
+      const k = mlReasonKey(this.risk?.reason);
+      return k ? this.$t(k) : this.$t(this.risk?.reason ? 'ml.reason.generic' : 'ml.risk.insufficientMessage');
+    },
     pct() { return Math.round((this.risk?.riskScore ?? 0) * 100); },
     modelIsMl() { return this.risk?.model?.kind === 'ml'; },
     modelTip() {
@@ -53,7 +58,7 @@ export default {
       <op-osito-mascot state="think" :size="88" />
       <div>
         <p class="risk__empty-title">{{ $t('ml.risk.insufficientTitle') }}</p>
-        <p class="risk__empty-text">{{ risk.reason || $t('ml.risk.insufficientMessage') }}</p>
+        <p class="risk__empty-text">{{ reasonText }}</p>
       </div>
     </div>
 

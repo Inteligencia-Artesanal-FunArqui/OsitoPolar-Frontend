@@ -1381,6 +1381,14 @@
     }
   },
   "ml": {
+    "reason": {
+      "noRecentTelemetry": "Esta unidad no ha enviado telemetría reciente.",
+      "notEnoughRecentTelemetry": "Aún no hay suficiente telemetría reciente.",
+      "noData": "No hay lecturas en la ventana de análisis.",
+      "insufficientHistory": "Aún no hay suficiente historial de lecturas para calcularlo.",
+      "modelNotTrained": "El modelo aún no se ha entrenado para esta unidad.",
+      "generic": "No podemos calcularlo por ahora."
+    },
     "chart": {
       "title": "Temperatura y pronóstico",
       "history": "Historial",

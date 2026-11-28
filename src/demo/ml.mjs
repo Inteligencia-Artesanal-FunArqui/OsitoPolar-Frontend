@@ -20,7 +20,7 @@ const MODEL_TRAINED = now => new Date(now.getTime() - 5 * HOUR).toISOString();
 
 export function forecast(e, { horizonHours = 24, confidence = 0.9, now = new Date() }) {
   const base = { generatedAt: now.toISOString() };
-  if (!hasTelemetry(e)) return { ...base, model: null, points: [], insufficientData: true, reason: 'No hay telemetría reciente de esta unidad.' };
+  if (!hasTelemetry(e)) return { ...base, model: null, points: [], insufficientData: true, reason: 'no recent telemetry' };
   const steps = Math.round(horizonHours * 4); // one point every 15 minutes
   const drift = isDrifting(e) ? (e.currentTemperature > e.optimalTemperatureMax ? 1 : -1) * 0.045 : 0; // °C per hour, keeps getting worse
   const amp = Math.abs(e.setTemperature) > 10 ? 0.6 : 0.35;
@@ -71,7 +71,7 @@ const levelOf = s => (s < 0.25 ? 'low' : s < 0.5 ? 'moderate' : s < 0.75 ? 'high
 
 export function maintenanceRisk(e, { now = new Date() }) {
   const base = { generatedAt: now.toISOString() };
-  if (!hasTelemetry(e)) return { ...base, riskScore: null, riskLevel: null, predictedWindowDays: null, topFactors: [], recommendedAction: '', model: { kind: 'rule_based', version: '1.0' }, insufficientData: true, reason: 'No hay telemetría reciente de esta unidad.' };
+  if (!hasTelemetry(e)) return { ...base, riskScore: null, riskLevel: null, predictedWindowDays: null, topFactors: [], recommendedAction: '', model: { kind: 'rule_based', version: '1.0' }, insufficientData: true, reason: 'no recent telemetry' };
   const gap = gapOf(e);
   const energy = Math.max(0, e.energyConsumptionCurrent / (e.energyConsumptionAverage || 1) - 1);
   const score = r2(Math.min(0.99, 0.06 + rnd(e.id * 7) * 0.08 + Math.min(1, gap * 1.2) * 0.72 + Math.min(0.2, energy * 0.5)));
