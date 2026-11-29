@@ -162,7 +162,8 @@
     "sensor": {
       "title": "Sensor de temperatura",
       "device": "Dispositivo IoT integrado",
-      "currentTemperature": "Temperatura actual"
+      "currentTemperature": "Temperatura actual",
+      "noReading": "Sin lectura del sensor"
     },
     "form": {
       "addTitle": "Agregar equipo",

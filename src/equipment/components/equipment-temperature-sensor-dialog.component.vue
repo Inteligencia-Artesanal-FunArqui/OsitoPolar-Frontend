@@ -1,5 +1,6 @@
 <script>
 import { formatTemp } from '../../shared/format.js';
+import { reading } from '../services/sensor-reading.js';
 
 export default {
   name: 'equipment-temperature-sensor-dialog',
@@ -9,19 +10,8 @@ export default {
   },
   emits: ['update:visible'],
   computed: {
-    currentTemperature() {
-      return Number(this.equipment?.currentTemperature ?? 0);
-    },
-    range() {
-      const optimalMin = Number(this.equipment?.optimalTemperatureMin ?? this.currentTemperature);
-      const optimalMax = Number(this.equipment?.optimalTemperatureMax ?? this.currentTemperature);
-      const min = Math.floor(Math.min(optimalMin, this.currentTemperature) - 5);
-      const max = Math.ceil(Math.max(optimalMax, this.currentTemperature) + 5);
-      return { min, max: max > min ? max : min + 1 };
-    },
-    fillPercentage() {
-      const percentage = ((this.currentTemperature - this.range.min) / (this.range.max - this.range.min)) * 100;
-      return Math.min(100, Math.max(0, percentage));
+    sensor() {
+      return reading(this.equipment);
     }
   },
   methods: {
@@ -49,25 +39,30 @@ export default {
       </div>
 
       <section class="sensor__reading" :aria-label="$t('equipment.sensor.currentTemperature')">
-        <div class="sensor__heading">
-          <span>{{ $t('equipment.sensor.currentTemperature') }}</span>
-          <strong>{{ formatTemp(currentTemperature, $i18n.locale) }}<small>°C</small></strong>
-        </div>
-        <div
-            class="sensor__bar"
-            role="progressbar"
-            :aria-label="$t('equipment.sensor.currentTemperature')"
-            :aria-valuemin="range.min"
-            :aria-valuemax="range.max"
-            :aria-valuenow="currentTemperature"
-        >
-          <span class="sensor__fill" :style="{ width: `${fillPercentage}%` }"></span>
-          <span class="sensor__marker" :style="{ left: `${fillPercentage}%` }"></span>
-        </div>
-        <div class="sensor__scale" aria-hidden="true">
-          <span>{{ formatTemp(range.min, $i18n.locale) }}°C</span>
-          <span>{{ formatTemp(range.max, $i18n.locale) }}°C</span>
-        </div>
+        <template v-if="sensor.hasReading">
+          <div class="sensor__heading">
+            <span>{{ $t('equipment.sensor.currentTemperature') }}</span>
+            <strong>{{ formatTemp(sensor.value, $i18n.locale) }}<small>°C</small></strong>
+          </div>
+          <div
+              class="sensor__bar"
+              role="progressbar"
+              :aria-label="$t('equipment.sensor.currentTemperature')"
+              :aria-valuemin="sensor.range.min"
+              :aria-valuemax="sensor.range.max"
+              :aria-valuenow="sensor.value"
+          >
+            <span class="sensor__fill" :style="{ width: `${sensor.fillPct}%` }"></span>
+            <span class="sensor__marker" :style="{ left: `${sensor.fillPct}%` }"></span>
+          </div>
+          <div class="sensor__scale" aria-hidden="true">
+            <span>{{ formatTemp(sensor.range.min, $i18n.locale) }}°C</span>
+            <span>{{ formatTemp(sensor.range.max, $i18n.locale) }}°C</span>
+          </div>
+        </template>
+        <p v-else class="sensor__empty">
+          <i class="pi pi-info-circle" aria-hidden="true"></i> {{ $t('equipment.sensor.noReading') }}
+        </p>
       </section>
     </div>
 
@@ -102,6 +97,7 @@ export default {
   position: absolute; top: 50%; width: 4px; height: 24px; border-radius: var(--op-radius-pill);
   background: var(--op-brand-strong); transform: translate(-50%, -50%);
 }
+.sensor__empty { display: flex; align-items: center; gap: var(--op-space-2); color: var(--op-text-muted); font-weight: 700; }
 .sensor__scale { display: flex; justify-content: space-between; color: var(--op-text-muted); font-size: var(--op-text-xs); font-variant-numeric: tabular-nums; }
 @media (max-width: 420px) { .sensor__heading { align-items: flex-start; flex-direction: column; } }
 </style>
