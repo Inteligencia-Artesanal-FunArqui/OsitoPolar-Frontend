@@ -159,6 +159,11 @@
       "edit": "Editar equipo",
       "analytics": "Analítica"
     },
+    "sensor": {
+      "title": "Sensor de temperatura",
+      "device": "Dispositivo IoT integrado",
+      "currentTemperature": "Temperatura actual"
+    },
     "form": {
       "addTitle": "Agregar equipo",
       "editTitle": "Editar equipo",
@@ -811,6 +816,7 @@
     "cancelled": "Cancelado",
     "error": "Error",
     "cancel": "Cancelar",
+    "close": "Cerrar",
     "address": "Dirección",
     "viewDetails": "Ver Detalles",
     "notAvailable": "No disponible",

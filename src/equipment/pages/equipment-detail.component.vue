@@ -4,6 +4,7 @@ import { Equipment } from "../models/equipment.entity.js";
 import EquipmentInfoCard from "../components/equipment-info-card.component.vue";
 import EquipmentControlPanel from "../components/equipment-control-panel.component.vue";
 import EquipmentFormComponent from "../components/equipment-form.component.vue";
+import EquipmentTemperatureSensorDialog from "../components/equipment-temperature-sensor-dialog.component.vue";
 import UnitAlert from "../components/unit-alert.component.vue";
 import UnitMlSection from "../../analytics/components/unit-ml-section.component.vue";
 
@@ -13,6 +14,7 @@ export default {
     EquipmentInfoCard,
     EquipmentControlPanel,
     EquipmentFormComponent,
+    EquipmentTemperatureSensorDialog,
     UnitAlert,
     UnitMlSection
   },
@@ -24,6 +26,7 @@ export default {
       saving: false,
       isNewEquipment: false,
       isEditMode: false,
+      showTemperatureSensor: false,
       equipmentService: new EquipmentService()
     };
   },
@@ -189,6 +192,7 @@ export default {
         <pv-button :label="$t('common.cancel')" severity="secondary" outlined :disabled="saving" @click="$router.push('/equipment')" />
       </template>
       <template v-else-if="currentView === 'detail' && equipment">
+        <pv-button :label="$t('equipment.sensor.title')" icon="pi pi-wifi" severity="secondary" outlined @click="showTemperatureSensor = true" />
         <pv-button :label="$t('equipment.detail.analytics')" icon="pi pi-chart-line" severity="secondary" outlined @click="$router.push({ name: 'equipment-analytics', params: { id: equipment.id } })" />
         <pv-button :label="$t('equipment.detail.edit')" icon="pi pi-pencil" @click="enterEditMode" />
       </template>
@@ -229,6 +233,12 @@ export default {
         <unit-ml-section class="detail-ml" :equipment="equipment" />
       </div>
     </div>
+
+    <equipment-temperature-sensor-dialog
+        v-if="equipment"
+        v-model:visible="showTemperatureSensor"
+        :equipment="equipment"
+    />
   </div>
 </template>
 
