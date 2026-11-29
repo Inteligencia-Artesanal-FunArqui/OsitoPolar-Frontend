@@ -159,6 +159,12 @@
       "edit": "Edit equipment",
       "analytics": "Analytics"
     },
+    "sensor": {
+      "title": "Temperature sensor",
+      "device": "Integrated IoT device",
+      "currentTemperature": "Current temperature",
+      "noReading": "No sensor reading yet"
+    },
     "form": {
       "addTitle": "Add equipment",
       "editTitle": "Edit equipment",
@@ -811,6 +817,7 @@
     "cancelled": "Cancelled",
     "error": "Error",
     "cancel": "Cancel",
+    "close": "Close",
     "address": "Address",
     "viewDetails": "View Details",
     "notAvailable": "Not available",
