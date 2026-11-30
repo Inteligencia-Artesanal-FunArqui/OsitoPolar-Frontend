@@ -26,7 +26,7 @@ test('demo checkout points straight back to the frontend return page with a sess
   const url = new URL(out.url);
   assert.equal(url.origin + url.pathname, `${origin}/sign-up/complete`);
   assert.match(sessionId, /^demo_cs_/);
-  assert.equal(out.planName, 'Standard (Snow Bear)'); assert.equal(out.amount, 35.13);
+  assert.equal(out.planName, 'Standard (Snow Bear)'); assert.equal(out.amount, 350);
 });
 
 test('demo checkout rejects plan/type mismatches and unknown plans like the backend', async () => {

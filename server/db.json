@@ -48,7 +48,7 @@
     {
       "id": "1",
       "name": "Basic (Polar Bear)",
-      "price": 18.99,
+      "price": 176.00,
       "billingCycle": "monthly",
       "maxEquipment": 6,
       "features": [
@@ -62,7 +62,7 @@
     {
       "id": "2",
       "name": "Standard (Snow Bear)",
-      "price": 35.13,
+      "price": 350.00,
       "billingCycle": "monthly",
       "maxEquipment": 12,
       "features": [
@@ -76,7 +76,7 @@
     {
       "id": "3",
       "name": "Premium (Glacial Bear)",
-      "price": 67.56,
+      "price": 698.00,
       "billingCycle": "monthly",
       "maxEquipment": 24,
       "features": [
@@ -91,7 +91,7 @@
     {
       "id": "1",
       "name": "Small Company",
-      "price": 40.51,
+      "price": 89.00,
       "billingCycle": "monthly",
       "maxClients": 10,
       "features": [
@@ -106,7 +106,7 @@
     {
       "id": "2",
       "name": "Medium Company",
-      "price": 81.08,
+      "price": 178.00,
       "billingCycle": "monthly",
       "maxClients": 30,
       "features": [
@@ -121,7 +121,7 @@
     {
       "id": "3",
       "name": "Enterprise Premium",
-      "price": 162.16,
+      "price": 356.00,
       "billingCycle": "monthly",
       "maxClients": null,
       "features": [

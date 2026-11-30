@@ -1,5 +1,6 @@
 <script>
 import { parsePlanName, planDirection } from '../plan-tier.js';
+import { formatPlanPrice } from '../../shared/format.js';
 
 /**
  * @component plan-card
@@ -63,6 +64,7 @@ export default {
     }
   },
   methods: {
+    formatPlanPrice,
     handleUpgrade() {
       this.onUpgrade(this.plan);
     },
@@ -81,7 +83,7 @@ export default {
     </header>
     <div class="card-content">
       <p class="plan-price">
-        <span class="amount">${{ plan.price.toFixed(2) }}</span>
+        <span class="amount">{{ formatPlanPrice(plan.price, $i18n.locale) }}</span>
         <span class="period">USD / {{ $t('plans.perMonth') }}</span>
       </p>
       <p class="plan-limit">{{ limitText }}</p>

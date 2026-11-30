@@ -78,3 +78,12 @@ export function formatRelative(value, locale = 'es', now = new Date()) {
   if (abs < 86400) return rtf.format(Math.round(seconds / 3600), 'hour');
   return rtf.format(Math.round(seconds / 86400), 'day');
 }
+
+/** Subscription catalog currency; must match the backend CatalogPrice.Currency (soles). */
+export const CATALOG_CURRENCY = 'PEN';
+
+/** Plan price as money in the catalog currency, e.g. "S/ 176.00". Empty when the price is missing. */
+export function formatPlanPrice(value, locale = 'es') {
+  if (value === null || value === undefined || value === '' || Number.isNaN(Number(value))) return '';
+  return new Intl.NumberFormat(INTL[locale] || INTL.es, { style: 'currency', currency: CATALOG_CURRENCY }).format(Number(value));
+}

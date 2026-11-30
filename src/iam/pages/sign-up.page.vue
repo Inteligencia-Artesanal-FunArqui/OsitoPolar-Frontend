@@ -10,6 +10,7 @@ import authService from '../services/auth.service.js';
 import { subscriptionService } from '../../subscriptions/services/subscription.service.js';
 import { validateAccount, saveDraft, loadDraft } from '../services/registration.flow.js';
 import { problemMessage, handledGlobally, createLatest } from '../../shared/api-contract.js';
+import { formatPlanPrice } from '../../shared/format.js';
 
 const storage = () => { try { return window.sessionStorage; } catch { return null; } };
 const reduced = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -99,7 +100,7 @@ export default {
     touch(field) { this.touched = { ...this.touched, [field]: true }; },
 
     price(plan) {
-      return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(plan.price);
+      return formatPlanPrice(plan.price, this.$i18n.locale);
     },
     limit(plan) {
       if (this.provider) return plan.maxClients ? this.$t('signUp.plan.limitClients', { n: plan.maxClients }) : this.$t('signUp.plan.unlimitedClients');
