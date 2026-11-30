@@ -3,14 +3,14 @@
 // GET /subscriptions rebuilds the real backend resource (planName, "Monthly", leading limit line) from these rows.
 
 export const plans = [
-  { id: 1, name: 'Basic (Polar Bear)', price: 18.99, billingCycle: 'monthly', maxEquipment: 6, features: ['Real-time temperature monitoring', 'Critical-fault email alerts', 'Remote on/off control', 'Maintenance history log', 'Email support'] },
-  { id: 2, name: 'Standard (Snow Bear)', price: 35.13, billingCycle: 'monthly', maxEquipment: 12, features: ['Everything in Basic', 'Advanced monitoring (energy, usage)', 'Remote temperature adjustment', 'Monthly energy reports', 'Scheduled maintenance'] },
-  { id: 3, name: 'Premium (Glacial Bear)', price: 67.56, billingCycle: 'monthly', maxEquipment: 24, features: ['Everything in Standard', 'Full monitoring (temp, energy, run-time)', 'Auto-scheduled preventive maintenance', 'Exclusive analytics dashboard'] }
+  { id: 1, name: 'Basic (Polar Bear)', price: 176.00, billingCycle: 'monthly', maxEquipment: 6, features: ['Real-time temperature monitoring', 'Critical-fault email alerts', 'Remote on/off control', 'Maintenance history log', 'Email support'] },
+  { id: 2, name: 'Standard (Snow Bear)', price: 350.00, billingCycle: 'monthly', maxEquipment: 12, features: ['Everything in Basic', 'Advanced monitoring (energy, usage)', 'Remote temperature adjustment', 'Monthly energy reports', 'Scheduled maintenance'] },
+  { id: 3, name: 'Premium (Glacial Bear)', price: 698.00, billingCycle: 'monthly', maxEquipment: 24, features: ['Everything in Standard', 'Full monitoring (temp, energy, run-time)', 'Auto-scheduled preventive maintenance', 'Exclusive analytics dashboard'] }
 ];
 export const providerPlans = [
-  { id: 1, name: 'Small Company', price: 40.51, billingCycle: 'monthly', maxClients: 10, features: ['Client & unit management', 'Technician visit scheduling', 'Basic technical reports', 'Client-fault notifications', 'Service history log', 'Email support'] },
-  { id: 2, name: 'Medium Company', price: 81.08, billingCycle: 'monthly', maxClients: 30, features: ['Everything in Small Company', 'Detailed technical reports', 'Tech performance metrics', 'Client feedback surveys', 'Service dashboard', 'Priority support'] },
-  { id: 3, name: 'Enterprise Premium', price: 162.16, billingCycle: 'monthly', maxClients: null, features: ['Everything in Medium Company', 'Advanced admin dashboard', 'Predictive maintenance alerts', 'Historical data exports', 'Custom reporting & branding'] }
+  { id: 1, name: 'Small Company', price: 89.00, billingCycle: 'monthly', maxClients: 10, features: ['Client & unit management', 'Technician visit scheduling', 'Basic technical reports', 'Client-fault notifications', 'Service history log', 'Email support'] },
+  { id: 2, name: 'Medium Company', price: 178.00, billingCycle: 'monthly', maxClients: 30, features: ['Everything in Small Company', 'Detailed technical reports', 'Tech performance metrics', 'Client feedback surveys', 'Service dashboard', 'Priority support'] },
+  { id: 3, name: 'Enterprise Premium', price: 356.00, billingCycle: 'monthly', maxClients: null, features: ['Everything in Medium Company', 'Advanced admin dashboard', 'Predictive maintenance alerts', 'Historical data exports', 'Custom reporting & branding'] }
 ];
 
 /** Real backend ids: owner plans 1-3, provider plans 4-6. */

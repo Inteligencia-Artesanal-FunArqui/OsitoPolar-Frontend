@@ -40,10 +40,10 @@ test('the 6 seeded plans are returned verbatim, split by userType', async () => 
   const { get, fails, call } = make();
   const owner = await get('/subscriptions?userType=user');
   assert.deepEqual(owner.map(p => [p.id, p.planName, p.price, p.maxEquipment, p.maxClients]),
-    [[1, 'Basic (Polar Bear)', 18.99, 6, null], [2, 'Standard (Snow Bear)', 35.13, 12, null], [3, 'Premium (Glacial Bear)', 67.56, 24, null]]);
+    [[1, 'Basic (Polar Bear)', 176, 6, null], [2, 'Standard (Snow Bear)', 350, 12, null], [3, 'Premium (Glacial Bear)', 698, 24, null]]);
   const provider = await get('/subscriptions?userType=provider');
   assert.deepEqual(provider.map(p => [p.id, p.planName, p.price, p.maxClients]),
-    [[4, 'Small Company', 40.51, 10], [5, 'Medium Company', 81.08, 30], [6, 'Enterprise Premium', 162.16, null]]);
+    [[4, 'Small Company', 89, 10], [5, 'Medium Company', 178, 30], [6, 'Enterprise Premium', 356, null]]);
   assert.ok(provider.every(p => p.billingCycle === 'Monthly' && p.features.length >= 6));
   assert.equal((await get('/subscriptions/3')).planName, 'Premium (Glacial Bear)');
   await fails(call('get', '/subscriptions/99'), 404);
