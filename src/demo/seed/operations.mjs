@@ -24,7 +24,7 @@ export function buildOperations(now) {
     [5, 6, 'Service request resolved', 'Tu solicitud SR-2026-006 fue resuelta. Califica el servicio cuando puedas.', 'unread', 40 * H, 'service_request'],
     [6, 2, 'Maintenance completed', 'El mantenimiento de la cámara CF-200 se completó correctamente.', 'read', 30 * H, 'info'],
     [7, null, 'Plan limit', 'Usas 10 de 12 equipos de tu plan Standard (Snow Bear).', 'read', 2 * D, 'system'],
-    [8, null, 'Payment received', 'Recibimos tu pago mensual de USD 350.00 del plan Standard.', 'read', 3 * D, 'payment'],
+    [8, null, 'Payment received', 'Recibimos tu pago mensual de S/ 350.00 del plan Standard.', 'read', 3 * D, 'payment'],
     [9, 9, 'Equipment out of service', 'El frigobar BF-60 fue marcado fuera de servicio por falla del compresor.', 'read', 5 * D, 'alert']
   ].map(([id, equipmentId, title, description, status, age, type]) => ({ id, userId: 1, equipmentId, title, description, status, timestamp: ago(age), type }));
 
