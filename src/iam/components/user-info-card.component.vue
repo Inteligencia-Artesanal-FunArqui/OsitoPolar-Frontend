@@ -6,7 +6,7 @@
 import { useAuthStore } from '../store/auth.store';
 import { EquipmentService } from '../../equipment/services/equipment.service.js';
 import { ServiceRequestService } from '../../service/services/service-request.service.js';
-import { formatDate } from '../../shared/format.js';
+import { formatDate, formatPlanPrice } from '../../shared/format.js';
 
 const OPEN_STATUSES = ['pending', 'accepted', 'in_progress'];
 
@@ -99,6 +99,7 @@ export default {
   },
 
   methods: {
+    formatPlanPrice,
     async loadUserStats() {
       this.statsLoading = true;
       this.statsFailed = false;
@@ -169,7 +170,7 @@ export default {
         <template v-if="account">
           <div class="detail-item">
             <dt class="label">{{ $t('profile.plan') }}</dt>
-            <dd class="value">{{ account.plan?.planName }} <span class="muted">· $ {{ account.plan?.price }}/{{ $t('profile.perMonth') }}</span></dd>
+            <dd class="value">{{ account.plan?.planName }} <span class="muted">· {{ formatPlanPrice(account.plan?.price, $i18n.locale) }}/{{ $t('profile.perMonth') }}</span></dd>
           </div>
           <div class="detail-item">
             <dt class="label">{{ account.maxEquipment != null ? $t('profile.equipmentUsage') : $t('profile.clientUsage') }}</dt>
